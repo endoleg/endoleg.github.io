@@ -1,0 +1,2682 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#fdf6e7" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Lama-Schieber – Match-3-Duell</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASIS-STYLES (KOMPLETT OFFLINE, KEINE EXTERNE FONT)
+       ========================================================================== */
+    :root {
+      --bg-top: #fdf6e7;
+      --bg-bottom: #e8f1f5;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-strong: #ffffff;
+      --surface-muted: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+
+      --player-color: #0284c7;
+      --player-light: #e0f2fe;
+      --player-dark: #0369a1;
+      --player-glow: 0 0 0 3px rgba(2, 132, 199, 0.35), 0 0 20px rgba(2, 132, 199, 0.25);
+
+      --enemy-color: #d97706;
+      --enemy-light: #fef3c7;
+      --enemy-dark: #b45309;
+      --enemy-glow: 0 0 0 3px rgba(217, 119, 6, 0.4), 0 0 20px rgba(217, 119, 6, 0.28);
+
+      --accent-green: #16a34a;
+      --accent-green-light: #dcfce7;
+      --accent-rose: #e11d48;
+      --accent-gold: #f59e0b;
+
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.18);
+      --shadow-tile: 0 3px 8px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255,255,255,0.7);
+      --shadow-tile-hover: 0 6px 14px rgba(15, 23, 42, 0.14);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+
+      --tile-border: 2px solid rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--player-color);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       APP-LAYOUT & HEADER
+       ========================================================================== */
+    .app-shell {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: var(--shadow-sm);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #0284c7, #38bdf8);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 5px 14px rgba(2, 132, 199, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.7vw, 1.55rem);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .select-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .select-pill select {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      min-height: 38px;
+      border-radius: var(--radius-full);
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .btn-pill:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: var(--surface-muted);
+    }
+
+    .btn-pill:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-pill:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--player-color), var(--player-dark));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #0369a1, #075985);
+    }
+
+    /* ==========================================================================
+       LAMA-TAUZEHEN-LEISTE (TUG OF WAR) & SCOREBOARD
+       ========================================================================== */
+    .tug-card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: var(--shadow-md);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .score-header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .team-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid transparent;
+      transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .team-box.player {
+      background: linear-gradient(145deg, #e0f2fe 0%, #bae6fd 100%);
+    }
+
+    .team-box.player.active-turn {
+      border-color: var(--player-color);
+      box-shadow: var(--player-glow);
+      transform: scale(1.03);
+    }
+
+    .team-box.enemy {
+      background: linear-gradient(145deg, #fef3c7 0%, #fde68a 100%);
+      justify-content: flex-end;
+      text-align: right;
+      flex-direction: row-reverse;
+    }
+
+    .team-box.enemy.active-turn {
+      border-color: var(--enemy-color);
+      box-shadow: var(--enemy-glow);
+      transform: scale(1.03);
+    }
+
+    .team-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.85;
+    }
+
+    .team-score {
+      font-size: clamp(1.25rem, 2.8vw, 1.7rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .team-lamas {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .turn-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      background: var(--text-main);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 800;
+      min-width: 160px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      letter-spacing: -0.01em;
+    }
+
+    .turn-pill.player-turn {
+      background: linear-gradient(135deg, var(--player-color), var(--player-dark));
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.4);
+    }
+
+    .turn-pill.enemy-turn {
+      background: linear-gradient(135deg, var(--enemy-color), var(--enemy-dark));
+      box-shadow: 0 4px 16px rgba(217, 119, 6, 0.4);
+    }
+
+    .turn-sub {
+      font-size: 0.7rem;
+      font-weight: 600;
+      opacity: 0.92;
+      margin-top: 1px;
+    }
+
+    /* Tauziehen-Strecke – dramatischer */
+    .rope-arena {
+      position: relative;
+      height: 92px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg,
+        rgba(2, 132, 199, 0.28) 0%,
+        rgba(2, 132, 199, 0.1) 28%,
+        rgba(255, 255, 255, 0.75) 50%,
+        rgba(217, 119, 6, 0.1) 72%,
+        rgba(217, 119, 6, 0.3) 100%
+      );
+      border: 2px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      box-shadow: inset 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .zone-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 24%;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .zone-marker.left {
+      left: 0;
+      border-right: 2.5px dashed rgba(2, 132, 199, 0.55);
+      color: var(--player-dark);
+      justify-content: flex-start;
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.12), transparent);
+      font-weight: 800;
+    }
+
+    .zone-marker.right {
+      right: 0;
+      border-left: 2.5px dashed rgba(217, 119, 6, 0.55);
+      color: var(--enemy-dark);
+      justify-content: flex-end;
+      background: linear-gradient(270deg, rgba(217, 119, 6, 0.14), transparent);
+      font-weight: 800;
+    }
+
+    .center-line {
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      bottom: 4px;
+      width: 3px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, transparent, rgba(100, 116, 139, 0.45), transparent);
+      pointer-events: none;
+      border-radius: 2px;
+    }
+
+    .rope-line {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      height: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-radius: var(--radius-full);
+      background: repeating-linear-gradient(
+        45deg,
+        #92400e,
+        #92400e 7px,
+        #d97706 7px,
+        #d97706 14px
+      );
+      opacity: 0.55;
+      pointer-events: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+
+    .llama-token {
+      position: absolute;
+      top: 50%;
+      width: 52px;
+      height: 52px;
+      margin-left: -26px;
+      margin-top: -28px;
+      border-radius: var(--radius-full);
+      background: #fff;
+      border: 2.5px solid var(--border);
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.18);
+      display: grid;
+      place-items: center;
+      transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s ease, border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+      z-index: 3;
+    }
+
+    .llama-token.owned-player {
+      border-color: var(--player-color);
+      background: linear-gradient(160deg, #f0f9ff, #e0f2fe);
+      box-shadow: 0 5px 16px rgba(2, 132, 199, 0.35), 0 0 0 2px rgba(2, 132, 199, 0.15);
+    }
+
+    .llama-token.owned-enemy {
+      border-color: var(--enemy-color);
+      background: linear-gradient(160deg, #fffbeb, #fef3c7);
+      box-shadow: 0 5px 16px rgba(217, 119, 6, 0.35), 0 0 0 2px rgba(217, 119, 6, 0.15);
+    }
+
+    .llama-token.bob {
+      transform: translateY(-8px) scale(1.12);
+      animation: llamaBob 0.6s ease;
+    }
+
+    @keyframes llamaBob {
+      0%, 100% { transform: translateY(-8px) scale(1.12); }
+      50% { transform: translateY(-14px) scale(1.16); }
+    }
+
+    .llama-token.idle {
+      animation: llamaIdle 3.5s ease-in-out infinite;
+    }
+
+    @keyframes llamaIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .pull-meter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .pull-track {
+      flex: 1;
+      height: 11px;
+      border-radius: var(--radius-full);
+      background: var(--surface-muted);
+      overflow: hidden;
+      position: relative;
+      border: 1.5px solid var(--border);
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .pull-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      border-radius: var(--radius-full);
+      transition: left 0.4s cubic-bezier(0.22, 1, 0.36, 1), width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+      box-shadow: 0 0 8px rgba(2, 132, 199, 0.4);
+    }
+
+    /* ==========================================================================
+       SPIELFELD & SCHIEBE-MECHANIK (5x5 + RAND-PFEILE + VORSCHAU)
+       ========================================================================== */
+    .board-section {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: var(--shadow-md);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .board-stage {
+      width: 100%;
+      max-width: 540px;
+      display: grid;
+      /* Spalten: Links-Pfeil | 5 Grid-Spalten | Rechts-Pfeil */
+      grid-template-columns: 44px repeat(5, minmax(0, 1fr)) 44px;
+      /* Zeilen: Oben-Pfeil | 5 Grid-Zeilen | Unten-Pfeil */
+      grid-template-rows: 44px repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      align-items: center;
+      justify-items: center;
+      touch-action: none;
+    }
+
+    @media (max-width: 520px) {
+      .board-stage {
+        grid-template-columns: 36px repeat(5, minmax(0, 1fr)) 36px;
+        grid-template-rows: 36px repeat(5, minmax(0, 1fr));
+        gap: 4px;
+      }
+    }
+
+    .corner-spacer {
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide-btn {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(180deg, #f8fafc, #e2e8f0);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text-main);
+      transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      position: relative;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
+    }
+
+    .slide-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #e0f2fe, #bae6fd);
+      border-color: var(--player-color);
+      color: var(--player-dark);
+      transform: scale(1.08);
+      box-shadow: 0 5px 14px rgba(2, 132, 199, 0.28);
+    }
+
+    .slide-btn:active:not(:disabled) {
+      transform: scale(0.93);
+    }
+
+    .slide-btn.ai-highlight {
+      background: linear-gradient(180deg, #fef3c7, #fde68a);
+      border-color: var(--enemy-color);
+      color: var(--enemy-dark);
+      transform: scale(1.12);
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.3), 0 6px 16px rgba(217, 119, 6, 0.25);
+      animation: aiPulse 0.7s ease;
+    }
+
+    @keyframes aiPulse {
+      0%, 100% { transform: scale(1.12); }
+      50% { transform: scale(1.18); }
+    }
+
+    .slide-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .slide-btn .mini-preview {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    @media (max-width: 520px) {
+      .slide-btn .mini-preview {
+        display: none;
+      }
+    }
+
+    .grid-frame {
+      grid-column: 2 / 7;
+      grid-row: 2 / 7;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(160deg, #cbd5e1, #94a3b8);
+      border: 3px solid #94a3b8;
+      border-radius: var(--radius-md);
+      padding: 7px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      position: relative;
+      box-shadow: inset 0 3px 10px rgba(15, 23, 42, 0.15), 0 4px 12px rgba(15, 23, 42, 0.1);
+    }
+
+    @media (max-width: 520px) {
+      .grid-frame {
+        padding: 4px;
+        gap: 4px;
+      }
+    }
+
+    .tile-cell {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      border: var(--tile-border);
+      box-shadow: var(--shadow-tile);
+      display: grid;
+      place-items: center;
+      position: relative;
+      user-select: none;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, box-shadow 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+    }
+
+    .tile-cell.matched {
+      border-color: var(--accent-green);
+      background: linear-gradient(160deg, #dcfce7, #bbf7d0) !important;
+      transform: scale(1.12);
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.4), 0 0 24px rgba(22, 163, 74, 0.35);
+      z-index: 2;
+      filter: brightness(1.08);
+    }
+
+    .tile-cell.clearing {
+      transform: scale(0.08) rotate(25deg);
+      opacity: 0;
+      filter: blur(2px);
+    }
+
+    .tile-cell.spawning {
+      animation: popIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0.35);
+        opacity: 0.15;
+      }
+      70% {
+        transform: scale(1.08);
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .tile-svg {
+      width: 78%;
+      height: 78%;
+      pointer-events: none;
+      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.12));
+    }
+
+    .tile-cell.last-move {
+      outline: 3.5px solid #f59e0b;
+      outline-offset: -3px;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25), var(--shadow-tile);
+    }
+
+    /* Fliegende Score-/Combo-Popups – thematischer & auffälliger */
+    .floating-popup {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      font-size: 0.95rem;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35), 0 0 0 2px rgba(255,255,255,0.12);
+      pointer-events: none;
+      z-index: 15;
+      white-space: nowrap;
+      animation: floatUp 2.6s ease forwards;
+      letter-spacing: -0.01em;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 12px) scale(0.88);
+      }
+      15% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1.08);
+      }
+      75% {
+        opacity: 1;
+        transform: translate(-50%, -18px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -32px) scale(0.94);
+      }
+    }
+
+    /* ==========================================================================
+       VORSCHAU-LEISTE ("NÄCHSTER STEIN") & HINWEISE
+       ========================================================================== */
+    .queue-bar {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(180deg, #f8fafc, #f1f5f9);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .queue-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .queue-slots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .queue-chip {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: #fff;
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .queue-chip.next-up {
+      border-color: var(--player-color);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.3), 0 4px 12px rgba(2, 132, 199, 0.2);
+      transform: scale(1.12);
+      z-index: 2;
+    }
+
+    .queue-chip .idx-tag {
+      position: absolute;
+      top: -7px;
+      right: -6px;
+      background: var(--text-main);
+      color: #fff;
+      font-size: 0.58rem;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: var(--radius-full);
+    }
+
+    .combo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, #fef08a, #fde047);
+      color: #713f12;
+      border: 2px solid #eab308;
+      font-size: 0.86rem;
+      font-weight: 900;
+      box-shadow: 0 3px 10px rgba(234, 179, 8, 0.35);
+      animation: comboPulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes comboPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .hint-footer {
+      width: 100%;
+      max-width: 540px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-main);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    .last-move-box {
+      width: 100%;
+      max-width: 540px;
+      min-height: 48px;
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 2px solid #fcd34d;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.15);
+    }
+
+    /* ==========================================================================
+       MODALS (REGELN & MATCH-ENDE)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: modalIn 0.2s ease-out;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .rules-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+
+    .rules-list strong {
+      color: var(--player-dark);
+    }
+
+    .end-banner {
+      text-align: center;
+      padding: 18px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-muted);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .end-banner.win {
+      background: linear-gradient(160deg, #e0f2fe, #bae6fd);
+      border: 3px solid var(--player-color);
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.2), 0 8px 28px rgba(2, 132, 199, 0.25);
+    }
+
+    .end-banner.lose {
+      background: linear-gradient(160deg, #fef3c7, #fde68a);
+      border: 3px solid var(--enemy-color);
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.2), 0 8px 28px rgba(217, 119, 6, 0.25);
+    }
+
+    .end-banner #endEmoji {
+      font-size: 2.6rem !important;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+      animation: endEmojiPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes endEmojiPop {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .end-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface-muted);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-box .val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-box .lbl {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
+  
+    .tile-cell.sel-line { border-color: var(--player-color); box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25); }
+    @keyframes slideRightK { from { transform: translateX(-105%); } to { transform: none; } }
+    @keyframes slideLeftK { from { transform: translateX(105%); } to { transform: none; } }
+    @keyframes slideDownK { from { transform: translateY(-105%); } to { transform: none; } }
+    @keyframes slideUpK { from { transform: translateY(105%); } to { transform: none; } }
+    .tile-cell.slide-right { animation: slideRightK 0.45s ease-out; }
+    .tile-cell.slide-left { animation: slideLeftK 0.45s ease-out; }
+    .tile-cell.slide-down { animation: slideDownK 0.45s ease-out; }
+    .tile-cell.slide-up { animation: slideUpK 0.45s ease-out; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  
+    /* DARK MODE – refined for better contrast & warmth */
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-top: #0b1220; --bg-bottom: #131f33;
+      --surface: rgba(30, 41, 59, 0.94); --surface-strong: #1e293b; --surface-muted: #273449;
+      --text-main: #e6edf7; --text-muted: #9fb0c6; --border: #3b4a63;
+      --player-light: #0c3a57; --enemy-light: #4a3410;
+      --player-dark: #7dd3fc; --enemy-dark: #fbbf24;
+      --player-glow: 0 0 0 3px rgba(56, 189, 248, 0.35), 0 0 22px rgba(56, 189, 248, 0.25);
+      --enemy-glow: 0 0 0 3px rgba(251, 191, 36, 0.35), 0 0 22px rgba(251, 191, 36, 0.25);
+      --shadow-sm: 0 2px 8px rgba(0,0,0,.4); --shadow-md: 0 8px 24px rgba(0,0,0,.45); --shadow-lg: 0 16px 40px rgba(0,0,0,.55);
+      --shadow-tile: 0 3px 8px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+      --tile-border: 2px solid rgba(255,255,255,0.14);
+    }
+    :root[data-theme="dark"] .top-bar, :root[data-theme="dark"] .tug-card, :root[data-theme="dark"] .board-section { border-color: rgba(148,163,184,.18); }
+    :root[data-theme="dark"] .grid-frame { background: linear-gradient(160deg, #1e293b, #0f172a); border-color: #475569; box-shadow: inset 0 3px 12px rgba(0,0,0,0.4); }
+    :root[data-theme="dark"] .tile-cell { filter: brightness(0.95); }
+    :root[data-theme="dark"] .tile-cell.matched { background: linear-gradient(160deg, #166534, #14532d) !important; box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.45), 0 0 22px rgba(34, 197, 94, 0.3); }
+    :root[data-theme="dark"] .queue-chip, :root[data-theme="dark"] .kbd { background: #1e293b; }
+    :root[data-theme="dark"] .rope-arena { background: linear-gradient(90deg, rgba(2,132,199,.32) 0%, rgba(2,132,199,.1) 28%, rgba(148,163,184,.1) 50%, rgba(217,119,6,.1) 72%, rgba(217,119,6,.35) 100%); border-color: #475569; }
+    :root[data-theme="dark"] .center-line { background: linear-gradient(180deg, transparent, rgba(148,163,184,.5), transparent); }
+    :root[data-theme="dark"] .last-move-box { background: linear-gradient(135deg, #3a2f10, #4a3a12); border-color: #a16207; color: var(--text-main); box-shadow: 0 3px 12px rgba(0,0,0,0.3); }
+    :root[data-theme="dark"] .floating-popup { background: linear-gradient(135deg, #e6edf7, #f1f5f9); color: #0f172a; }
+    :root[data-theme="dark"] .turn-pill { background: #334155; }
+    :root[data-theme="dark"] .slide-btn { background: linear-gradient(180deg, #334155, #1e293b); border-color: #475569; }
+    :root[data-theme="dark"] .slide-btn:hover:not(:disabled) { background: linear-gradient(180deg, #0c4a6e, #075985); color: #e0f2fe; }
+    :root[data-theme="dark"] .combo-badge { background: linear-gradient(135deg, #4d3d08, #713f12); color: #fde68a; border-color: #a16207; box-shadow: 0 3px 12px rgba(234, 179, 8, 0.25); }
+    :root[data-theme="dark"] .modal-backdrop { background: rgba(0,0,0,.7); }
+    :root[data-theme="dark"] .queue-chip .idx-tag { background: #e6edf7; color: #0f172a; }
+    :root[data-theme="dark"] .team-box.player { background: linear-gradient(145deg, #0c3a57, #0e4a6e); }
+    :root[data-theme="dark"] .team-box.enemy { background: linear-gradient(145deg, #4a3410, #5c4015); }
+    :root[data-theme="dark"] .queue-bar { background: linear-gradient(180deg, #1e293b, #273449); }
+
+    /* BEDIENUNG AUF TOUCH-GERÄTEN (iPad) */
+    html { -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+    body { min-height: 100vh; min-height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    button, .slide-btn, .tile-cell { touch-action: manipulation; }
+    @media (pointer: coarse) {
+      .btn-pill { min-height: 44px; padding: 8px 14px; }
+      .select-pill { min-height: 44px; }
+      .select-pill select { font-size: 16px; }
+      input[type="range"] { height: 32px; }
+    }
+
+    /* iPAD / QUERFORMAT: zweispaltig, alles ohne Scrollen sichtbar */
+    @media (orientation: landscape) and (min-width: 820px) {
+      .app-shell { max-width: 1240px; display: grid; grid-template-columns: minmax(300px, 1fr) auto; grid-template-areas: "top top" "tug board"; align-items: start; gap: 8px 14px; padding: 8px 14px 8px; }
+      .top-bar { grid-area: top; padding: 6px 12px; }
+      .brand p { display: none; }
+      .controls-row { flex-wrap: nowrap; gap: 6px; }
+      .controls-row .btn-pill { padding: 8px 11px; }
+      #soundText, #themeText, #pauseText { display: none; }
+      .select-pill > span:first-child { display: none; }
+      .top-bar { flex-wrap: nowrap; }
+      .tug-card { grid-area: tug; padding: 12px 14px; }
+      .board-section { grid-area: board; padding: 10px; gap: 8px; width: calc(min(540px, 100vh - 178px) + 22px); width: calc(min(540px, 100dvh - 178px) + 22px); }
+      .board-stage, .queue-bar, .last-move-box { max-width: none; width: 100%; }
+      .last-move-box { min-height: 36px; padding: 6px 10px; font-size: .82rem; }
+      .score-header { grid-template-columns: 1fr 1fr; }
+      .turn-pill { grid-column: 1 / -1; grid-row: 1; }
+      .rope-arena { height: 96px; }
+      .hint-footer { display: none; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      .brand-badge { display: none; }
+      .rope-arena { height: 64px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- KOPFZEILE MIT MODUS, SCHWIERIGKEIT, SOUND, REGELN & NEUES SPIEL -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <!-- Eigenes Lama-Logo SVG -->
+          <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+            <path d="M23 7C23 4.8 25 3 27 3C28.8 3 30 4.4 30 6.2C30 7.6 29 8.7 27.7 9.1L26.5 17.5C29.8 18.4 32 21.2 32 24.5C32 28.6 28.5 31.5 23.5 31.5H13.5C8.5 31.5 5 28.6 5 24.5C5 20.7 8 17.8 12.2 17.4L21.5 16.5L23 7Z" fill="#ffffff"/>
+            <circle cx="26.5" cy="5.8" r="1.3" fill="#0f172a"/>
+            <path d="M9 31.5V34.5M14 31.5V34.5M22 31.5V34.5M27 31.5V34.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Lama-Schieber</h1>
+          <p id="brandSub">Schiebe-Match-3-Duell · 10 Lamas im Tauziehen</p>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <label class="select-pill" for="modeSelect">
+          <span>Modus:</span>
+          <select id="modeSelect" aria-label="Spielmodus wählen">
+            <option value="ai">Gegen KI</option>
+            <option value="pvp">2 Spieler (Pass & Play)</option>
+          </select>
+        </label>
+
+        <label class="select-pill" id="difficultyWrap" for="difficultySelect">
+          <span>KI:</span>
+          <select id="difficultySelect" aria-label="KI-Schwierigkeit wählen">
+            <option value="1">1 · Anfänger</option>
+            <option value="2">2 · Sehr leicht</option>
+            <option value="3">3 · Leicht</option>
+            <option value="4">4 · Entspannt</option>
+            <option value="5" selected>5 · Mittel</option>
+            <option value="6">6 · Fortgeschritten</option>
+            <option value="7">7 · Schwer</option>
+            <option value="8">8 · Sehr schwer</option>
+            <option value="9">9 · Meister</option>
+          </select>
+        </label>
+
+        <label class="select-pill" for="volumeRange" title="Lautstärke">
+          <span>Vol.</span>
+          <input type="range" id="volumeRange" min="0" max="100" value="80" aria-label="Lautstärke" style="width:70px" />
+        </label>
+
+        <button class="btn-pill" id="soundBtn" type="button" aria-pressed="false" title="Sound ein- oder ausschalten">
+          <span id="soundIcon">🔊</span>
+          <span id="soundText">Ton an</span>
+        </button>
+
+        <button class="btn-pill" id="themeBtn" type="button" title="Hell/Dunkel umschalten"><span id="themeIcon">🌙</span><span id="themeText">Dunkel</span></button>
+
+        <button class="btn-pill" id="pauseBtn" type="button" aria-pressed="false"><span id="pauseIcon">⏸</span><span id="pauseText">Pause</span></button>
+
+        <button class="btn-pill" id="rulesBtn" type="button">
+          <span>📖</span>
+          <span>Regeln</span>
+        </button>
+
+        <button class="btn-pill btn-primary" id="newGameBtn" type="button">
+          <span>↻</span>
+          <span>Neues Spiel</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- LAMA-TAUZEHEN-LEISTE & PUNKTESTAND -->
+    <section class="tug-card" aria-label="Lama-Tauziehen und Punktestand">
+      <div class="score-header">
+        <div class="team-box player active-turn" id="playerBox">
+          <div>
+            <div class="team-label" id="playerTitle">Du (Links)</div>
+            <div class="team-score" id="playerScore">0</div>
+            <div class="team-lamas" id="playerLamaCount">0 / 10 Lamas</div>
+          </div>
+        </div>
+
+        <div class="turn-pill player-turn" id="turnPill" aria-live="polite">
+          <span id="turnText">Dein Zug</span>
+          <span class="turn-sub" id="turnSubText">Reihe oder Spalte einschieben</span>
+        </div>
+
+        <div class="team-box enemy" id="enemyBox">
+          <div>
+            <div class="team-label" id="enemyTitle">KI-Gegner (Rechts)</div>
+            <div class="team-score" id="enemyScore">0</div>
+            <div class="team-lamas" id="enemyLamaCount">0 / 10 Lamas</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rope-arena" id="ropeArena" role="img" aria-label="Lama-Tauziehen-Leiste">
+        <div class="zone-marker left">Deine Seite</div>
+        <div class="center-line"></div>
+        <div class="rope-line"></div>
+        <div class="zone-marker right">Gegnerseite</div>
+        <!-- Lamas werden per JS dynamisch eingefügt und animiert -->
+      </div>
+
+      <div class="pull-meter-row">
+        <span id="pullStatusLeft">Vorsprung: 0 Pkt.</span>
+        <div class="pull-track" aria-hidden="true">
+          <div class="pull-fill" id="pullFill" style="left: 50%; width: 0%;"></div>
+        </div>
+        <span id="pullStatusRight">Nächstes Lama bei 60 Diff.</span>
+      </div>
+    </section>
+
+    <!-- SPIELFELD MIT 5x5 RASTER, PFEILEN UND VORSCHAU -->
+    <main class="board-section" aria-label="5x5 Schiebespielfeld">
+      <div id="popupContainer" role="status" aria-live="polite"></div>
+
+      <div class="board-stage" id="boardStage">
+        <!-- Dynamisch mit Rand-Pfeilen und dem 5x5 Grid befüllt -->
+      </div>
+
+      <div class="queue-bar" aria-label="Vorschau der nächsten Steine">
+        <div class="queue-label">
+          <span>Nächster Stein:</span>
+          <span class="combo-badge" id="comboBadge" style="display: none;">🔥 Kombo x1</span>
+        </div>
+        <div class="queue-slots" id="queueSlots">
+          <!-- Vorschau-Chips per JS -->
+        </div>
+      </div>
+
+      <div class="hint-footer">
+        Klicke/tippe auf einen <strong>Pfeil</strong> am Rand oder <strong>wische/ziehe</strong> direkt über eine Reihe/Spalte.
+        Tastatur: <span class="kbd">1</span>–<span class="kbd">5</span> wählen Reihe/Spalte, <span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">↓</span> (bzw. <span class="kbd">A</span> <span class="kbd">D</span> <span class="kbd">S</span>) schieben. Von unten einschieben ist nicht möglich.
+      </div>
+    </main>
+  </div>
+
+  <!-- REGEL-MODAL -->
+  <div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="rulesTitle">Spielregeln – Lama-Schieber</h2>
+        <button class="btn-pill" id="closeRulesBtn" type="button" aria-label="Regeln schließen">✕</button>
+      </div>
+      <ol class="rules-list">
+        <li><strong>Ziel:</strong> Ziehe alle <strong>10 Lamas</strong> auf deine Seite! Je <strong>60 Punkte Vorsprung</strong> zieht ein Lama zu dir, bei 300 Punkten Vorsprung hast du alle zehn.</li>
+        <li><strong>Schieben statt Tauschen:</strong> Auf dem <strong>5×5-Spielfeld</strong> schiebst du eine ganze Reihe (von links oder rechts) oder Spalte (nur von oben) hinein. Der Stein am gegenüberliegenden Ende fällt heraus, und der vorgeladene Stein rückt nach.</li>
+        <li><strong>3-Gewinnt & Kettenreaktionen:</strong> Liegen <strong>3 oder mehr gleiche Symbole</strong> waagerecht oder senkrecht nebeneinander, lösen sie sich auf und bringen Punkte. Nachrutschende Steine können weitere Kombos auslösen: Jede Kette erhöht die Punkte um +50 % je Stufe. <strong>4 gleiche</strong> zählen doppelt, <strong>5</strong> dreifach. Punkte für 3 gleiche: Sieben 100 · Geldsack 50 · Kirsche 35 · Birne 25 · Pflaume 20 · Banane 15 · Glocke 10. Pro Zug hast du 20 Sekunden – danach wird zufällig gezogen.</li>
+        <li><strong>Modi:</strong> Spiele solo gegen die <strong>KI</strong> (9 Schwierigkeitsstufen von Anfänger bis Meister) oder im <strong>2-Spieler-Modus</strong> abwechselnd am selben Gerät.</li>
+        <li><strong>Steuerung:</strong> Nutze die Rand-Pfeile, Wischgesten auf dem Brett oder die Tastatur (<span class="kbd">1</span>–<span class="kbd">5</span> + <span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">←</span><span class="kbd">→</span> / <span class="kbd">WASD</span>).</li>
+      </ol>
+      <div class="modal-actions">
+        <button class="btn-pill btn-primary" id="gotItBtn" type="button">Verstanden, los geht's!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCH-ENDE-MODAL -->
+  <div class="modal-backdrop" id="endModal" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="endTitle">Match beendet</h2>
+        <button class="btn-pill" id="closeEndBtn" type="button" aria-label="Fenster schließen">✕</button>
+      </div>
+      <div class="end-banner" id="endBanner">
+        <div style="font-size: 2rem;" id="endEmoji">🦙</div>
+        <div style="font-size: 1.15rem; font-weight: 800; margin-top: 4px;" id="endHeadline">Sieg!</div>
+        <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 2px;" id="endSubline">Alle Lamas gehören dir!</div>
+      </div>
+      <div class="end-stats">
+        <div class="stat-box">
+          <div class="val" id="statPlayerScore">0</div>
+          <div class="lbl" id="statPlayerLabel">Deine Punkte</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="statEnemyScore">0</div>
+          <div class="lbl" id="statEnemyLabel">Gegner-Punkte</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="statBestCombo">0x</div>
+          <div class="lbl">Höchste Kombo</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="statMoves">0</div>
+          <div class="lbl">Gespielte Züge</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-pill" id="reviewBoardBtn" type="button">Brett ansehen</button>
+        <button class="btn-pill btn-primary" id="playAgainBtn" type="button">Nochmal spielen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. KONSTANTEN, SYMBOLE (SVG) & WEB AUDIO SOUND-ENGINE
+       ========================================================================== */
+    const GRID_SIZE = 5;
+    const LAMA_COUNT = 10;
+    const LAMA_COLORS = ['#f8fafc','#e7d3b5','#cbd5e1','#fbcfe8','#d6c3a1','#f1f5f9','#fed7aa'];
+    const POINTS_PER_LAMA_STEP = 60; // Punktedifferenz-Schritte für das Tauziehen
+
+    const SYMBOLS = [
+      {
+        id: 'bell',
+        value: 10,
+        name: 'Glocke',
+        bg: '#fef9c3',
+        svg: `<svg class="tile-svg" viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id="bellGrad" x1="24" y1="6" x2="24" y2="40" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#fde047"/><stop offset="1" stop-color="#eab308"/>
+            </linearGradient>
+            <linearGradient id="bellShine" x1="16" y1="14" x2="22" y2="28" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#fef9c3" stop-opacity="0.9"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M24 7C15.5 7 12.5 15 12.5 23.5V30.5L8 36.5H40L35.5 30.5V23.5C35.5 15 32.5 7 24 7Z" fill="url(#bellGrad)" stroke="#a16207" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M18 16C16.2 18.5 16 22 16 25.5" stroke="url(#bellShine)" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="24" cy="39.5" r="3.8" fill="#92400e"/>
+          <circle cx="24" cy="39.5" r="1.6" fill="#b45309"/>
+          <circle cx="24" cy="6.2" r="2.8" fill="#92400e"/>
+          <circle cx="24" cy="6.2" r="1.2" fill="#d97706"/>
+        </svg>`
+      },
+      {
+        id: 'banana',
+        value: 15,
+        name: 'Banane',
+        bg: '#fef3c7',
+        svg: `<svg class="tile-svg" viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id="banGrad" x1="14" y1="10" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#fef08a"/><stop offset="0.55" stop-color="#facc15"/><stop offset="1" stop-color="#eab308"/>
+            </linearGradient>
+          </defs>
+          <path d="M11.5 11C9.5 28 22 41 38.5 36.5C39.5 34.2 38.2 32.8 36 32.8C24.5 32.8 17.5 23.5 17.5 11.5Z" fill="url(#banGrad)" stroke="#a16207" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M14 18C15.5 24 20 30 28 32" stroke="#ca8a04" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/>
+          <path d="M11.5 11L18 11.2" stroke="#78350f" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M13 10.5C14.5 9.2 16.5 9.5 17.2 11" stroke="#a16207" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+        </svg>`
+      },
+      {
+        id: 'plum',
+        value: 20,
+        name: 'Pflaume',
+        bg: '#f3e8ff',
+        svg: `<svg class="tile-svg" viewBox="0 0 48 48" fill="none">
+          <defs>
+            <radialGradient id="plumGrad" cx="0.35" cy="0.32" r="0.7">
+              <stop stop-color="#c084fc"/><stop offset="0.55" stop-color="#9333ea"/><stop offset="1" stop-color="#7e22ce"/>
+            </radialGradient>
+          </defs>
+          <path d="M24 12.5C15 12.5 10 19.5 10 28C10 36 16.2 41.5 24 41.5C31.8 41.5 38 36 38 28C38 19.5 33 12.5 24 12.5Z" fill="url(#plumGrad)" stroke="#6b21a8" stroke-width="1.6"/>
+          <ellipse cx="18.5" cy="23" rx="3.5" ry="6" transform="rotate(-20 18.5 23)" fill="#e9d5ff" opacity="0.55"/>
+          <path d="M24 12.5C24 8.5 27.2 5.5 30.5 5.5" stroke="#4d7c0f" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M28.5 7.5C31 6 33.5 7.2 34 9.5C32.5 11.5 30 11 28.5 7.5Z" fill="#22c55e" stroke="#15803d" stroke-width="1"/>
+        </svg>`
+      },
+      {
+        id: 'pear',
+        value: 25,
+        name: 'Birne',
+        bg: '#ecfccb',
+        svg: `<svg class="tile-svg" viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id="pearGrad" x1="24" y1="10" x2="24" y2="42" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#bef264"/><stop offset="0.45" stop-color="#a3e635"/><stop offset="1" stop-color="#65a30d"/>
+            </linearGradient>
+          </defs>
+          <path d="M24 11.5C19.5 11.5 18.5 17 16.5 21.5C12.5 27 10.5 31.5 13.5 37.5C16.5 43.5 31.5 43.5 34.5 37.5C37.5 31.5 35.5 27 31.5 21.5C29.5 17 28.5 11.5 24 11.5Z" fill="url(#pearGrad)" stroke="#3f6212" stroke-width="1.7"/>
+          <ellipse cx="19" cy="26" rx="3" ry="5.5" transform="rotate(-15 19 26)" fill="#d9f99d" opacity="0.5"/>
+          <path d="M24 11.5C24 7.5 25.2 5.2 27.5 4.2" stroke="#78350f" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M26.5 7C30.5 4.2 34.5 6.5 34.5 6.5C33.2 11 29.2 11.2 26.5 7Z" fill="#16a34a" stroke="#15803d" stroke-width="1"/>
+        </svg>`
+      },
+      {
+        id: 'cherry',
+        value: 35,
+        name: 'Kirsche',
+        bg: '#ffe4e6',
+        svg: `<svg class="tile-svg" viewBox="0 0 48 48" fill="none">
+          <defs>
+            <radialGradient id="ch1" cx="0.35" cy="0.3" r="0.7"><stop stop-color="#f87171"/><stop offset="1" stop-color="#dc2626"/></radialGradient>
+            <radialGradient id="ch2" cx="0.35" cy="0.3" r="0.7"><stop stop-color="#fb7185"/><stop offset="1" stop-color="#be123c"/></radialGradient>
+          </defs>
+          <path d="M16 31C20.5 20.5 26.5 13 32.5 7.5M33.5 31C32.2 23 32 15.5 32.5 7.5" stroke="#166534" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M30 9.5C32.5 7 35.5 8.5 36 11C34 13.5 31.5 12.5 30 9.5Z" fill="#22c55e" stroke="#15803d" stroke-width="0.9"/>
+          <circle cx="15" cy="34.5" r="7.5" fill="url(#ch1)" stroke="#991b1b" stroke-width="1.3"/>
+          <circle cx="33.5" cy="34.5" r="7.5" fill="url(#ch2)" stroke="#9f1239" stroke-width="1.3"/>
+          <circle cx="12.8" cy="31.8" r="2.1" fill="#fecaca" opacity="0.85"/>
+          <circle cx="31.2" cy="31.8" r="2.1" fill="#fecaca" opacity="0.85"/>
+        </svg>`
+      },
+      {
+        id: 'money',
+        value: 50,
+        name: 'Geldsack',
+        bg: '#dcfce7',
+        svg: `<svg class="tile-svg" viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id="bagGrad" x1="24" y1="16" x2="24" y2="42" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/>
+            </linearGradient>
+          </defs>
+          <path d="M17 8.5L24 14L31 8.5L28.5 17H19.5Z" fill="#a16207" stroke="#78350f" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M19.5 17C9.5 24.5 6.5 34.5 12 40C18 44.5 30 44.5 36 40C41.5 34.5 38.5 24.5 28.5 17Z" fill="url(#bagGrad)" stroke="#14532d" stroke-width="1.8"/>
+          <ellipse cx="18" cy="28" rx="3" ry="5" transform="rotate(-12 18 28)" fill="#86efac" opacity="0.45"/>
+          <text x="24" y="37.5" font-size="15" font-weight="800" text-anchor="middle" fill="#f0fdf4" font-family="system-ui,Arial,sans-serif" stroke="#14532d" stroke-width="0.6">€</text>
+        </svg>`
+      },
+      {
+        id: 'seven',
+        value: 100,
+        name: 'Sieben',
+        bg: '#fee2e2',
+        svg: `<svg class="tile-svg" viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id="sevGrad" x1="12" y1="10" x2="30" y2="40" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f87171"/><stop offset="1" stop-color="#dc2626"/>
+            </linearGradient>
+          </defs>
+          <path d="M10.5 10.5H37.5L24 40.5" stroke="#7f1d1d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10.5 10.5H37.5L24 40.5" stroke="url(#sevGrad)" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 12H34.5L23.5 36" stroke="#fca5a5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+          <circle cx="14" cy="12.5" r="1.8" fill="#fecaca" opacity="0.9"/>
+        </svg>`
+      }
+    ];
+
+    // Web Audio API Synthesizer (komplett ohne externe Audio-Dateien)
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.volume = 0.8;
+        this.master = null;
+        this.lastTick = -1;
+      }
+
+      ensureContext() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+            this.master = this.ctx.createGain();
+            this.master.gain.value = this.volume;
+            const comp = this.ctx.createDynamicsCompressor();
+            comp.threshold.value = -18; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
+            this.master.connect(comp); comp.connect(this.ctx.destination);
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      setVolume(v) {
+        this.volume = Math.max(0, Math.min(1, v));
+        if (this.master) this.master.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
+      }
+
+      unlock() {
+        const ctx = this.ensureContext();
+        if (!ctx || this.unlocked) return;
+        const b = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = b; src.connect(ctx.destination); src.start(0);
+        this.unlocked = true;
+      }
+
+      playTone(freq, endFreq, duration, type = 'sine', gainVal = 0.12, delay = 0) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.master || ctx.destination);
+        osc.onended = () => { try { osc.disconnect(); gain.disconnect(); } catch (e) {} };
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      slide() {
+        this.playTone(260, 420, 0.11, 'triangle', 0.11);
+      }
+
+      match(combo = 1, longest = 3) {
+        const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19];
+        const n = scale[Math.min(combo - 1, scale.length - 1)];
+        const f = 392 * Math.pow(2, n / 12);
+        this.playTone(f, f * 1.02, 0.16, 'sine', 0.13, 0);
+        this.playTone(f * 1.5, f * 1.5, 0.2, 'sine', 0.09, 0.07);
+        if (longest >= 4) this.playTone(f * 2, f * 2.02, 0.3, 'triangle', 0.09, 0.14);
+        if (longest >= 5) this.playTone(f * 3, f * 3, 0.35, 'sine', 0.07, 0.2);
+      }
+
+      tick() {
+        this.playTone(880, 880, 0.05, 'square', 0.03);
+      }
+
+      aiMove() {
+        this.playTone(330, 300, 0.08, 'triangle', 0.07);
+      }
+
+      lamaPull(toPlayer) {
+        if (toPlayer) {
+          this.playTone(523.25, 659.25, 0.14, 'triangle', 0.14, 0);
+          this.playTone(659.25, 783.99, 0.2, 'triangle', 0.14, 0.09);
+        } else {
+          this.playTone(392.0, 329.63, 0.18, 'triangle', 0.12, 0);
+        }
+      }
+
+      winFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => {
+          this.playTone(n, n * 1.02, 0.22, 'triangle', 0.14, i * 0.11);
+        });
+      }
+
+      loseSound() {
+        const notes = [392.0, 349.23, 311.13, 261.63];
+        notes.forEach((n, i) => {
+          this.playTone(n, n * 0.97, 0.22, 'sawtooth', 0.07, i * 0.13);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /* ==========================================================================
+       2. SPIELZUSTAND (STATE)
+       ========================================================================== */
+    const state = {
+      grid: [],               // 5x5 Array mit Symbol-Indizes (0..5)
+      queue: [],              // Vorgeladene Steine für Einschübe
+      currentTurn: 'player',  // 'player' | 'enemy'
+      mode: 'ai',             // 'ai' | 'pvp'
+      difficulty: '5',        // '1'..'9' (9 Schwierigkeitsstufen)
+      scores: { player: 0, enemy: 0 },
+      // Kontinuierliche Tauziehen-Position von -1.0 (komplett links/Spieler) bis +1.0 (komplett rechts/Gegner)
+      tugPosition: 0,
+      ownedLamas: { player: 5, enemy: 5 },
+      isBusy: false,          // Sperrt Eingaben während Animationen / KI-Zug
+      gameOver: false,
+      winner: null,           // 'player' | 'enemy' | null
+      sel: { row: 2, col: 2 },
+      kbd: false,
+      gameId: 0,
+      bestCombo: 0,
+      movesCount: 0,
+      aiTimerId: null,
+      lastMove: null,
+      paused: false
+    };
+
+    /* ==========================================================================
+       3. HILFSFUNKTIONEN FÜR GRID, VORSCHAU & MATCH-3
+       ========================================================================== */
+    function uniqueSvg(svg, uid) {
+      // Gradient-/Filter-IDs pro Instanz eindeutig machen (verhindert Konflikte bei gleichen Symbolen)
+      return svg.replace(/\b(id=")([^"]+)(")/g, `$1$2_${uid}$3`)
+                .replace(/\b(url\(#)([^)]+)(\))/g, `$1$2_${uid}$3`);
+    }
+
+    function randomSymbolIndex() {
+      return Math.floor(Math.random() * SYMBOLS.length);
+    }
+
+    let symbolBag = [];
+    function nextBagSymbol() {
+      if (symbolBag.length === 0) {
+        for (let k = 0; k < SYMBOLS.length; k++) symbolBag.push(k, k);
+        for (let k = symbolBag.length - 1; k > 0; k--) {
+          const j = Math.floor(Math.random() * (k + 1));
+          [symbolBag[k], symbolBag[j]] = [symbolBag[j], symbolBag[k]];
+        }
+      }
+      return symbolBag.pop();
+    }
+
+    function ensureQueue(minLength = 5) {
+      while (state.queue.length < minLength) {
+        state.queue.push(nextBagSymbol());
+      }
+    }
+
+    function popNextSymbol() {
+      ensureQueue(5);
+      const next = state.queue.shift();
+      ensureQueue(5);
+      return next;
+    }
+
+    // Erzeugt ein 5x5 Startbrett ohne sofortige 3er-Reihen
+    function createCleanGrid() {
+      const grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          let candidate;
+          let guard = 0;
+          do {
+            candidate = randomSymbolIndex();
+            guard++;
+          } while (
+            guard < 40 &&
+            ((c >= 2 && grid[r][c - 1] === candidate && grid[r][c - 2] === candidate) ||
+             (r >= 2 && grid[r - 1][c] === candidate && grid[r - 2][c] === candidate))
+          );
+          grid[r][c] = candidate;
+        }
+      }
+      return grid;
+    }
+
+    function cloneGrid(grid) {
+      return grid.map((row) => [...row]);
+    }
+
+    // Schiebt eine Kopie eines Grids nach: dir = 'right' | 'left' | 'down' | 'up', idx = 0..4
+    function applySlideToGrid(grid, dir, idx, incomingSymbol) {
+      const next = cloneGrid(grid);
+      let ejected = null;
+
+      if (dir === 'right') {
+        // Einschub von links in Zeile idx
+        ejected = next[idx][GRID_SIZE - 1];
+        for (let c = GRID_SIZE - 1; c > 0; c--) {
+          next[idx][c] = next[idx][c - 1];
+        }
+        next[idx][0] = incomingSymbol;
+      } else if (dir === 'left') {
+        // Einschub von rechts in Zeile idx
+        ejected = next[idx][0];
+        for (let c = 0; c < GRID_SIZE - 1; c++) {
+          next[idx][c] = next[idx][c + 1];
+        }
+        next[idx][GRID_SIZE - 1] = incomingSymbol;
+      } else if (dir === 'down') {
+        // Einschub von oben in Spalte idx
+        ejected = next[GRID_SIZE - 1][idx];
+        for (let r = GRID_SIZE - 1; r > 0; r--) {
+          next[r][idx] = next[r - 1][idx];
+        }
+        next[0][idx] = incomingSymbol;
+      } else if (dir === 'up') {
+        // Einschub von unten in Spalte idx
+        ejected = next[0][idx];
+        for (let r = 0; r < GRID_SIZE - 1; r++) {
+          next[r][idx] = next[r + 1][idx];
+        }
+        next[GRID_SIZE - 1][idx] = incomingSymbol;
+      }
+
+      return { grid: next, ejected };
+    }
+
+    // Findet alle horizontalen und vertikalen Matches (>= 3 gleiche Symbole)
+    function findMatches(grid) {
+      const matchedSet = new Set();
+      const groups = [];
+
+      // Horizontale Linien
+      for (let r = 0; r < GRID_SIZE; r++) {
+        let c = 0;
+        while (c < GRID_SIZE) {
+          const sym = grid[r][c];
+          let runEnd = c + 1;
+          while (runEnd < GRID_SIZE && grid[r][runEnd] === sym) {
+            runEnd++;
+          }
+          const runLen = runEnd - c;
+          if (sym !== null && runLen >= 3) {
+            const cells = [];
+            for (let k = c; k < runEnd; k++) {
+              matchedSet.add(`${r},${k}`);
+              cells.push({ r, c: k });
+            }
+            groups.push({ length: runLen, cells, sym });
+          }
+          c = runEnd;
+        }
+      }
+
+      // Vertikale Linien
+      for (let c = 0; c < GRID_SIZE; c++) {
+        let r = 0;
+        while (r < GRID_SIZE) {
+          const sym = grid[r][c];
+          let runEnd = r + 1;
+          while (runEnd < GRID_SIZE && grid[runEnd][c] === sym) {
+            runEnd++;
+          }
+          const runLen = runEnd - r;
+          if (sym !== null && runLen >= 3) {
+            const cells = [];
+            for (let k = r; k < runEnd; k++) {
+              matchedSet.add(`${k},${c}`);
+              cells.push({ r: k, c });
+            }
+            groups.push({ length: runLen, cells, sym });
+          }
+          r = runEnd;
+        }
+      }
+
+      return { matchedSet, groups };
+    }
+
+    // Lässt Steine nach dem Auflösen nachrücken und füllt leere Felder mit neuen Steinen
+    function collapseAndRefillGrid(grid, matchedSet, real = false) {
+      const next = cloneGrid(grid);
+      const spawnedCoords = new Set();
+
+      for (let c = 0; c < GRID_SIZE; c++) {
+        const survivors = [];
+        for (let r = GRID_SIZE - 1; r >= 0; r--) {
+          if (!matchedSet.has(`${r},${c}`)) {
+            survivors.push(next[r][c]);
+          }
+        }
+
+        let writeRow = GRID_SIZE - 1;
+        for (const sym of survivors) {
+          next[writeRow][c] = sym;
+          writeRow--;
+        }
+        while (writeRow >= 0) {
+          next[writeRow][c] = real ? nextBagSymbol() : randomSymbolIndex();
+          spawnedCoords.add(`${writeRow},${c}`);
+          writeRow--;
+        }
+      }
+
+      return { grid: next, spawnedCoords };
+    }
+
+    function calculateMatchPoints(groups, comboStep) {
+      let raw = 0;
+      for (const g of groups) {
+        const value = SYMBOLS[g.sym].value || 1;
+        const lengthFactor = g.length >= 5 ? 3 : g.length === 4 ? 2 : 1;
+        raw += value * lengthFactor;
+      }
+      const multiplier = 1 + (comboStep - 1) * 0.5;
+      return Math.round(raw * multiplier);
+    }
+
+    /* ==========================================================================
+       4. LAMA-TAUZEHEN-BERECHNUNG & SIEGBEDINGUNG
+       ========================================================================== */
+    function lamaSplit(diff) {
+      const s = Math.max(-5, Math.min(5, Math.trunc(diff / POINTS_PER_LAMA_STEP)));
+      let p, e;
+      p = 5 + s; e = 5 - s;
+      return { p, e };
+    }
+
+    function updateTugOfWarState() {
+      const diff = state.scores.player - state.scores.enemy;
+      const prevP = state.ownedLamas.player;
+      const prevE = state.ownedLamas.enemy;
+      const { p, e } = lamaSplit(diff);
+      state.ownedLamas.player = p;
+      state.ownedLamas.enemy = e;
+      state.tugPosition = (e - p) / LAMA_COUNT;
+
+      if (p > prevP) {
+        sound.lamaPull(true);
+        showPopup('🦙 Ein Lama zieht zu dir!');
+      } else if (e > prevE) {
+        sound.lamaPull(false);
+        showPopup('🦙 Ein Lama zieht zum Gegner!');
+      }
+
+      if (p >= LAMA_COUNT) finishMatch('player');
+      else if (e >= LAMA_COUNT) finishMatch('enemy');
+    }
+
+    function finishMatch(winnerSide) {
+      if (state.gameOver) return;
+      state.gameOver = true;
+      state.winner = winnerSide;
+      state.isBusy = false;
+
+      if (winnerSide === 'player') {
+        sound.winFanfare();
+      } else if (winnerSide === 'enemy') {
+        sound.loseSound();
+      }
+
+      clearSave();
+      renderAll();
+      openEndModal();
+    }
+
+    /* ==========================================================================
+       5. RENDERING (BRETT, PFEILE, VORSCHAU, LAMAS, SCOREBOARD)
+       ========================================================================== */
+    const boardStageEl = document.getElementById('boardStage');
+    const ropeArenaEl = document.getElementById('ropeArena');
+    const queueSlotsEl = document.getElementById('queueSlots');
+    const comboBadgeEl = document.getElementById('comboBadge');
+    const popupContainerEl = document.getElementById('popupContainer');
+
+    let lamaElements = [];
+
+    function initRopeLamas() {
+      // Entferne alte Lama-Elemente falls vorhanden
+      lamaElements.forEach((el) => el.remove());
+      lamaElements = [];
+
+      for (let i = 0; i < LAMA_COUNT; i++) {
+        const el = document.createElement('div');
+        el.className = 'llama-token';
+        el.setAttribute('aria-hidden', 'true');
+        el.innerHTML = `
+          <svg width="30" height="30" viewBox="0 0 36 36" fill="none">
+            <path d="M23 7C23 4.8 25 3 27 3C28.8 3 30 4.4 30 6.2C30 7.6 29 8.7 27.7 9.1L26.5 17.5C29.8 18.4 32 21.2 32 24.5C32 28.6 28.5 31.5 23.5 31.5H13.5C8.5 31.5 5 28.6 5 24.5C5 20.7 8 17.8 12.2 17.4L21.5 16.5L23 7Z" fill="${LAMA_COLORS[i % LAMA_COLORS.length]}" stroke="#1e293b" stroke-width="2"/>
+            <circle cx="26.6" cy="5.8" r="1.4" fill="#0f172a"/>
+            <path d="M9.5 31.5V34.5M14.5 31.5V34.5M22 31.5V34.5M27 31.5V34.5" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        `;
+        ropeArenaEl.appendChild(el);
+        lamaElements.push(el);
+      }
+      renderRopeLamas();
+    }
+
+    function renderRopeLamas(bobIndex = -1) {
+      const baseCenterPct = 50 + state.tugPosition * 30;
+      const spreadPct = 28;
+      const pCount = state.ownedLamas.player;
+      const eCount = state.ownedLamas.enemy;
+
+      lamaElements.forEach((el, idx) => {
+        const offsetRatio = (idx / (LAMA_COUNT - 1)) - 0.5;
+        const pct = Math.max(11, Math.min(89, baseCenterPct + offsetRatio * spreadPct));
+        el.style.left = `${pct}%`;
+        el.classList.remove('owned-player', 'owned-enemy', 'bob', 'idle');
+        const enemySide = idx >= LAMA_COUNT - eCount;
+        if (idx < pCount) el.classList.add('owned-player');
+        else if (enemySide) el.classList.add('owned-enemy');
+        const svg = el.querySelector('svg');
+        if (svg) svg.style.transform = enemySide ? 'scaleX(-1)' : 'none';
+        if (idx === bobIndex) {
+          el.classList.add('bob');
+        } else if (!state.isBusy && !state.gameOver) {
+          // gestaffelte Idle-Animation für lebendigere Lamas
+          el.classList.add('idle');
+          el.style.animationDelay = `${(idx % 5) * 0.35}s`;
+        }
+      });
+
+      const diff = state.scores.player - state.scores.enemy;
+      const pullFill = document.getElementById('pullFill');
+      const leftTxt = document.getElementById('pullStatusLeft');
+      const rightTxt = document.getElementById('pullStatusRight');
+      const full = POINTS_PER_LAMA_STEP * 5;
+
+      if (diff >= 0) {
+        leftTxt.textContent = `Dein Vorsprung: +${diff} Pkt.`;
+        const widthPct = Math.min(50, (diff / full) * 50);
+        pullFill.style.left = `${50 - widthPct}%`;
+        pullFill.style.width = `${widthPct}%`;
+        pullFill.style.background = 'linear-gradient(90deg, var(--player-color), #38bdf8)';
+      } else {
+        leftTxt.textContent = `Gegner vorn: +${Math.abs(diff)} Pkt.`;
+        const widthPct = Math.min(50, (Math.abs(diff) / full) * 50);
+        pullFill.style.left = '50%';
+        pullFill.style.width = `${widthPct}%`;
+        pullFill.style.background = 'linear-gradient(90deg, #fbbf24, var(--enemy-color))';
+      }
+
+      const stepsToNext = POINTS_PER_LAMA_STEP - (Math.abs(diff) % POINTS_PER_LAMA_STEP);
+      rightTxt.textContent = `Nächstes Lama in ${stepsToNext} Pkt.`;
+    }
+
+    function createSlideButton(dir, idx, nextSymIdx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'slide-btn';
+      btn.dataset.dir = dir;
+      btn.dataset.idx = String(idx);
+
+      const arrowMap = {
+        right: '→',
+        left: '←',
+        down: '↓',
+        up: '↑'
+      };
+      const labelMap = {
+        right: `Zeile ${idx + 1} von links einschieben`,
+        left: `Zeile ${idx + 1} von rechts einschieben`,
+        down: `Spalte ${idx + 1} von oben einschieben`,
+        up: `Spalte ${idx + 1} von unten einschieben`
+      };
+
+      btn.setAttribute('aria-label', labelMap[dir]);
+      btn.title = `${labelMap[dir]} (${SYMBOLS[nextSymIdx].name})`;
+
+      const disabled = state.isBusy || state.gameOver || (state.mode === 'ai' && state.currentTurn === 'enemy');
+      btn.disabled = disabled;
+
+      if (state.kbd) {
+        const horizontal = dir === 'left' || dir === 'right';
+        if ((horizontal && state.sel.row === idx) || (!horizontal && state.sel.col === idx)) {
+          btn.style.borderColor = 'var(--player-dark)';
+          btn.style.background = '#bae6fd';
+        }
+      }
+
+      btn.innerHTML = `
+        <span>${arrowMap[dir]}</span>
+        <span class="mini-preview" aria-hidden="true">${uniqueSvg(SYMBOLS[nextSymIdx].svg, `m${dir}${idx}`)}</span>
+      `;
+
+      btn.addEventListener('click', () => {
+        if (!btn.disabled) {
+          handlePlayerMove(dir, idx);
+        }
+      });
+
+      return btn;
+    }
+
+    function renderBoardStage(matchedSet = new Set(), clearing = false, spawnedCoords = new Set()) {
+      ensureQueue(5);
+      const nextSym = state.queue[0];
+      boardStageEl.innerHTML = '';
+
+      // Zeile 1 der Stage (row 1): oben-links Ecke, 5 Pfeile nach unten, oben-rechts Ecke
+      const tlCorner = document.createElement('div');
+      tlCorner.className = 'corner-spacer';
+      boardStageEl.appendChild(tlCorner);
+
+      for (let c = 0; c < GRID_SIZE; c++) {
+        boardStageEl.appendChild(createSlideButton('down', c, nextSym));
+      }
+
+      const trCorner = document.createElement('div');
+      trCorner.className = 'corner-spacer';
+      boardStageEl.appendChild(trCorner);
+
+      // Mittlere Zeilen (rows 2..6): links Pfeil nach rechts, rechts Pfeil nach links
+      for (let r = 0; r < GRID_SIZE; r++) {
+        boardStageEl.appendChild(createSlideButton('right', r, nextSym));
+        if (r === 0) {
+          const gridFrame = document.createElement('div');
+          gridFrame.className = 'grid-frame';
+          gridFrame.id = 'gridFrame';
+
+          for (let gr = 0; gr < GRID_SIZE; gr++) {
+            for (let gc = 0; gc < GRID_SIZE; gc++) {
+              const symIdx = state.grid[gr][gc];
+              const sym = SYMBOLS[symIdx];
+              const cell = document.createElement('div');
+              cell.className = 'tile-cell';
+              cell.style.backgroundColor = sym.bg;
+              cell.dataset.r = String(gr);
+              cell.dataset.c = String(gc);
+              if (state.kbd && (gr === state.sel.row || gc === state.sel.col)) cell.classList.add('sel-line');
+              if (state.lastMove && ((state.lastMove.dir === 'right' || state.lastMove.dir === 'left') ? state.lastMove.idx === gr : state.lastMove.idx === gc)) cell.classList.add('last-move');
+              cell.setAttribute('aria-label', `${sym.name} Zeile ${gr + 1} Spalte ${gc + 1}`);
+
+              const key = `${gr},${gc}`;
+              if (matchedSet.has(key)) {
+                cell.classList.add('matched');
+                if (clearing) {
+                  cell.classList.add('clearing');
+                }
+              } else if (spawnedCoords.has(key)) {
+                cell.classList.add('spawning');
+              }
+
+              cell.innerHTML = uniqueSvg(sym.svg, `t${gr}${gc}`);
+              gridFrame.appendChild(cell);
+            }
+          }
+
+          attachSwipeHandlers(gridFrame);
+          boardStageEl.appendChild(gridFrame);
+        }
+        boardStageEl.appendChild(createSlideButton('left', r, nextSym));
+      }
+    }
+
+    function renderQueue() {
+      ensureQueue(5);
+      queueSlotsEl.innerHTML = '';
+      state.queue.slice(0, 4).forEach((symIdx, index) => {
+        const chip = document.createElement('div');
+        chip.className = 'queue-chip' + (index === 0 ? ' next-up' : '');
+        chip.title = `${index === 0 ? 'Als Nächstes: ' : 'Vorschau: '}${SYMBOLS[symIdx].name}`;
+        chip.innerHTML = `
+          ${uniqueSvg(SYMBOLS[symIdx].svg, `q${index}`)}
+          <span class="idx-tag">${index === 0 ? 'JETZT' : index + 1}</span>
+        `;
+        queueSlotsEl.appendChild(chip);
+      });
+    }
+
+    function renderScoreAndTurn() {
+      const isAi = state.mode === 'ai';
+      document.getElementById('brandSub').textContent = `Schiebe-Match-3-Duell · Zug ${state.movesCount}`;
+      document.getElementById('difficultyWrap').style.display = isAi ? 'inline-flex' : 'none';
+      document.getElementById('playerTitle').textContent = isAi ? 'Du (Links)' : 'Spieler 1 (Links)';
+      document.getElementById('enemyTitle').textContent = isAi
+        ? `KI ${diffLabel(state.difficulty)} (Rechts)`
+        : 'Spieler 2 (Rechts)';
+
+      document.getElementById('playerScore').textContent = String(state.scores.player);
+      document.getElementById('enemyScore').textContent = String(state.scores.enemy);
+      document.getElementById('playerLamaCount').textContent = `${state.ownedLamas.player} / ${LAMA_COUNT} Lamas`;
+      document.getElementById('enemyLamaCount').textContent = `${state.ownedLamas.enemy} / ${LAMA_COUNT} Lamas`;
+
+      const playerBox = document.getElementById('playerBox');
+      const enemyBox = document.getElementById('enemyBox');
+      const turnPill = document.getElementById('turnPill');
+      const turnText = document.getElementById('turnText');
+      const turnSubText = document.getElementById('turnSubText');
+
+      playerBox.classList.toggle('active-turn', state.currentTurn === 'player' && !state.gameOver);
+      enemyBox.classList.toggle('active-turn', state.currentTurn === 'enemy' && !state.gameOver);
+
+      turnPill.classList.remove('player-turn', 'enemy-turn');
+      if (state.gameOver) {
+        if (state.winner === 'player') {
+          turnPill.classList.add('player-turn');
+          turnText.textContent = isAi ? 'Du hast gewonnen!' : 'Spieler 1 gewinnt!';
+          turnSubText.textContent = 'Alle Lamas auf deiner Seite';
+        } else {
+          turnPill.classList.add('enemy-turn');
+          turnText.textContent = isAi ? 'Die KI gewinnt!' : 'Spieler 2 gewinnt!';
+          turnSubText.textContent = 'Alle Lamas auf der Gegenseite';
+        }
+      } else if (state.currentTurn === 'player') {
+        turnPill.classList.add('player-turn');
+        turnText.textContent = isAi ? 'Dein Zug' : 'Spieler 1 ist dran';
+        turnSubText.textContent = state.isBusy ? 'Kettenreaktion läuft...' : 'Reihe oder Spalte schieben';
+      } else {
+        turnPill.classList.add('enemy-turn');
+        turnText.textContent = isAi ? 'KI überlegt...' : 'Spieler 2 ist dran';
+        turnSubText.textContent = isAi ? 'Gegnerischer Einschub' : 'Reihe oder Spalte schieben';
+      }
+    }
+
+    const DIFF_LABELS = {
+      '1': 'Anfänger', '2': 'Sehr leicht', '3': 'Leicht', '4': 'Entspannt',
+      '5': 'Mittel', '6': 'Fortgeschritten', '7': 'Schwer', '8': 'Sehr schwer', '9': 'Meister'
+    };
+    function diffLabel(d) {
+      return `(${DIFF_LABELS[d] || 'Mittel'})`;
+    }
+    function diffLevel() {
+      const n = parseInt(state.difficulty, 10);
+      return Number.isFinite(n) ? Math.max(1, Math.min(9, n)) : 5;
+    }
+
+    function showPopup(text) {
+      const pop = document.createElement('div');
+      pop.className = 'floating-popup';
+      pop.textContent = text;
+      popupContainerEl.appendChild(pop);
+      setTimeout(() => pop.remove(), 2700);
+    }
+
+    function spawnMatchParticles(matchedSet) {
+      const frame = document.getElementById('gridFrame');
+      if (!frame) return;
+      const rect = frame.getBoundingClientRect();
+      matchedSet.forEach((key) => {
+        const [r, c] = key.split(',').map(Number);
+        const cell = frame.querySelector(`.tile-cell[data-r="${r}"][data-c="${c}"]`);
+        if (!cell) return;
+        const cellRect = cell.getBoundingClientRect();
+        for (let i = 0; i < 5; i++) {
+          const p = document.createElement('div');
+          p.style.cssText = `
+            position: fixed; width: 7px; height: 7px; border-radius: 50%;
+            background: ${['#22c55e','#4ade80','#86efac','#facc15','#38bdf8'][i % 5]};
+            left: ${cellRect.left + cellRect.width / 2}px;
+            top: ${cellRect.top + cellRect.height / 2}px;
+            pointer-events: none; z-index: 40;
+            transform: translate(-50%, -50%);
+            animation: particleBurst 0.7s ease-out forwards;
+            --dx: ${(Math.random() - 0.5) * 70}px;
+            --dy: ${(Math.random() - 0.5) * 70 - 20}px;
+          `;
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 750);
+        }
+      });
+    }
+
+    // Particle keyframes (injected once)
+    if (!document.getElementById('particleStyle')) {
+      const s = document.createElement('style');
+      s.id = 'particleStyle';
+      s.textContent = `@keyframes particleBurst {
+        0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); }
+      }`;
+      document.head.appendChild(s);
+    }
+
+    function renderAll(matchedSet = new Set(), clearing = false, spawnedCoords = new Set()) {
+      renderScoreAndTurn();
+      renderRopeLamas();
+      renderBoardStage(matchedSet, clearing, spawnedCoords);
+      renderQueue();
+    }
+
+    /* ==========================================================================
+       6. ZUG-ABLAUF & KETTENREAKTIONEN (COMBOS)
+       ========================================================================== */
+    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function animateSlide(dir, idx) {
+      const horizontal = dir === 'left' || dir === 'right';
+      document.querySelectorAll('#gridFrame .tile-cell').forEach((c) => {
+        const r = Number(c.dataset.r), cc = Number(c.dataset.c);
+        if ((horizontal && r === idx) || (!horizontal && cc === idx)) c.classList.add('slide-' + dir);
+      });
+    }
+
+    async function executeMove(dir, idx, actor) {
+      if (state.gameOver) return;
+      if (state.paused) { setTimeout(() => executeMove(dir, idx, actor), 400); return; }
+      if (state.isBusy) return;
+      state.isBusy = true;
+      const gid = state.gameId;
+      state.movesCount++;
+      state.lastMove = { actor, dir, idx, points: 0, combo: 0, done: false };
+      renderLastMove();
+      renderAll();
+
+      const incoming = popNextSymbol();
+      const slid = applySlideToGrid(state.grid, dir, idx, incoming);
+      state.grid = slid.grid;
+      sound.slide();
+      renderAll();
+      animateSlide(dir, idx);
+
+      await delay(520); if (gid !== state.gameId) return;
+
+      let comboStep = 0;
+      let totalTurnPoints = 0;
+
+      while (true) {
+        const { matchedSet, groups } = findMatches(state.grid);
+        if (matchedSet.size === 0) break;
+
+        comboStep++;
+        if (comboStep > state.bestCombo) {
+          state.bestCombo = comboStep;
+        }
+
+        const gained = calculateMatchPoints(groups, comboStep);
+        totalTurnPoints += gained;
+        state.scores[actor] += gained;
+
+        sound.match(comboStep, Math.max(...groups.map((g) => g.length)));
+        comboBadgeEl.style.display = 'inline-flex';
+        comboBadgeEl.textContent = `🔥 Kombo x${comboStep}`;
+
+        const actorName =
+          actor === 'player'
+            ? (state.mode === 'ai' ? 'Du' : 'Spieler 1')
+            : (state.mode === 'ai' ? 'KI' : 'Spieler 2');
+        showPopup(`${actorName}: +${gained} Pkt.${comboStep > 1 ? ` (Kombo x${comboStep}!)` : ''}`);
+
+        // 1. Matches markieren + Partikel-Burst
+        renderAll(matchedSet, false, new Set());
+        spawnMatchParticles(matchedSet);
+        await delay(780); if (gid !== state.gameId) return;
+
+        // 2. Matches ausblenden
+        renderAll(matchedSet, true, new Set());
+        await delay(480); if (gid !== state.gameId) return;
+
+        // 3. Nachrutschen & neu auffüllen
+        const collapsed = collapseAndRefillGrid(state.grid, matchedSet, true);
+        state.grid = collapsed.grid;
+        renderAll(new Set(), false, collapsed.spawnedCoords);
+        await delay(650); if (gid !== state.gameId) return;
+      }
+
+      if (totalTurnPoints === 0) {
+        comboBadgeEl.style.display = 'none';
+      }
+      state.lastMove.points = totalTurnPoints;
+      state.lastMove.combo = comboStep;
+      state.lastMove.done = true;
+      renderLastMove();
+
+      updateTugOfWarState();
+
+      if (state.gameOver) {
+        renderAll();
+        return;
+      }
+
+      await delay(1300); if (gid !== state.gameId) return;
+
+      // Zugwechsel
+      state.currentTurn = actor === 'player' ? 'enemy' : 'player';
+      state.isBusy = false;
+      saveGame();
+      renderAll();
+
+      // Falls gegen KI und nun KI dran ist: KI-Zug starten
+      if (state.mode === 'ai' && state.currentTurn === 'enemy' && !state.gameOver) {
+        scheduleAiMove();
+      }
+    }
+
+    function handlePlayerMove(dir, idx) {
+      if (state.paused) return;
+      if (dir === 'up') { showPopup('Von unten einschieben ist nicht erlaubt'); return; }
+      if (state.isBusy || state.gameOver) return;
+      if (state.mode === 'ai' && state.currentTurn !== 'player') return;
+      executeMove(dir, idx, state.currentTurn);
+    }
+
+    /* ==========================================================================
+       7. KI-GEGNER – 9 SCHWIERIGKEITSSTUFEN
+       ========================================================================== */
+    function getAllPossibleMoves() {
+      const dirs = ['right', 'left', 'down'];
+      const moves = [];
+      for (const dir of dirs) {
+        for (let idx = 0; idx < GRID_SIZE; idx++) {
+          moves.push({ dir, idx });
+        }
+      }
+      return moves;
+    }
+
+    function evaluateMoveForAi(move, incomingSym, level) {
+      const sim1 = applySlideToGrid(state.grid, move.dir, move.idx, incomingSym);
+      let score = 0;
+      let chainBonus = 0;
+      let currentSimGrid = sim1.grid;
+      // Höhere Stufen schauen tiefer in Ketten (1–5 Schritte)
+      const maxSteps = level <= 2 ? 1 : level <= 4 ? 2 : level <= 6 ? 3 : level <= 8 ? 4 : 5;
+      let step = 0;
+
+      while (step < maxSteps) {
+        const { matchedSet, groups } = findMatches(currentSimGrid);
+        if (matchedSet.size === 0) break;
+        step++;
+        const pts = calculateMatchPoints(groups, step);
+        // Höhere Stufen bewerten lange Ketten stärker
+        const chainMul = 1 + (step - 1) * (0.25 + level * 0.05);
+        score += pts * chainMul;
+        chainBonus += step * (10 + level * 2);
+        const collapsed = collapseAndRefillGrid(currentSimGrid, matchedSet);
+        currentSimGrid = collapsed.grid;
+      }
+
+      // Paar-Heuristik (stärker ab Stufe 3)
+      if (score === 0 || level >= 3) {
+        let pairs = 0;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const sym = currentSimGrid[r][c];
+            if (c + 1 < GRID_SIZE && currentSimGrid[r][c + 1] === sym) pairs += 1;
+            if (r + 1 < GRID_SIZE && currentSimGrid[r + 1][c] === sym) pairs += 1;
+          }
+        }
+        score += pairs * (2 + level * 0.4);
+      }
+
+      // Gegner-Antwort ab Stufe 3 berücksichtigen (stärkere Gewichtung je höher)
+      if (level >= 3 && state.queue.length > 1) {
+        const oppSym = state.queue[1];
+        let oppBest = 0;
+        const moves2 = getAllPossibleMoves();
+        // Ab Stufe 7 alle Züge prüfen, darunter Sampling für Geschwindigkeit
+        const sample = level >= 7 ? moves2 : moves2.filter((_, i) => i % (10 - level) === 0 || Math.random() < 0.4);
+        for (const m2 of sample) {
+          const sim2 = applySlideToGrid(currentSimGrid, m2.dir, m2.idx, oppSym);
+          const { groups: g2 } = findMatches(sim2.grid);
+          if (g2.length > 0) oppBest = Math.max(oppBest, calculateMatchPoints(g2, 1));
+        }
+        const oppWeight = 0.15 + (level - 3) * 0.12; // ~0.15 bei 3 → ~0.87 bei 9
+        score -= oppBest * Math.min(0.95, oppWeight);
+      }
+
+      // Leichte Zufallsstreuung (weniger auf hohen Stufen)
+      const noise = (10 - level) * 0.55 * Math.random();
+      return score + chainBonus + noise;
+    }
+
+    function chooseAiMove() {
+      ensureQueue(3);
+      const nextSym = state.queue[0];
+      const allMoves = getAllPossibleMoves();
+      const level = diffLevel();
+
+      // Stufe 1: fast rein zufällig
+      if (level === 1) {
+        if (Math.random() < 0.12) {
+          const scored = allMoves.map((m) => ({ m, s: evaluateMoveForAi(m, nextSym, level) }));
+          scored.sort((a, b) => b.s - a.s);
+          return scored[0].m;
+        }
+        return allMoves[Math.floor(Math.random() * allMoves.length)];
+      }
+
+      // Stufe 2: oft zufällig, selten gut
+      if (level === 2) {
+        if (Math.random() < 0.35) {
+          const scored = allMoves.map((m) => ({ m, s: evaluateMoveForAi(m, nextSym, level) }));
+          scored.sort((a, b) => b.s - a.s);
+          return scored[0].m;
+        }
+        return allMoves[Math.floor(Math.random() * allMoves.length)];
+      }
+
+      const scored = allMoves.map((m) => ({ m, s: evaluateMoveForAi(m, nextSym, level) }));
+      scored.sort((a, b) => b.s - a.s);
+
+      // Pool-Größe: je höher die Stufe, desto enger (besser)
+      // 3→Top6, 4→Top5, 5→Top4, 6→Top3, 7→Top2, 8/9→bester Zug
+      const poolSize = level >= 8 ? 1 : level === 7 ? 2 : level === 6 ? 3 : level === 5 ? 4 : level === 4 ? 5 : 6;
+      const pool = scored.slice(0, Math.min(poolSize, scored.length));
+
+      // Auf hohen Stufen fast immer den besten, auf mittleren etwas Variation
+      if (level >= 8 || (level >= 6 && Math.random() < 0.7)) {
+        return pool[0].m;
+      }
+      return pool[Math.floor(Math.random() * pool.length)].m;
+    }
+
+    function scheduleAiMove() {
+      clearTimeout(state.aiTimerId);
+      state.aiTimerId = setTimeout(() => {
+        if (state.gameOver || state.mode !== 'ai' || state.currentTurn !== 'enemy') return;
+        const chosen = chooseAiMove();
+
+        // Passenden Pfeil-Button kurz visuell hervorheben
+        const btn = boardStageEl.querySelector(`.slide-btn[data-dir="${chosen.dir}"][data-idx="${chosen.idx}"]`);
+        if (btn) btn.classList.add('ai-highlight');
+
+        const gid = state.gameId;
+        setTimeout(() => {
+          if (btn) btn.classList.remove('ai-highlight');
+          if (gid !== state.gameId || state.gameOver || state.isBusy || state.currentTurn !== 'enemy') return;
+          sound.aiMove();
+          executeMove(chosen.dir, chosen.idx, 'enemy');
+        }, 900);
+      }, 1200);
+    }
+
+    /* ==========================================================================
+       8. TOUCH-SWIPE / DRAG & TASTATUR-STEUERUNG
+       ========================================================================== */
+    function attachSwipeHandlers(gridEl) {
+      let startX = null;
+      let startY = null;
+      let startRow = null;
+      let startCol = null;
+
+      gridEl.addEventListener('pointerdown', (e) => {
+        if (state.isBusy || state.gameOver) return;
+        if (state.mode === 'ai' && state.currentTurn !== 'player') return;
+        const cell = e.target.closest('.tile-cell');
+        if (!cell) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        startRow = Number(cell.dataset.r);
+        startCol = Number(cell.dataset.c);
+      });
+
+      gridEl.addEventListener('pointercancel', () => { startX = startY = startRow = startCol = null; });
+
+      gridEl.addEventListener('pointerup', (e) => {
+        if (startX === null || startY === null) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const threshold = 24;
+
+        if (Math.max(Math.abs(dx), Math.abs(dy)) >= threshold) {
+          if (Math.abs(dx) > Math.abs(dy)) {
+            if (dx > 0) {
+              handlePlayerMove('right', startRow);
+            } else {
+              handlePlayerMove('left', startRow);
+            }
+          } else {
+            if (dy > 0) {
+              handlePlayerMove('down', startCol);
+            } else {
+              handlePlayerMove('up', startCol);
+            }
+          }
+        }
+
+        startX = null;
+        startY = null;
+        startRow = null;
+        startCol = null;
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      // Falls ein Modal offen ist, Escape schließt es
+      const rulesModal = document.getElementById('rulesModal');
+      const endModal = document.getElementById('endModal');
+      if (e.key === 'Escape') {
+        rulesModal.classList.remove('open');
+        endModal.classList.remove('open');
+        return;
+      }
+      if (rulesModal.classList.contains('open') || endModal.classList.contains('open')) {
+        return;
+      }
+      if (state.isBusy || state.gameOver || state.paused) return;
+      if (state.mode === 'ai' && state.currentTurn !== 'player') return;
+
+      if (['1', '2', '3', '4', '5'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        state.sel = { row: idx, col: idx };
+        state.kbd = true;
+        renderBoardStage();
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      let dir = null;
+      if (key === 'arrowright' || key === 'd') dir = 'right';
+      else if (key === 'arrowleft' || key === 'a') dir = 'left';
+      else if (key === 'arrowdown' || key === 's') dir = 'down';
+      else if (key === 'arrowup' || key === 'w') dir = 'up';
+
+      if (dir) {
+        e.preventDefault();
+        state.kbd = true;
+        const targetIdx = (dir === 'left' || dir === 'right') ? state.sel.row : state.sel.col;
+        handlePlayerMove(dir, targetIdx);
+      }
+    });
+
+    /* ==========================================================================
+       9. MODALS, NEUES SPIEL & INITIALISIERUNG
+       ========================================================================== */
+    function openEndModal() {
+      const isAi = state.mode === 'ai';
+      const playerWon = state.winner === 'player';
+
+      const banner = document.getElementById('endBanner');
+      banner.classList.remove('win', 'lose');
+      banner.classList.add(playerWon ? 'win' : 'lose');
+
+      document.getElementById('endEmoji').textContent = playerWon ? '🏆🦙' : '🦙💫';
+      document.getElementById('endTitle').textContent = playerWon ? 'Sieg!' : 'Knapp daneben!';
+      document.getElementById('endHeadline').textContent = playerWon
+        ? (isAi ? 'Du hast alle 10 Lamas zu dir gezogen!' : 'Spieler 1 hat alle 10 Lamas erobert!')
+        : (isAi ? 'Die KI hat alle 10 Lamas erobert!' : 'Spieler 2 hat alle 10 Lamas erobert!');
+      document.getElementById('endSubline').textContent = `Endstand: ${state.scores.player} zu ${state.scores.enemy} Punkte`;
+
+      document.getElementById('statPlayerLabel').textContent = isAi ? 'Deine Punkte' : 'Spieler 1';
+      document.getElementById('statEnemyLabel').textContent = isAi ? 'KI-Punkte' : 'Spieler 2';
+      document.getElementById('statPlayerScore').textContent = String(state.scores.player);
+      document.getElementById('statEnemyScore').textContent = String(state.scores.enemy);
+      document.getElementById('statBestCombo').textContent = `${state.bestCombo}x`;
+      document.getElementById('statMoves').textContent = String(state.movesCount);
+
+      document.getElementById('endModal').classList.add('open');
+    }
+
+    function startNewGame() {
+      clearTimeout(state.aiTimerId);
+      state.grid = createCleanGrid();
+      state.queue = [];
+      ensureQueue(5);
+      state.currentTurn = Math.random() < 0.5 ? 'player' : 'enemy';
+      state.paused = false;
+      clearSave();
+      state.scores = { player: 0, enemy: 0 };
+      state.tugPosition = 0;
+      state.ownedLamas = { player: 5, enemy: 5 };
+      state.isBusy = false;
+      state.gameOver = false;
+      state.winner = null;
+      state.sel = { row: 2, col: 2 };
+      state.kbd = false;
+      state.gameId++;
+      state.isBusy = false;
+      state.bestCombo = 0;
+      state.movesCount = 0;
+      state.lastMove = null;
+
+      comboBadgeEl.style.display = 'none';
+      document.getElementById('endModal').classList.remove('open');
+
+      renderAll();
+      try { renderLastMove(); } catch (err) {}
+      if (state.mode === 'ai' && state.currentTurn === 'enemy') scheduleAiMove();
+    }
+
+    // UI-Event-Listener binden
+    document.getElementById('newGameBtn').addEventListener('click', startNewGame);
+    document.getElementById('playAgainBtn').addEventListener('click', startNewGame);
+
+    document.getElementById('modeSelect').addEventListener('change', (e) => {
+      state.mode = e.target.value;
+      startNewGame();
+    });
+
+    document.getElementById('difficultySelect').addEventListener('change', (e) => {
+      state.difficulty = e.target.value;
+      if (state.mode === 'ai') {
+        renderScoreAndTurn();
+      }
+    });
+
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      sound.muted = !sound.muted;
+      const btn = document.getElementById('soundBtn');
+      btn.setAttribute('aria-pressed', String(sound.muted));
+      document.getElementById('soundIcon').textContent = sound.muted ? '🔇' : '🔊';
+      document.getElementById('soundText').textContent = sound.muted ? 'Stumm' : 'Ton an';
+      if (!sound.muted) {
+        sound.slide();
+      }
+    });
+
+    document.getElementById('rulesBtn').addEventListener('click', () => {
+      document.getElementById('rulesModal').classList.add('open');
+    });
+    document.getElementById('closeRulesBtn').addEventListener('click', () => {
+      document.getElementById('rulesModal').classList.remove('open');
+    });
+    document.getElementById('gotItBtn').addEventListener('click', () => {
+      document.getElementById('rulesModal').classList.remove('open');
+    });
+
+    document.getElementById('closeEndBtn').addEventListener('click', () => {
+      document.getElementById('endModal').classList.remove('open');
+    });
+    document.getElementById('reviewBoardBtn').addEventListener('click', () => {
+      document.getElementById('endModal').classList.remove('open');
+    });
+
+    // Klick außerhalb einer Modal-Karte schließt das Modal
+    ['rulesModal', 'endModal'].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener('click', (e) => {
+        if (e.target === el) el.classList.remove('open');
+      });
+    });
+
+    // Spiel initial starten
+    function loadSettings() {
+      try {
+        const m = localStorage.getItem('sal_mode');
+        const d = localStorage.getItem('sal_diff');
+        const muted = localStorage.getItem('sal_muted') === '1';
+        if (m === 'ai' || m === 'pvp') { state.mode = m; document.getElementById('modeSelect').value = m; }
+        if (d && /^[1-9]$/.test(d)) { state.difficulty = d; document.getElementById('difficultySelect').value = d; }
+        // Migration alter Werte
+        else if (d === 'easy') { state.difficulty = '3'; document.getElementById('difficultySelect').value = '3'; }
+        else if (d === 'medium') { state.difficulty = '5'; document.getElementById('difficultySelect').value = '5'; }
+        else if (d === 'hard') { state.difficulty = '8'; document.getElementById('difficultySelect').value = '8'; }
+        if (muted) { sound.muted = true; document.getElementById('soundBtn').setAttribute('aria-pressed', 'true'); document.getElementById('soundIcon').textContent = '🔇'; document.getElementById('soundText').textContent = 'Stumm'; }
+        if (!localStorage.getItem('sal_seen')) {
+          localStorage.setItem('sal_seen', '1');
+          document.getElementById('rulesModal').classList.add('open');
+        }
+      } catch (err) {}
+    }
+    function saveSettings() {
+      try {
+        localStorage.setItem('sal_mode', state.mode);
+        localStorage.setItem('sal_diff', state.difficulty);
+        localStorage.setItem('sal_muted', sound.muted ? '1' : '0');
+      } catch (err) {}
+    }
+    ['modeSelect', 'difficultySelect'].forEach((id) => document.getElementById(id).addEventListener('change', saveSettings));
+    document.getElementById('soundBtn').addEventListener('click', saveSettings);
+
+    const SAVED_GAME = (() => { try { return localStorage.getItem('sal_game'); } catch (e) { return null; } })();
+    initRopeLamas();
+    loadSettings();
+    startNewGame();
+  
+    /* ZEITLIMIT PRO ZUG */
+    const TURN_SECONDS = 20;
+    const timerEl = document.createElement('span');
+    timerEl.className = 'turn-sub';
+    timerEl.id = 'turnTimer';
+    document.getElementById('turnPill').appendChild(timerEl);
+    let timerKey = '', timerDeadline = 0;
+    setInterval(() => {
+      if (state.gameOver) { timerEl.textContent = ''; return; }
+      const modalOpen = document.querySelector('.modal-backdrop.open');
+      if (state.paused || modalOpen) { timerDeadline += 250; return; }
+      if (state.isBusy) return;
+      const key = state.gameId + ':' + state.movesCount + ':' + state.currentTurn;
+      if (key !== timerKey) { timerKey = key; timerDeadline = Date.now() + TURN_SECONDS * 1000; }
+      const humanTurn = !(state.mode === 'ai' && state.currentTurn === 'enemy');
+      const left = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+      timerEl.textContent = humanTurn ? `⏱ ${left} s` : '';
+      if (humanTurn && left > 0 && left <= 5 && left !== sound.lastTick) { sound.lastTick = left; sound.tick(); }
+      if (humanTurn && left <= 0) {
+        const dirs = ['right', 'left', 'down'];
+        executeMove(dirs[Math.floor(Math.random() * 3)], Math.floor(Math.random() * GRID_SIZE), state.currentTurn);
+      }
+    }, 250);
+
+    /* LETZTER ZUG */
+    const lastMoveBox = document.createElement('div');
+    lastMoveBox.className = 'last-move-box';
+    lastMoveBox.setAttribute('aria-live', 'polite');
+    boardStageEl.parentNode.insertBefore(lastMoveBox, boardStageEl);
+    function renderLastMove() {
+      const m = state.lastMove;
+      if (!m) { lastMoveBox.textContent = 'Letzter Zug: –'; return; }
+      const who = m.actor === 'player' ? (state.mode === 'ai' ? 'Du' : 'Spieler 1') : (state.mode === 'ai' ? 'KI' : 'Spieler 2');
+      const where = m.dir === 'down' ? `Spalte ${m.idx + 1} von oben` : m.dir === 'right' ? `Zeile ${m.idx + 1} von links` : `Zeile ${m.idx + 1} von rechts`;
+      const res = !m.done ? '…' : m.points > 0 ? `+${m.points} Pkt.${m.combo > 1 ? ` (Kombo x${m.combo})` : ''}` : 'keine Punkte';
+      lastMoveBox.textContent = `Letzter Zug: ${who} – ${where} eingeschoben · ${res}`;
+    }
+    renderLastMove();
+
+    /* PAUSE, SPEICHERN, FOKUS-FALLE */
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+      state.paused = !state.paused;
+      document.getElementById('pauseBtn').setAttribute('aria-pressed', String(state.paused));
+      document.getElementById('pauseIcon').textContent = state.paused ? '▶' : '⏸';
+      document.getElementById('pauseText').textContent = state.paused ? 'Weiter' : 'Pause';
+      document.getElementById('boardStage').style.opacity = state.paused ? '0.35' : '1';
+    });
+    function saveGame() {
+      try {
+        if (state.gameOver) return;
+        localStorage.setItem('sal_game', JSON.stringify({ grid: state.grid, queue: state.queue, currentTurn: state.currentTurn, scores: state.scores, movesCount: state.movesCount, bestCombo: state.bestCombo, mode: state.mode, difficulty: state.difficulty }));
+      } catch (err) {}
+    }
+    function clearSave() { try { localStorage.removeItem('sal_game'); } catch (err) {} }
+    (function restoreGame() {
+      try {
+        const g = JSON.parse(SAVED_GAME || 'null');
+        if (!g || g.mode !== state.mode || !Array.isArray(g.grid) || g.grid.length !== GRID_SIZE) return;
+        Object.assign(state, { grid: g.grid, queue: g.queue, currentTurn: g.currentTurn, scores: g.scores, movesCount: g.movesCount, bestCombo: g.bestCombo });
+        const split = lamaSplit(state.scores.player - state.scores.enemy);
+        state.ownedLamas = { player: split.p, enemy: split.e };
+        state.tugPosition = (split.e - split.p) / LAMA_COUNT;
+        renderAll();
+        if (state.mode === 'ai' && state.currentTurn === 'enemy') scheduleAiMove();
+      } catch (err) {}
+    })();
+    function focusables(m) { return [...m.querySelectorAll('button, select, [tabindex]')].filter((e) => !e.disabled); }
+    new MutationObserver((muts) => muts.forEach((mu) => {
+      const m = mu.target;
+      if (m.classList && m.classList.contains('modal-backdrop') && m.classList.contains('open')) { const f = focusables(m); if (f.length) f[f.length - 1].focus(); }
+    })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const m = document.querySelector('.modal-backdrop.open');
+      if (!m) return;
+      const f = focusables(m); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!m.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    });
+
+    /* DARK MODE */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+      document.getElementById('themeText').textContent = theme === 'dark' ? 'Hell' : 'Dunkel';
+      const mt = document.querySelector('meta[name="theme-color"]');
+      if (mt) mt.setAttribute('content', theme === 'dark' ? '#0b1220' : '#fdf6e7');
+    }
+    (function initTheme() {
+      let t = null;
+      try { t = localStorage.getItem('sal_theme'); } catch (e) {}
+      if (t !== 'dark' && t !== 'light') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      applyTheme(t);
+    })();
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem('sal_theme', next); } catch (e) {}
+    });
+
+    /* SOUND: Unlock (iOS), Lautstärke, Hintergrund */
+    ['pointerdown', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, () => sound.unlock(), { once: false, passive: true }));
+    (function initVolume() {
+      const r = document.getElementById('volumeRange');
+      try { const v = localStorage.getItem('sal_vol'); if (v !== null) { r.value = v; sound.volume = Number(v) / 100; } } catch (e) {}
+      r.addEventListener('input', () => {
+        sound.setVolume(Number(r.value) / 100);
+        try { localStorage.setItem('sal_vol', r.value); } catch (e) {}
+      });
+      r.addEventListener('change', () => sound.slide());
+    })();
+    document.addEventListener('visibilitychange', () => {
+      if (!sound.ctx) return;
+      if (document.hidden) sound.ctx.suspend().catch(() => {});
+      else if (!sound.muted) sound.ctx.resume().catch(() => {});
+    });
+</script>
+</body>
+</html>
