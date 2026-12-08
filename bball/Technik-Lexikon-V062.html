@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Technik-Lexikon für BCW-Minis und -Coaches</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#fff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --accent:#2563eb;
+      --accent2:#1d4ed8;
+      --border:#dde5ef;
+      --soft:#eef4ff;
+      --shadow:0 10px 30px rgba(15,23,42,.06);
+      --radius:18px;
+      --max:1240px;
+      --sidebar:310px;
+      --sidebarTop:18px;
+    }
+
+    /* === BASE & TYPOGRAPHY === */
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      line-height:1.65;
+      background:var(--bg);
+      color:var(--text)
+    }
+    a{color:var(--accent2);word-break:break-word}
+    a:hover{color:var(--accent)}
+    h1,h2,h3,p,ul{margin-top:0}
+    h1{
+      margin:0 0 10px;
+      font-size:clamp(2rem,4vw,3.2rem);
+      line-height:1.08;
+      letter-spacing:-.03em
+    }
+    h2{
+      margin:0 0 12px;
+      font-size:1.45rem;
+      line-height:1.15;
+      letter-spacing:-.02em
+    }
+    h3{
+      margin:0;
+      font-size:1.03rem;
+      line-height:1.3
+    }
+    p{margin:0 0 10px}
+    ul{margin:10px 0 0 22px;padding:0}
+    li{margin:0 0 6px}
+    .muted{color:var(--muted)}
+
+    /* === HEADER === */
+    header{
+      background:linear-gradient(135deg,#0f172a,#1e293b);
+      color:#fff;
+      box-shadow:var(--shadow)
+    }
+    .wrap{
+      max-width:var(--max);
+      margin:0 auto;
+      padding:28px 24px
+    }
+    .hero{
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      align-items:flex-start
+    }
+    nav{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:14px
+    }
+    nav a{
+      text-decoration:none;
+      color:#fff;
+      background:rgba(255,255,255,.12);
+      padding:9px 13px;
+      border-radius:999px;
+      font-size:.95rem;
+      border:1px solid rgba(255,255,255,.12)
+    }
+
+    /* === APP LAYOUT === */
+    .pageShell{
+      max-width:var(--max);
+      margin:0 auto;
+      padding:24px;
+      display:grid;
+      grid-template-columns:minmax(240px,var(--sidebar)) minmax(0,1fr);
+      gap:18px;
+      align-items:start
+    }
+    .sidebar{
+      position:sticky;
+      top:var(--sidebarTop);
+      align-self:start;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden
+    }
+    .sidebarHeader{
+      padding:18px 18px 12px;
+      border-bottom:1px solid var(--border);
+      background:linear-gradient(180deg,#fff,#f8fbff)
+    }
+    .sidebarHeader h2{margin-bottom:6px}
+    .sidebarBody{
+      padding:14px 12px 16px;
+      max-height:calc(100vh - 110px);
+      overflow:auto
+    }
+    .tocTree{
+      list-style:none;
+      margin:0;
+      padding:0
+    }
+    .tocTree li{margin:0}
+    .tocTree a{
+      display:block;
+      text-decoration:none;
+      color:var(--text);
+      padding:9px 12px;
+      border-radius:12px;
+      border:1px solid transparent;
+      transition:background .2s ease,border-color .2s ease,color .2s ease
+    }
+    .tocTree a:hover{
+      background:var(--soft);
+      border-color:#dbe7ff;
+      color:var(--accent2)
+    }
+    .tocTree .level1>a{
+      font-weight:800;
+      background:#f8fbff;
+      border-color:#edf2fb;
+      margin-top:6px
+    }
+    .tocTree .level2>a{
+      padding-left:24px;
+      font-size:.95rem
+    }
+    .tocTree .level3>a{
+      padding-left:36px;
+      font-size:.92rem;
+      color:#374151
+    }
+    .tocTree .level4>a{
+      padding-left:48px;
+      font-size:.9rem;
+      color:#4b5563
+    }
+
+    .content{
+      min-width:0;
+      display:grid;
+      gap:16px
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:22px;
+      box-shadow:var(--shadow)
+    }
+    .topic{border-top:1px solid var(--border);padding-top:16px;margin-top:6px}
+    .letter{
+      display:inline-block;
+      background:#dbeafe;
+      color:#1d4ed8;
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:.82rem;
+      font-weight:800;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+      margin-bottom:10px
+    }
+
+    /* === ACCORDION MODULES === */
+    .subwrap{display:grid;gap:10px}
+    details.sub{
+      border:1px solid #e8eef7;
+      border-radius:16px;
+      overflow:hidden;
+      background:#fff
+    }
+    details.sub summary{
+      list-style:none;
+      cursor:pointer;
+      padding:16px 18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      background:linear-gradient(180deg,#fff,#fbfdff)
+    }
+    details.sub summary::-webkit-details-marker{display:none}
+    .meta{
+      color:var(--muted);
+      font-size:.92rem;
+      white-space:nowrap;
+      flex:0 0 auto
+    }
+    .body{
+      padding:0 18px 16px;
+      border-top:1px solid #edf2f7
+    }
+    .excerpt{
+      background:#fbfcff;
+      border:1px solid #e8eefc;
+      border-radius:14px;
+      padding:12px 14px;
+      margin-top:12px
+    }
+    .excerpt ul{margin:6px 0 10px 20px}
+    .excerpt h4{margin:14px 0 6px;font-size:.96rem;color:#0f172a}
+    .excerpt h4:first-child{margin-top:0}
+    .excerpt ol{margin:6px 0 10px 22px;padding:0}
+    .excerpt ol li{margin:0 0 6px}
+    .merksatz{
+      background:#eef4ff;
+      border-left:4px solid var(--accent);
+      padding:9px 12px;
+      border-radius:8px;
+      margin:8px 0 12px;
+      font-weight:600;
+      color:#1e3a8a
+    }
+    .techTable{
+      width:100%;
+      border-collapse:collapse;
+      margin:10px 0 12px;
+      font-size:.9rem;
+      background:#fff;
+      border-radius:10px;
+      overflow:hidden;
+      border:1px solid #dbe5f3
+    }
+    .techTable th,.techTable td{
+      padding:8px 10px;
+      text-align:left;
+      vertical-align:top;
+      border-bottom:1px solid #e6edf7;
+      border-right:1px solid #e6edf7
+    }
+    .techTable th{
+      background:#f1f5fb;
+      font-weight:700;
+      color:#0f172a
+    }
+    .techTable tr:last-child td{border-bottom:none}
+    .techTable td:last-child,.techTable th:last-child{border-right:none}
+
+    .links{margin-top:12px}
+    .links summary{color:var(--accent2);font-weight:700}
+    .links ul{margin-top:8px}
+    .small{font-size:.94rem}
+
+    /* === MOBILE TOC === */
+    .tocMobileToggle{
+      display:none;
+      width:100%;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#fff;
+      font-weight:800;
+      color:var(--text);
+      cursor:pointer
+    }
+
+
+    /* === TOOLBAR, SEARCH & CONTROLS === */
+    .sidebarControls{
+      display:grid;
+      gap:8px;
+      margin-top:10px
+    }
+    .searchWrap{
+      position:relative;
+      display:flex;
+      align-items:center
+    }
+    .searchInput{
+      width:100%;
+      padding:9px 32px 9px 12px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      font-size:.92rem;
+      font-family:inherit;
+      color:var(--text);
+      background:#fff;
+      transition:border-color .2s ease,box-shadow .2s ease
+    }
+    .searchInput:focus{
+      outline:none;
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px rgba(37,99,235,.12)
+    }
+    .searchClear{
+      position:absolute;
+      right:8px;
+      background:none;
+      border:none;
+      color:var(--muted);
+      font-size:1.1rem;
+      line-height:1;
+      cursor:pointer;
+      padding:2px 6px;
+      border-radius:6px;
+      display:none
+    }
+    .searchClear:hover{
+      color:var(--text);
+      background:#f1f5f9
+    }
+    .searchStatus{
+      font-size:.82rem;
+      color:var(--muted);
+      display:none
+    }
+    .btnRow{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:6px
+    }
+    .ctrlBtn{
+      padding:7px 10px;
+      border:1px solid var(--border);
+      border-radius:10px;
+      background:#f8fbff;
+      color:var(--accent2);
+      font-size:.83rem;
+      font-weight:700;
+      font-family:inherit;
+      cursor:pointer;
+      transition:background .15s ease,border-color .15s ease
+    }
+    .ctrlBtn:hover{
+      background:var(--soft);
+      border-color:#c7d8ff
+    }
+    .tocTree a.active{
+      background:var(--soft);
+      border-color:#bfdbfe;
+      color:var(--accent2);
+      font-weight:700
+    }
+    .hiddenBySearch{
+      display:none !important
+    }
+    .emptySearchState{
+      display:none;
+      text-align:center;
+      padding:28px 20px;
+      color:var(--muted)
+    }
+    .emptySearchState.visible{
+      display:block
+    }
+
+    /* === BACK TO TOP === */
+    .backToTop{
+      position:fixed;
+      right:20px;
+      bottom:20px;
+      z-index:50;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:10px 15px;
+      border:1px solid #1e293b;
+      border-radius:999px;
+      background:#0f172a;
+      color:#fff;
+      font-size:.88rem;
+      font-weight:700;
+      font-family:inherit;
+      box-shadow:0 10px 25px rgba(15,23,42,.22);
+      cursor:pointer;
+      opacity:0;
+      pointer-events:none;
+      transform:translateY(10px);
+      transition:opacity .2s ease,transform .2s ease,background .2s ease
+    }
+    .backToTop.visible{
+      opacity:1;
+      pointer-events:auto;
+      transform:translateY(0)
+    }
+    .backToTop:hover{
+      background:var(--accent2);
+      border-color:var(--accent2)
+    }
+
+    /* === MEDIA QUERIES === */
+    @media (max-width:1100px){
+      .pageShell{
+        grid-template-columns:1fr
+      }
+      .sidebar{
+        position:relative;
+        top:auto
+      }
+      .sidebarBody{
+        max-height:none
+      }
+    }
+    @media (max-width:700px){
+      .wrap,.pageShell{padding:16px}
+      details.sub summary{padding:14px}
+      .body{padding:0 14px 14px}
+      .sidebarHeader{padding:14px}
+      .sidebarBody{display:none}
+      .sidebarBody.open{display:block}
+      .tocMobileToggle{display:block}
+      nav{gap:8px}
+      nav a{font-size:.9rem;padding:8px 11px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER MODULE ==================== -->
+  <header>
+    <div class="wrap">
+      <div class="hero">
+        <section>
+          <h1>Technik-Lexikon für BCW-Minis und -Coaches</h1>
+          <nav aria-label="Hauptnavigation">
+            <a href="#ballhandling">Ballhandling</a>
+            <a href="#scoring">Scoring</a>
+            <a href="#offensive-beinarbeit">Offensive Beinarbeit</a>
+            <a href="#verteidigung">Verteidigung</a>
+          </nav>
+        </section>
+      </div>
+    </div>
+  </header>
+
+  <div class="pageShell">
+    <!-- ==================== FIXIERTE SIDEBAR ==================== -->
+    <aside class="sidebar" aria-label="Inhaltsverzeichnis">
+      <div class="sidebarHeader">
+        <h2>Inhaltsverzeichnis</h2>
+        <p class="muted small">Schnellsprung &amp; Suche</p>
+        <div class="sidebarControls">
+          <div class="searchWrap">
+            <input type="search" id="lexikonSearch" class="searchInput" placeholder="Begriff suchen (z. B. Eurostep, Sweep)…" aria-label="Technik suchen">
+            <button type="button" id="searchClearBtn" class="searchClear" aria-label="Suche löschen" title="Suche löschen">&times;</button>
+          </div>
+          <div id="searchStatus" class="searchStatus" aria-live="polite"></div>
+          <div class="btnRow">
+            <button type="button" id="expandAllBtn" class="ctrlBtn">Alle öffnen</button>
+            <button type="button" id="collapseAllBtn" class="ctrlBtn">Alle schließen</button>
+          </div>
+        </div>
+        <button class="tocMobileToggle" type="button" aria-expanded="false" aria-controls="tocBody" style="margin-top:10px">Inhaltsverzeichnis anzeigen</button>
+      </div>
+      <div class="sidebarBody" id="tocBody">
+        <ul class="tocTree">
+          <li class="level1"><a href="#vorwort">Vorwort</a></li>
+          <li class="level1"><a href="#ballhandling">Ballhandling</a></li>
+          <li class="level2"><a href="#dribbling-wieso-ist-das-dribbling-so-wichtig-auch-für-das-1-gegen-1">Dribbling (wichtig für 1-1)</a></li>
+          <li class="level2"><a href="#dribbling-richtungswechsel-handwechsel">Richtungswechsel und Handwechsel</a></li>
+          <li class="level2"><a href="#rueckzugsdribbling-back-up-dribble">Rückzugsdribbling / Back-up Dribble</a></li>
+          <li class="level2"><a href="#hohes-dribbling">Hohes Dribbling</a></li>
+          <li class="level2"><a href="#cross-jab-dribbling">Cross-Jab-Dribbling</a></li>
+          <li class="level2"><a href="#stab-dribble">Stab Dribble (Dribbelbeginn)</a></li>
+          <li class="level2"><a href="#cross-stab">Cross Stab (Crossover-Dribbelbeginn)</a></li>
+          <li class="level2"><a href="#visuelles-buch-definition-und-variationen">Visuelles Buch Definition und Variationen</a></li>
+          <li class="level2"><a href="#visuelles-buch-methodik">Visuelles Buch Methodik</a></li>
+          <li class="level2"><a href="#visuelles-buch-bonusmaterial">Visuelles Buch Bonusmaterial</a></li>
+          <li class="level2"><a href="#passen-fangen-ballschutz">Passen, Fangen, Ballschutz</a></li>
+          <li class="level1"><a href="#scoring">Scoring</a></li>
+          <li class="level2"><a href="#positionswurf">Positionswurf</a></li>
+          <li class="level2"><a href="#sprungwurf">Sprungwurf (Grundtechnik, Passfang &amp; Stopp)</a></li>
+          <li class="level2"><a href="#freiwurf">Freiwurf – Technik und Routine</a></li>
+          <li class="level2"><a href="#druckwurfkorbleger">Korbleger Druckwurfkorbleger</a></li>
+          <li class="level2"><a href="#eurostep">Korbleger Eurostep</a></li>
+          <li class="level2"><a href="#reverse-haken-korbleger">Korbleger Reverse-Haken-Korbleger</a></li>
+          <li class="level2"><a href="#unterhandkorbleger">Korbleger Unterhandkorbleger</a></li>
+          <li class="level2"><a href="#crossstep">Korbleger CrossStep</a></li>
+          <li class="level2"><a href="#floater">Floater</a></li>
+          <li class="level2"><a href="#push-shot">Push Shot (beidbeiniger „Floater“)</a></li>
+          <li class="level2"><a href="#hakenwurf-und-hakenwurf-korbleger">Hakenwurf (Hook Shot) und Hakenwurf-Korbleger</a></li>
+          <li class="level2"><a href="#verkuerzter-korbleger-passgang">Verkürzter Korbleger (Passgang / Tony-Parker-Move)</a></li>
+          <li class="level2"><a href="#gleichseitiger-korbleger-goofy-foot">Gleichseitiger Korbleger (Goofy Foot)</a></li>
+          <li class="level2"><a href="#spin-move">Spin Move</a></li>
+          <li class="level2"><a href="#powermove">Powermove</a></li>
+          <li class="level2"><a href="#up-and-under">Up and under</a></li>
+          <li class="level2"><a href="#hop-step">Hop-Step</a></li>
+          <li class="level2"><a href="#rondo">Rondo</a></li>
+          <li class="level2"><a href="#barkley">Barkley</a></li>
+          <li class="level2"><a href="#pinoy">Pinoy step</a></li>
+          <li class="level1"><a href="#offensive-beinarbeit">Offensive Beinarbeit</a></li>
+          <li class="level2"><a href="#grundstellung-stoppen-und-sternschritt">Grundstellung, Abstoppen und Sternschritt</a></li>
+          <li class="level2"><a href="#beinarbeit-schulung-selbstvorlage">Beinarbeit Schulung Selbstvorlage</a></li>		  
+          <li class="level2"><a href="#cuts-freilaufbewegungen">Freilaufbewegungen (Cuts: V-, L-, Backdoor- &amp; I-Cut)</a></li>
+          <li class="level2"><a href="#dribbelbeginn-ende-und-kreuzschrittpassgang">Dribbelbeginn/-ende und Kreuzschritt/Passgang</a></li>
+          <li class="level2"><a href="#täuschungenfinten">TäuschungenFinten</a></li>
+          <li class="level2"><a href="#step-back">Step-Back</a></li>
+          <li class="level2"><a href="#offensives-rebounding-varianten">Offensives Rebounding – Varianten</a></li>
+          <li class="level1"><a href="#verteidigung">Verteidigung</a></li>
+          <li class="level2"><a href="#grundprinzipien-und-grundstellung">Grundprinzipien und Grundstellung</a></li>
+          <li class="level2"><a href="#verteidigungsgrundbewegungen">Verteidigungsgrundbewegungen</a></li>
+          <li class="level2"><a href="#verteidigungsgrundbewegung-close-out">Verteidigungsgrundbewegung close-out</a></li>
+          <li class="level2"><a href="#verteidigung-am-spieler-mit-ball">Verteidigung am Spieler mit Ball</a></li>
+          <li class="level2"><a href="#verteidigung-am-spieler-ohne-ball-denypassweg">Verteidigung am Spieler ohne Ball denyPassweg</a></li>
+          <li class="level2"><a href="#verteidigung-am-spieler-ohne-ball-open-stance-und-fronten">Verteidigung am Spieler ohne Ball open stance und fronten</a></li>
+          <li class="level2"><a href="#verteidigung-am-spieler-ohne-ball-jump-with-the-pass">Verteidigung am Spieler ohne Ball jump with the pass</a></li>
+          <li class="level2"><a href="#verteidigung-am-spieler-ohne-ball-bump">Verteidigung am Spieler ohne Ball bump</a></li>
+          <li class="level2"><a href="#verteidigung-am-spieler-ohne-ball-mehr-als-einen-passweg-entfernt">Verteidigung am Spieler ohne Ball mehr als einen Passweg entfernt</a></li>
+          <li class="level2"><a href="#ausblocken-des-gegners">Ausblocken des Gegners</a></li>
+          <li class="level2"><a href="#starke-hand-wegnehmen">Starke Hand wegnehmen</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="content">
+      <div id="emptySearchState" class="card emptySearchState">
+        <strong>Keine Treffer gefunden.</strong>
+        <p class="small" style="margin-top:6px;margin-bottom:0">Versuche einen anderen Suchbegriff (z. B. <em>Korbleger</em>, <em>Sternschritt</em>, <em>Close-out</em> oder <em>Dribbling</em>).</p>
+      </div>
+
+      <!-- VORWORT MODULE -->
+      <section class="card topic" id="vorwort">
+        <span class="letter">Vorwort</span>
+        <h2>Liebe Eltern, Spielerinnen und Spieler sowie Trainerinnen und Trainer! </h2>
+        <div class="subwrap">
+          <details class="sub open">
+            <summary><h3>Herzlichen Glückwunsch, dass Euch dieses kleine Basketball-Lexikon zur Verfügung steht. Es ist eine Sammlung, die die wichtigsten Techniken im Basketball zusammenfasst. Ziel dieses Werks ist es, ein besseres Verständnis für die Feinheiten der Basketball-Techniken zu vermitteln. Dieses Lexikon ist nicht dafür gedacht, von der ersten bis zur letzten Seite durchgelesen zu werden, sondern als Nachschlagewerk für konkrete Situationen im Training und Spiel. Die Struktur erlaubt es, gezielt Informationen aufzurufen, wenn Unsicherheiten über eine Technik bestehen oder ein Thema im Training angesprochen wurde. Auch für Eltern, Spielerinnen und Spieler sowie Trainerinnen und Trainer bietet es eine verständliche Unterstützung.</h3><div class="meta"></div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Viel Spaß damit</p>
+                <p></p>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+
+      <!-- BALLHANDLING MODULE -->
+      <section class="card topic" id="ballhandling">
+        <span class="letter">Ballhandling</span>
+        <h2>Ballhandling</h2>
+        <div class="subwrap">
+
+          <details class="sub open" id="dribbling-wieso-ist-das-dribbling-so-wichtig-auch-für-das-1-gegen-1">
+            <summary><h3>Dribbling: Wieso ist das Dribbling so wichtig auch für das 1-gegen-1?</h3><div class="meta">4</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Dribbling wird als einhändiges Zu-Boden-Drücken des Balls definiert. Es geht dabei nicht nur um das einfache Prellen, sondern um die Koordination von Dribbelfrequenz, Fußarbeit, Rhythmus und Spielsituation. Rhythmisch dribbeln heißt Ball und diagonal stehender Fuß setzen gleichzeitig auf. Arhythmisch dribbeln heißt Ball und Fuß auf der Dribbelseite setzen gleichzeitig auf.</p>
+                <p>Fr das erfolgreiche 1-gegen-1 ist Dribbling extrem wichtig, weil der Angreifer seinen Gegenspieler zunächst destabilisieren muss. Diese Destabilisierung kann mit Täuschungen, Handwechseln oder einer Kombination aus beidem erfolgen. Das Ziel ist immer, Raum und Zeit für den Zug zum Korb zu gewinnen.</p>
+                <p>Beidseitigkeit erhöht die Kontrolle in engen Situationen und macht Angreifer schwerer ausrechenbar. Wer mit beiden Händen sicher dribbelt, kann von jeder Position auf dem Feld effektiver agieren.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Links</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/playlist?list=PL9H8VPpyaFzPDjauVTEt7CQqWKuGpmEZH" target="_blank" rel="noopener noreferrer">Playlist</a></li>
+                    <li><a href="https://wabc.fiba.com/manual/level-1/l1-player/l1-2-offensive-basketball-skills/2-6-dribbling/2-6-1-basic-dribbling" target="_blank" rel="noopener noreferrer">FIBA WABC Basic Dribbling</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="dribbling-richtungswechsel-handwechsel">
+            <summary><h3>Dribbling: Richtungswechsel Handwechsel</h3><div class="meta">6</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Ein Handwechsel ist ein Richtungswechsel mit oft gleichzeitigem Tempowechsel. Vier Grundformen sollten beherrscht werden vor dem Körper, hinter dem Rücken, durch die Beine und per Spin-Move bzw. Wende.</p>
+                <p>Beim Handwechsel vor dem Körper wird sehr tief und sehr schnell unterhalb der Kniescheibe gedribbel, damit der Verteidiger den Ball nicht erreichen kann. Beim Handwechsel hinter dem Rücken gibt es eine Variante auf gleicher Höhe und eine Variante, bei der der Ball nach vorne gespielt wird. Beim Handwechsel durch die Beine wird der Ball von vorne nach hinten durchgespielt, wenn der Platz vor dem Körper nicht reicht oder der Ball besser geschützt werden soll.</p>
+                <p>Der Spin-Move verbindet Drehung und Handwechsel. Die Drehung erfolgt über den Innenfuß mit Rückwärtssternschritt oder schleifend, während der Ball in die neue Richtung geführt wird. Handwechsel dienen dabei nicht nur der Technik, sondern sind oft mit Rhythmus- und Geschwindigkeitswechseln verbunden.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=bacDWw0piyI" target="_blank" rel="noopener noreferrer">Handwechsel vor dem Körper</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=cXiVJh3J0mc" target="_blank" rel="noopener noreferrer">Handwechsel hinter dem Rücken</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=wEwYdleiXM" target="_blank" rel="noopener noreferrer">Handwechsel durch die Beine</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=0Plllb88OFc" target="_blank" rel="noopener noreferrer">Spin-Move-Handwechsel</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+          <details class="sub open" id="rueckzugsdribbling-back-up-dribble">
+            <summary><h3>Dribbling: Rückzugsdribbling / Back-up Dribble</h3><div class="meta">15</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <h4>Technikbeschreibung &amp; Ziel</h4>
+                <p>Beim Rückzugsdribbling bewegt sich der Spieler mit weiterlaufendem Dribbling vom Verteidiger weg. Dadurch gewinnt er Abstand, schützt den Ball und schafft Zeit für eine neue Entscheidung. Der Körper steht leicht seitlich zwischen Verteidiger und Ball; der Blick bleibt auf das Spiel gerichtet. Nach dem Rückzug kann der Spieler erneut angreifen, die Richtung wechseln oder passen.</p>
+                <h4>Bewegungsablauf (6 Schritte)</h4>
+                <ol>
+                  <li><strong>Gegnerdruck früh wahrnehmen:</strong> Erkenne, dass der Verteidiger den Vorwärtsweg schließt oder zu nahe an den Ball gelangt. Behalte das Dribbling bei, statt den Ball vorschnell aufzunehmen.</li>
+                  <li><strong>Eine geschützte Schrittstellung einnehmen:</strong> Drehe dich leicht seitlich zum Verteidiger. Beim Dribbling mit rechts befindet sich der Ball rechts auf der vom Gegner abgewandten Seite. Knie und Hüfte sind gebeugt.</li>
+                  <li><strong>Den Rückzug mit dem vorderen Bein einleiten:</strong> Drücke dich vom vorderen Bein nach hinten ab. Setze den hinteren Fuß zurück und ziehe den vorderen Fuß so nach, dass eine stabile Schrittstellung erhalten bleibt.</li>
+                  <li><strong>Den Ball mit der Rückwärtsbewegung mitnehmen:</strong> Dribble tief und körpernah neben dem hinteren beziehungsweise gegnerfernen Fuß. Passe den Ballaufsprung an deinen Rückzug an, damit der Ball nicht vor dir beim Verteidiger zurückbleibt.</li>
+                  <li><strong>Den nötigen Abstand herstellen:</strong> Setze den Rückzug mit kurzen, kontrollierten Schritten fort. Halte den Kopf oben und beobachte Verteidiger, Mitspieler und freie Räume.</li>
+                  <li><strong>Eine Anschlussaktion wählen:</strong> Sobald genügend Raum vorhanden ist, richte dich wieder passend zum Spiel aus. Greife erneut an, wechsle gegebenenfalls die Hand oder spiele einen Pass.</li>
+                </ol>
+                <h4>Technische Schwerpunkte</h4>
+                <ul>
+                  <li>Rückzug mit weiterlaufendem Dribbling.</li>
+                  <li>Körper zwischen Ball und Verteidiger.</li>
+                  <li>Tiefer Schwerpunkt und stabiler Fußabstand.</li>
+                  <li>Ball nahe am hinteren, geschützten Fuß führen.</li>
+                  <li>Blick im Spielfeld behalten, nicht mit dem Rücken zum Geschehen flüchten.</li>
+                  <li>Freien Arm nur im eigenen legalen Raum nutzen, nicht schieben oder festhalten.</li>
+                  <li>Den Rückzug mit einer neuen Entscheidung verbinden.</li>
+                </ul>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=LY31S_8yyOA" target="_blank" rel="noopener noreferrer">Rückzugsdribbling / Back-up Dribble</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="hohes-dribbling">
+            <summary><h3>Dribbling: Hohes Dribbling</h3><div class="meta">16</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <h4>Technikbeschreibung &amp; Anwendung</h4>
+                <p>Das hohe Dribbling dient dazu, ohne unmittelbaren Verteidigungsdruck schnell größere Räume zu überwinden. Der Spieler bewegt sich in einer höheren Laufhaltung als beim tiefen Kontrolldribbling und führt den Ball vor dem Körper in Laufrichtung. Durch den nach vorne gerichteten Dribbelimpuls kann er mit wenigen Dribblings mehrere Laufschritte verbinden, ohne sein Tempo unnötig zu verringern. Der Blick bleibt im Spielfeld.</p>
+                <p>Die Dribbelhöhe und die Entfernung des Ballaufsprungs werden an Lauftempo, Raum und Gegnerposition angepasst. Läuft ein Verteidiger seitlich mit, wird der Ball möglichst auf der von ihm abgewandten Seite geführt. Bei engem Gegnerdruck ist ein tieferes, stärker geschütztes Dribbling erforderlich.</p>
+                <h4>Bewegungsablauf (6 Schritte)</h4>
+                <ol>
+                  <li><strong>Den freien Raum erkennen:</strong> Prüfe, ob vor dir genügend Platz vorhanden ist und kein Verteidiger unmittelbar in die Ballbahn greifen kann. Entscheide, ob du den Raum selbst mit Dribbling überbrücken möchtest.</li>
+                  <li><strong>Eine geeignete Laufhaltung einnehmen:</strong> Richte dich gegenüber dem tiefen Dribbling etwas auf. Knie und Hüfte bleiben beweglich; der Oberkörper ist passend zur Vorwärtsbewegung geneigt. Halte den Kopf oben.</li>
+                  <li><strong>Den Ball nach vorne zum Boden drücken:</strong> Bringe die Dribbelhand an die obere, hintere Ballseite. Gib dem Ball durch Arm-, Handgelenk- und Fingereinsatz einen nach unten und vorne gerichteten Impuls.</li>
+                  <li><strong>Den Ball vor dem Körper aufspringen lassen:</strong> Wähle den Aufsprungpunkt so, dass der Ball zur weiteren Laufbewegung passt. Dribble ihn nicht lediglich seitlich neben dir auf der Stelle, während dein Körper nach vorne läuft.</li>
+                  <li><strong>Dem Ball mit Laufschritten folgen:</strong> Laufe weiter und kontrolliere den zurückspringenden Ball mit der Dribbelhand. Passe die Stärke des nächsten Impulses an dein Tempo an. Zwischen zwei Dribblings können mehrere Schritte liegen; eine starre Eins-zu-eins-Kopplung ist nicht nötig.</li>
+                  <li><strong>Das Dribbling an die nächste Spielsituation anpassen:</strong> Verringert sich der freie Raum oder nähert sich ein Verteidiger, verkürze den Ballweg und senke gegebenenfalls die Dribbelhöhe. Bereite einen Pass, Richtungswechsel oder Abschluss vor.</li>
+                </ol>
+                <h4>Technische Schwerpunkte</h4>
+                <ul>
+                  <li>Raumgewinn statt Dribblings auf der Stelle.</li>
+                  <li>Höhere Laufhaltung als beim tiefen Kontrolldribbling.</li>
+                  <li>Ball vor dem Körper in Laufrichtung führen.</li>
+                  <li>Hand an der oberen, hinteren Ballseite für den Vorwärtsimpuls.</li>
+                  <li>Druck und Aufsprungpunkt an das Lauftempo anpassen.</li>
+                  <li>Wenige zweckmäßige Dribblings mit flüssiger Laufbewegung verbinden.</li>
+                  <li>Kopf oben und das Spielfeld beobachten.</li>
+                  <li>Bei seitlich mitlaufendem Verteidiger die gegnerferne Hand nutzen.</li>
+                  <li>Rechtzeitig in ein geschützteres Dribbling oder eine andere Handlung übergehen.</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="cross-jab-dribbling">
+            <summary><h3>Dribbling: Cross-Jab-Dribbling (aus dem Dribbling heraus)</h3><div class="meta">17</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <div class="merksatz">Merksatz: Der Crossover bewegt den Ball – der Jab bewegt den Verteidiger.</div>
+                <h4>Ablauf (rechts nach links)</h4>
+                <ol>
+                  <li>Dribble mit der rechten Hand.</li>
+                  <li>Führe einen schnellen Crossover zur linken Hand aus.</li>
+                  <li>Sobald der Ball in der linken Hand ankommt, setze den rechten Fuß deutlich nach rechts vorne – etwa in einem 45-Grad-Winkel.</li>
+                  <li>Verlagere dein Gewicht kurz auf den Jab-Fuß und täusche mit Augen, Schultern und Brust ebenfalls nach rechts.</li>
+                  <li>Explodiere anschließend mit der linken Hand nach links zum Korb.</li>
+                </ol>
+                <p><strong>Kurzform:</strong> Rechte Hand &rarr; Crossover nach links &rarr; Jab nach rechts &rarr; explosiv links vorbei.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=ZEI4nBGLbPA" target="_blank" rel="noopener noreferrer">Cross-Jab-Dribbling 1</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=NimSU8deln4" target="_blank" rel="noopener noreferrer">Cross-Jab-Dribbling 2</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=vzCOdk4Fkas" target="_blank" rel="noopener noreferrer">Cross-Jab-Dribbling 3</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="stab-dribble">
+            <summary><h3>Dribbling und Beinarbeit: Stab Dribble (als Dribbelbeginn – Alternative zum „onside“)</h3><div class="meta">18</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <h4>Beschreibung</h4>
+                <p>Der Standard Stab Dribble ist die onside-Variante des Stab Dribbles: Nach dem Catch wird der Ball sofort, ohne vorherigen Jab- oder Ausfallschritt, mit derselben Hand auf derselben Körperseite zu Boden gestochen. Erst danach folgt – wenn nötig – der erste echte Schritt in den Drive. Damit bleibt der Spieler frontal zum Korb, gewinnt Zeit und vermeidet Schrittfehler.</p>
+                <h4>Ausgangsposition</h4>
+                <ul>
+                  <li>Spieler fängt den Ball in einer athletischen, niedrigen Grundstellung; Knie leicht gebeugt, Gewicht auf den Fußballen.</li>
+                  <li>Der Ball befindet sich auf einer Seite des Körpers, etwa auf Hüfthöhe, und ist mit der gleichen Hand gesichert.</li>
+                  <li>Blick ist nach vorn auf Korb, Verteidiger und Hilfsverteidiger gerichtet; keine festgelegte Entscheidung vor dem Catch.</li>
+                </ul>
+                <h4>Bewegungsablauf (6 Schritte)</h4>
+                <ol>
+                  <li><strong>Sofortiger Ballkontakt zum Boden:</strong> Unmittelbar nach dem Catch drückt die Ballhand den Ball kraftvoll und kontrolliert seitlich neben den Körper Richtung Boden. Es gibt keine Pause, keinen Jab und keinen ersten Schritt vor dem Dribble.</li>
+                  <li><strong>Onside-Stich:</strong> Der Ball bleibt auf der Fangseite. Bei rechts gefangenem Ball sticht die rechte Hand rechts neben dem Körper, bei links entsprechend links. Der Dribblepunkt liegt dicht am Körper, aber außerhalb der Reichweite des Verteidigers.</li>
+                  <li><strong>In-and-out-Impuls:</strong> Die Handführung ähnelt einem In-and-out-Dribble: Der Ball wird kurz nach innen geführt, ohne die Hand wirklich über die Ballmitte zu drehen, und dann wieder nach außen zurück zum Körper gebracht. Diese kleine Innen-Außen-Bewegung erzeugt Täuschung, ohne den Angriff zu verlangsamen.</li>
+                  <li><strong>Körper bleibt frontal:</strong> Da noch kein voller Schritt erfolgt ist, bleiben Brust und Schultern weitgehend zum Korb ausgerichtet. Der Spieler kann sofort lesen, ob der Verteidiger reagiert, ob eine Lücke entsteht oder ob ein Pass oder Wurf besser ist.</li>
+                  <li><strong>Zweiter Dribble / Push-Out:</strong> Nach dem Stab Dribble wird der Ball beim Angriff mit dem zweiten Dribble nach vorn in den Raum geschoben. Der Spieler „jagt“ den Ball: Der Dribble liegt vor dem Körper, damit möglichst viel Boden gewonnen wird.</li>
+                  <li><strong>Erster explosiver Schritt:</strong> Erst jetzt erfolgt der kraftvolle Antritt. Der Fuß sollte nicht zu weit vor das Knie gesetzt werden, damit nicht gebremst wird, sondern schnell Druck in den Boden gebracht werden kann.</li>
+                </ol>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s) und Artikel</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=giZcW3bPS2w" target="_blank" rel="noopener noreferrer">The Stab Dribble Basketball First Step</a></li>
+                    <li><a href="https://basketballimmersion.com/the-stab-dribble-basketball-first-step/" target="_blank" rel="noopener noreferrer">Artikel zu Stab Dribble / Stab Cross</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="cross-stab">
+            <summary><h3>Dribbling und Beinarbeit: Cross Stab (Crossover als Dribbelbeginn)</h3><div class="meta">19</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <h4>Technikbeschreibung &amp; Grundprinzip</h4>
+                <p>Der Cross Stab ist die Crossover-Variante des Stab Dribbles: Nach dem Catch wird der Ball sofort – ohne vorherigen Jab Step oder Ausfallschritt – mit dem ersten Dribble von einer Hand in die andere übergeben. Damit wechselt der Angreifer die Angriffsseite, ohne den Ball oder die Bewegung anzuhalten, und kann sofort in die neu geöffnete Richtung dribbeln.</p>
+                <p>Beim Cross Stab ersetzt der Crossover-Dribble den ersten Schritt. Der Ball wird beim Catch unmittelbar quer über den Körper gestochen und landet in der anderen Hand; erst danach folgt der explosive Antritt in die neue Richtung. Das erzeugt einen schnellen Seitenwechsel, ohne dass der Spieler durch einen Jab oder ein Fake die Attacke unterbricht.</p>
+                <h4>Bewegungsablauf (Rechtshänder, Pivotfuß links, Cross Stab nach links)</h4>
+                <ol>
+                  <li><strong>Triple Threat:</strong> Ball grifffest, Knie gebeugt, Gewicht auf dem linken Pivotfuß.</li>
+                  <li><strong>Ball quer führen:</strong> Die rechte Hand wandert seitlich an den Ball und drückt ihn tief, eng und kontrolliert vor dem Körper von rechts nach links. Die Hand bleibt seitlich am Ball und darf nicht darunter greifen.</li>
+                  <li><strong>Erster Dribbling-Kontakt:</strong> Der Ball setzt vor dem Körper, etwa auf Höhe der Knie bzw. leicht links der Körpermitte, auf.</li>
+                  <li><strong>Handwechsel:</strong> Die linke Hand steht bereit, fängt den Ball seitlich ab und übernimmt sofort die Kontrolle.</li>
+                  <li><strong>Start nach links:</strong> Der Spieler bleibt zunächst im Stand, bringt den Ball nach links und gibt ihn mit der rechten Hand frei. Erst nach dem Ballrelease hebt er den linken Pivotfuß an, öffnet die Hüfte nach links, drückt mit dem rechten Fuß ab und beschleunigt in die neue Richtung.</li>
+                </ol>
+                <div class="merksatz">Regeltechnisch wichtig: Der Ball muss die rechte Hand verlassen haben, bevor der Pivotfuß angehoben wird.</div>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s) und Artikel</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=giZcW3bPS2w&amp;t=132s" target="_blank" rel="noopener noreferrer">The Stab Dribble Basketball First Step (Cross Stab)</a></li>
+                    <li><a href="https://basketballimmersion.com/the-stab-dribble-basketball-first-step/" target="_blank" rel="noopener noreferrer">Artikel zu Stab Dribble / Stab Cross</a></li>
+                    <li><a href="https://youtu.be/wlVM9rdMgso?t=129" target="_blank" rel="noopener noreferrer">Jab Cross (Cross Stab zusätzlich MIT Jab)</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="visuelles-buch-definition-und-variationen">
+            <summary><h3>Visuelles Buch: Definition und Variationen</h3><div class="meta">11</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Es gibt ein frei verfügbares visuelles Buch zum Dribbling, ein rund 60-minütiges Lehrvideo von Theo Kritikos und Jörn Meyer. Es behandelt die technischen, koordinativen und konditionellen Grundlagen des Dribblings bis hin zum 1-gegen-1.</p>
+                <p>Die Variationen Tempodribbling, frontales Dribbling, Nahdistanzdribbling, Verzögerungsdribbling und kombinierte Formen werden als zentrale Grundlagen vorgestellt. Das Video ist deshalb wichtig, weil diese Variationen und Handwechsel oft unterschätzt werden, für das 1-gegen-1 aber entscheidend sind.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="http://www.youtube.com/watch?v=78fkb6A70w" target="_blank" rel="noopener noreferrer">Komplettvideo</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=116" target="_blank" rel="noopener noreferrer">Definition</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=371" target="_blank" rel="noopener noreferrer">Variationen</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=390" target="_blank" rel="noopener noreferrer">Tempodribbling</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=455" target="_blank" rel="noopener noreferrer">Frontales Dribbling</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=518" target="_blank" rel="noopener noreferrer">Nahdistanzdribbling</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=558" target="_blank" rel="noopener noreferrer">Verzögerungsdribbling</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=618" target="_blank" rel="noopener noreferrer">Richtungswechsel</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=78fkb6A70w&amp;t=750s" target="_blank" rel="noopener noreferrer">Kombiniertes Dribbling</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="visuelles-buch-methodik">
+            <summary><h3>Visuelles Buch: Methodik</h3><div class="meta">13-14</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Die methodische Einführung teilt das Dribbling in acht Lernebenen mit über 30 Übungen. Schwierige Bewegungen werden in Zeitlupe dargestellt, damit Anfänger, Fortgeschrittene und Leistungssportler gleichermaßen profitieren können.</p>
+                <p>Die Ebenen reichen von Ball-Hand-Koordination über Ball-Hand-Fuß-Koordination bis zu Tempodribbling, frontalem Dribbling, Nahdistanzdribbling, Verzögerungsdribbling, Richtungswechseln und kombiniertem Dribbling im 1-1. Zur siebten Ebene gehören die verschiedenen Handwechsel, zur achten Ebene die Anwendung im Spiel.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=818" target="_blank" rel="noopener noreferrer">Methodische Einführung</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=875" target="_blank" rel="noopener noreferrer">Lernebene 1</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=1061" target="_blank" rel="noopener noreferrer">Lernebene 2</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=1283" target="_blank" rel="noopener noreferrer">Lernebene 3</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=1555" target="_blank" rel="noopener noreferrer">Lernebene 4</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=1949" target="_blank" rel="noopener noreferrer">Lernebene 5</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=2193" target="_blank" rel="noopener noreferrer">Lernebene 6</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=2546" target="_blank" rel="noopener noreferrer">Lernebene 7</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=2583" target="_blank" rel="noopener noreferrer">Handwechsel vor dem Körper</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=2712" target="_blank" rel="noopener noreferrer">Handwechsel durch die Beine</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=2783" target="_blank" rel="noopener noreferrer">Handwechsel hinter dem Rücken</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=2906" target="_blank" rel="noopener noreferrer">Wende Drehdribbling</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=3203" target="_blank" rel="noopener noreferrer">Standbein und Spielbein 1</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=3210" target="_blank" rel="noopener noreferrer">Standbein und Spielbein 2</a></li>
+                    <li><a href="https://youtu.be/78fkb6A70w?feature=shared&t=3323" target="_blank" rel="noopener noreferrer">Lernebene 8</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="visuelles-buch-bonusmaterial">
+            <summary><h3>Visuelles Buch: Bonusmaterial</h3><div class="meta">15-16</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Im Bonusmaterial werden Täuschungen und Zusatzformen vorgestellt, darunter In and Out Dribble, seitlicher Galopp, arrhythmisches Dribbling, Euro-Step und Center-Dribbling. Diese Inhalte ergänzen die Grundformen um spielnahe Täuschungs- und Penetrationsmuster.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=GgGYAKCj9xY" target="_blank" rel="noopener noreferrer">In and Out Dribble</a></li>
+                    <li><a href="https://player.vimeo.com/video/115066503" target="_blank" rel="noopener noreferrer">Vimeo</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=lWUsO18MmUk" target="_blank" rel="noopener noreferrer">Seitlicher Galopp</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=wIpY6qQnmQ" target="_blank" rel="noopener noreferrer">Arrhythmisches Dribbling</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=u3KzDxzkCq8" target="_blank" rel="noopener noreferrer">Frontales Dribbling</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=-7zfvxqf1qc" target="_blank" rel="noopener noreferrer">Euro-Step</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=2IIBvLXX1Q" target="_blank" rel="noopener noreferrer">Dribbling auf der Centerposition</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=Xv80iwYDrfw" target="_blank" rel="noopener noreferrer">Analyse 1-gegen-1</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=d0VDCAek80" target="_blank" rel="noopener noreferrer">Verzögerungsdribbling Analyse</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="passen-fangen-ballschutz">
+            <summary><h3>Passen, Fangen, Ballschutz</h3><div class="meta">17-24</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Die Grundformen des Passens sind Druckpass, Bodenpass, Überkopfpass, einhändiger Überkopf-Pass, Pass aus dem Dribbling und einhändiger Druckpass. Entscheidend sind klare Armstreckung, richtige Handstellung und das kontrollierte Loslassen des Balles.</p>
+                <p>Beim Fangen werden die Hände aktiv als Trichter zum Ball geführt. Der Ball wird an den Fingerkuppen aufgenommen und durch dosiertes Beugen der Arme zum Körper abgesaugt. Der Ball soll vor der Brust stabil kontrolliert werden, nicht in den Handflächen kleben.</p>
+                <p>Ballschutz heißt: Ball seitlich an der Hüfte sichern, nicht offen vor dem Körper anbieten. Der sweep oder Wischer verschafft Raum und bringt den Gegner aus dem Gleichgewicht. Damit wird der Ballbesitz gegen Druck und Kontakt besser geschützt.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=fwX3XKjvcBM" target="_blank" rel="noopener noreferrer">Einhändiger Pass</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=iPHagJrTDOE" target="_blank" rel="noopener noreferrer">Pass hinter dem Rücken</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=1xDxXXULafA" target="_blank" rel="noopener noreferrer">Bodenpass</a></li>
+                    <li><a href="https://youtu.be/lD5uqNse6rw" target="_blank" rel="noopener noreferrer">Brustpass</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=yom0o4g1D24" target="_blank" rel="noopener noreferrer">Ballschutz/sweep</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+        </div>
+      </section>
+
+
+      <!-- SCORING MODULE -->
+      <section class="card topic" id="scoring">
+        <span class="letter">Scoring</span>
+        <h2>Scoring Korbabschlüsse</h2>
+        <div class="subwrap">
+		
+          <details class="sub open" id="positionswurf">
+            <summary><h3>Positionswurf</h3><div class="meta">51</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Der Positionswurf ist die Grundlage für fast alle Würfe im Basketball. Die Finger bis zur Handwurzel berühren den Ball, nicht aber die Handfläche. Die freie Hand liegt als Schutz- und Stützhand seitlich am Ball an, der Ellenbogen steht unter dem Ball.</p>
+                <p>Der Stand ist stabil und hüftbreit, die Füße zeigen zum Korb, der Fuß der Wurfhandseite ist etwas vorgestellt. Der Ball wird vor dem Kopf hochgeführt und in einer flüssigen Bewegung aus Beinen und Armen geworfen. Das Handgelenk klappt maximal ab, die Finger bleiben gespreizt und zeigen nach dem Release zum Korb.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=B2QR5bMinQo" target="_blank" rel="noopener noreferrer">Positionswurf</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+          <details class="sub open" id="sprungwurf">
+            <summary><h3>Sprungwurf – Grundtechnik, Wurf nach Passfang sowie nach Dribbling und Stopp</h3><div class="meta">78-80</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <div class="merksatz">Merksatz Grundtechnik: Gleiche Wurfidee wie im Stand – flüssig nach oben, kontrolliert in der Luft.</div>
+                <h4>Technikbeschreibung</h4>
+                <p>Der Positionswurf liefert die Grundlage: stabile Wurfbasis, Wurfhand hinter beziehungsweise unter dem Ball, Stützhand seitlich und eine flüssige Streckbewegung. Beim Sprungwurf kommt ein beidbeiniger Absprung hinzu, der Ball wird in der Luft abgegeben. Beine, Rumpf und Wurfarm arbeiten als eine Bewegung zusammen – nicht erst springen und dann eine neue Wurfbewegung beginnen.</p>
+                <h4>Bewegungsablauf (5 Schritte)</h4>
+                <ol>
+                  <li><strong>Ziel und Wurfbasis:</strong> Blick auf die Ringmitte, bei Brettwürfen auf die obere Ecke des Zielvierecks auf der Wurfseite. Die Füße zeigen zum Korb und stehen ungefähr schulterbreit (leichte Schrittstellung möglich). Knie und Hüfte sind gebeugt, das Gewicht ist ausbalanciert.</li>
+                  <li><strong>Ball vorbereiten („Wurftasche“):</strong> Der Ball ist körpernah auf der Wurfhandseite. Die Wurfhand liegt unter beziehungsweise hinter dem Ball, die Stützhand stabilisiert seitlich, der Ellenbogen zeigt zum Korb.</li>
+                  <li><strong>Strecken und abspringen:</strong> Aus den Beinen nach oben drücken und den Ball gleichzeitig körpernah hochführen. Keine Pause zwischen Bein- und Armbewegung.</li>
+                  <li><strong>In der Luft abgeben:</strong> Der Wurfarm streckt sich nach oben und vorn, der Wurfellenbogen ist etwa auf Augenhöhe. Die Stützhand löst sich, ohne mitzudrücken. Handgelenk und Finger geben den Schlussimpuls, der Zeigefinger verlässt den Ball zuletzt und gibt leichten Rückwärtsdrall.</li>
+                  <li><strong>Nachhalten und landen:</strong> Wurfarm zum Ziel nachhalten, Stützhand locker oben lassen. Möglichst beidbeinig am Absprungort oder knapp davor landen, Knie und Hüfte federn ab. Nicht bewusst nach vorn oder seitlich in die Verteidigung springen.</li>
+                </ol>
+                <h4>Abgabezeitpunkt und Sprunghöhe (für Minis &amp; Fortgeschrittene)</h4>
+                <ul>
+                  <li><strong>Für Minis und zum Einstieg:</strong> Während der Aufwärtsbewegung werfen, statt in der Luft auf den höchsten Punkt zu warten. Ein kleiner Absprung genügt; maximale Sprunghöhe und große Wurfweite sind kein Lernziel. Erst nah am Korb einen flüssigen Wurf sichern, Distanz und Ball an den Lernstand anpassen.</li>
+                  <li><strong>Für Fortgeschrittene:</strong> Bei kurzen und mittleren Distanzen kann die Ballabgabe näher am höchsten Punkt liegen. Bei Dreipunktwürfen sind Gleichgewicht und Ballkontrolle wichtiger als Sprunghöhe; die Abgabe erfolgt oft früh in der Aufwärtsbewegung.</li>
+                </ul>
+                <h4>Wurf nach Passfang</h4>
+                <ul>
+                  <li><strong>Vor dem Fang bereit sein:</strong> Korb und Verteidigung erfassen, Knie beugen, fangbereite Hände zeigen. Nur bei passender Entfernung und freiem Wurffenster direkt werfen.</li>
+                  <li><strong>In die Wurfvorbereitung fangen:</strong> Den Pass möglichst auf Brusthöhe weich mit beiden Händen aufnehmen (Blick über den Ball hinweg). Die Wurfhand ist bequem gespreizt, der Daumen steht deutlich ab und federt den Pass ab; der Wurfellenbogen wird körpernah zurückgeführt.</li>
+                  <li><strong>Fang und Fußarbeit verbinden:</strong> Mit kontrolliertem Sprung- oder Schrittstopp in die Wurfbasis kommen, über den ganzen Fuß von der Ferse zu den Zehen stoppen und elastisch nach oben abdrücken. Bei ungenauem Pass zuerst sicher fangen und greifen („Ballkontrolle geht vor Geschwindigkeit“).</li>
+                </ul>
+                <h4>Sprungwurf nach Dribbling und Stopp</h4>
+                <div class="merksatz">Merksatz: Vorwärtsbewegung kontrollieren – Ball wurfbereit aufnehmen – nach oben werfen.</div>
+                <p>Schon vor der Ballaufnahme Korb, Verteidigung und freien Landeraum wahrnehmen. Nach einem schnellen Dribbling steht man etwas breiter als schulterbreit, um die Vorwärtsbewegung abzufangen.</p>
+                <ul>
+                  <li><strong>Variante A: Schrittstopp &rarr; Sprungwurf</strong> (geeignet bei schnellem Lauf oder nach Kurvenbewegung): (1) Ball in der Luft aufnehmen, bevor der erste Fuß den Boden berührt. (2) Nacheinander aufsetzen (z. B. links-rechts, später rechts-links) – nicht zu eng hintereinander. (3) Vorwärtsimpuls kontrollieren und aus beiden Beinen zum Wurf abspringen (Ball schon während des Stopps vorbereiten).</li>
+                  <li><strong>Variante B: Sprungstopp &rarr; Sprungwurf</strong> (geeignet bei frontaler, kontrollierter Annahme): (1) Aus flachem Einspringen den Ball in der Luft aufnehmen und mit beiden Füßen gleichzeitig landen. (2) Mit geeignetem Fußabstand und gebeugten Knien abfangen, Ball bereits wurfbereit. (3) Ohne unnötige Wartezeit beidbeinig nach oben abspringen und werfen.</li>
+                </ul>
+                <h4>Typische Fehler und Trainerhinweise</h4>
+                <table class="techTable">
+                  <thead>
+                    <tr>
+                      <th>Beobachtung</th>
+                      <th>Trainerhinweis</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Spieler kippt beim Wurf nach vorn oder zur Seite</td>
+                      <td>„Bremse mit den Beinen – wirf nach oben!“ Tempo und Anlauf zunächst verringern.</td>
+                    </tr>
+                    <tr>
+                      <td>Füße stehen zu eng, Ausgleichsschritte nötig</td>
+                      <td>„Finde deine Wurfbasis!“ Stopp ohne Wurf üben, dann den Wurf ergänzen.</td>
+                    </tr>
+                    <tr>
+                      <td>Ball kommt erst nach dem Stopp in Wurfposition</td>
+                      <td>„Beim Stoppen schon wurfbereit!“ Ballaufnahme und Hochführen verbinden.</td>
+                    </tr>
+                    <tr>
+                      <td>Ball wird vor jedem Wurf gedreht oder neu gegriffen</td>
+                      <td>„Hände vorher bereit!“ Fang und Aufnahme in Wurfhaltung üben.</td>
+                    </tr>
+                    <tr>
+                      <td>Erst Beinstreckung, dann isolierter Armwurf</td>
+                      <td>„Eine Bewegung nach oben!“ Näher an den Korb gehen und den Rhythmus vereinfachen.</td>
+                    </tr>
+                    <tr>
+                      <td>Wurfellenbogen zeigt nach außen oder Knie ist schräg vorgeschoben</td>
+                      <td>„Ellenbogen zum Korb!“ Stimmige Ausrichtung der Wurfseite prüfen, nicht verkrampft erzwingen.</td>
+                    </tr>
+                    <tr>
+                      <td>Arm sinkt direkt nach der Abgabe</td>
+                      <td>„Hand bleibt im Wurf!“ Wurfbewegung vollständig abschließen und kontrolliert landen.</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p><strong>Regelhinweis &amp; Lernfolge:</strong> Wer den Ball in der Luft fängt oder aufnimmt, darf nacheinander (Schrittstopp) oder gleichzeitig (Sprungstopp) landen. Beim Sprungwurf muss der Ball die Hände verlassen, bevor ein Fuß wieder den Boden berührt.<br>
+                <strong>Lernfolge:</strong> Stopp ohne Ball &rarr; Ballaufnahme und Stopp &rarr; Stopp und Wurf &rarr; Passfang und Wurf &rarr; ein bis zwei Dribblings und Wurf &rarr; Entscheidung gegen dosierte Verteidigung (unter dem Korb beginnen, schrittweise entfernen).</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="freiwurf">
+            <summary><h3>Freiwurf – Technik und Routine</h3><div class="meta">81-82</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <div class="merksatz">Merksatz: Immer derselbe Ablauf – eine Bewegung von den Füßen bis zu den Fingern.</div>
+                <h4>Technikbeschreibung &amp; Mini-Regelhinweis</h4>
+                <p>Der Freiwurf ist ein Standwurf mit der Technik des Positionswurfs. Er ist die einzige Wurfsituation mit immer gleichem Korbabstand, gleicher Ringhöhe und ohne Gegnerstörung und entscheidet bei ausgeglichenen Spielen oft den Sieger.</p>
+                <p><strong>Hinweis für Minis:</strong> Bei den Minis darf der Freiwerfer <strong>1 Meter näher an den Korb</strong> (S. 110). Technik und Routine sind dieselben, das Freiwurftraining kann also früh beginnen.</p>
+                <h4>Elemente der Freiwurf-Technik</h4>
+                <table class="techTable">
+                  <thead>
+                    <tr>
+                      <th>Element</th>
+                      <th>Ausführung</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Ziel</strong></td>
+                      <td>Blick auf den mittleren, brettnahen Bereich des Rings. Ein etwas zu kurzer Ball kann über den vorderen Ring noch hineinfallen, ein etwas zu langer über das Brett.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Fußstellung</strong></td>
+                      <td>Die Füße zeigen zum Korb („den Ring zwischen die Schultern nehmen“), etwa schulterbreit. Der Fuß der Wurfhandseite steht etwas vor. Beide Füße stehen voll auf; stabiler Stand mit leicht nach vorn orientiertem Gewicht.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Körperstellung</strong></td>
+                      <td>Knie je nach Kraft und Körperbau gebeugt, Hüften stabil über den Füßen, Wurfschulter leicht vorgeschoben, Oberkörper leicht vorgeneigt. Der Kopf ist aufrecht, die Schultern sind locker.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Ballhaltung</strong></td>
+                      <td>Wurfhand hinter dem Ball, Stützhand seitlich. Der Ball ist vorn auf der Wurfseite zwischen Schulter- und Ohrhöhe. Finger gespreizt, Zeigefinger auf der Ballmitte. Wurfellenbogen liegt unter dem Ball und zeigt zum Korb.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Wurfseite</strong></td>
+                      <td>Von vorn auf eine stimmige Ausrichtung der Wurfseite achten. Den Ellenbogen möglichst unter den Ball bringen; die Stellung nicht verkrampft erzwingen.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Abgabe</strong></td>
+                      <td>Knie beugen sich, Ball wird angehoben und die Wurfhand darunter geführt (Wurfellenbogen auf Augenhöhe). Dann strecken sich Fuß-, Knie- und Hüftgelenk sowie Rumpf gleichmäßig in die Armstreckung. Handgelenk und Finger geben die letzte Kraft; der Zeigefinger verlässt den Ball zuletzt (Rückwärtsdrall).</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Nachhalten</strong></td>
+                      <td>Der Wurfarm bleibt gestreckt, die Hand zeigt nach unten („die Hand bleibt im Wurf“). Die Stützhand senkt sich weich, das Gewicht ist gleichmäßig verteilt.</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <h4>Routine und Entspannung</h4>
+                <ul>
+                  <li><strong>Eigene Routine entwickeln:</strong> Wiederholbare Vorbereitung, z. B. feste Anzahl Dribblings, ein tiefer Atemzug, Blick zum Ziel – ohne Technik und Bewegung zu stören.</li>
+                  <li><strong>Immer gleich bleiben:</strong> Nach Treffer und Fehlwurf dieselbe kurze Vorbereitung wiederholen. Nach Verlassen der Linie bewusst in die Ausgangsstellung zurückfinden.</li>
+                  <li><strong>Entspannen:</strong> Tiefe Atemzüge beruhigen den Puls, lockern die Schultern und lenken den Fokus auf die Technik statt auf Treffer oder Fehlwurf.</li>
+                  <li><strong>Unter Druck üben:</strong> Nicht nur ausgeruht werfen, sondern auch nach Belastung und mit Konsequenz (z. B. erfolgreichen Angriff durch getroffenen Freiwurf „bestätigen“).</li>
+                </ul>
+                <h4>Typische Fehler und Trainerhinweise</h4>
+                <table class="techTable">
+                  <thead>
+                    <tr>
+                      <th>Beobachtung</th>
+                      <th>Trainerhinweis</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Wurfarm sinkt direkt nach dem Wurf</td>
+                      <td>„Hand bleibt im Wurf!“ Wurfbewegung vollständig abschließen; Arm gestreckt halten, bis der Ball den Korb erreicht.</td>
+                    </tr>
+                    <tr>
+                      <td>Wurfellenbogen zeigt nach außen</td>
+                      <td>„Ellenbogen unter den Ball, zum Korb!“ Ausrichtung der Wurfseite prüfen.</td>
+                    </tr>
+                    <tr>
+                      <td>Beine und Arm arbeiten nacheinander</td>
+                      <td>„Eine Bewegung!“ Fließend von den Füßen bis zu den Fingern.</td>
+                    </tr>
+                    <tr>
+                      <td>Jeder Wurf sieht anders aus</td>
+                      <td>„Gleicher Ablauf, gleiche Position!“ Routine festlegen, erst Technik, dann Rituale.</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <h4>Lernfolge (nach DBB)</h4>
+                <ul>
+                  <li><strong>Ohne Stützhand:</strong> Ball auf der Wurfhand in die Wurfausgangsposition bringen &rarr; Wurfbewegung nach oben ohne Korb (Arm strecken, Handgelenk abklappen, Ball springt mit Rückwärtsdrall zurück) &rarr; Wurfbewegung an die Wand &rarr; nah am Korb im 45°-Winkel über die obere Ecke des Zielvierecks &rarr; direkt auf den Korb mit hoher Flugkurve.</li>
+                  <li><strong>Mit Stützhand:</strong> Ball mit beiden Händen in die Wurfausgangsposition bringen und Hände/Füße kontrollieren &rarr; Ball mit Rückwärtsdrall beidhändig leicht hochwerfen, fangen und in die Wurfposition bringen &rarr; nach der Wurfposition flüssig werfen.</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="druckwurfkorbleger">
+            <summary><h3>Korbleger Druckwurfkorbleger</h3><div class="meta">41</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Korbleger rechts von rechts Letztes Dribbling, linker Fuß und Ball kommen gleichzeitig und nebeneinander auf dem Boden auf. Danach Ballaufnahme im Schrittsprung vom linken Bein, langer Schritt mit rechts, kurzer Schritt mit links, hochziehen des rechten Knies und des Balles, Streckung des Wurfarmes und Korbwurf aus Fingern und Handgelenk. Das Zielviereck am Brett anvisieren.</p>
+                <p>Der Druckwurfkorbleger folgt dem Rhythmus dribbeln, eins-zwei und hoch. Der Ball wird eng geführt, die Bewegungsfolge muss sauber und explosiv sein.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=td03Bbt8w5E" target="_blank" rel="noopener noreferrer">Druckwurfkorbleger</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="eurostep">
+            <summary><h3>Korbleger Eurostep</h3><div class="meta">42</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Anwendung gegen einen aktiven Hilfsverteidiger oder in Transition, wenn der Verteidiger den Dribbelweg abschneidet. Auch im 1-1 nutzbar, wenn die erste Linie versperrt ist.</p>
+                <p>Der Eurostep wird mit viel Momentum gemacht. Zuerst wird eine Seite attackiert wie bei einem klassischen 1-2-Korbleger. Mit dem ersten Fuß wird dann in die andere Richtung gesprungen, während der Ball auf die andere Seite hoch- oder tiefgenommen wird. Ziel ist es, die erste Attacke zu verkaufen und den Ball vom Verteidiger wegzuziehen.</p>
+                <p>Teaching Points Der erste Schritt, die Augen und der Ball müssen die Attacke glaubwürdig wirken lassen. Die Schulter wird beim zweiten Schritt tief genommen, um den Ball zu schützen. Mögliche Abschlüsse sind Floater, Finger Roll oder Dunk.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=xVSIKMgcJMc" target="_blank" rel="noopener noreferrer">Eurostep 1</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=z-JevHHCksQ" target="_blank" rel="noopener noreferrer">Eurostep 2</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="reverse-haken-korbleger">
+            <summary><h3>Korbleger Reverse-Haken-Korbleger</h3><div class="meta">43</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Der Reverse-Korbleger ist eine fortgeschrittene Variante, bei der der Spieler unter dem Korb durchtaucht und mit dem Rücken zum Brett abschließt. Die Schrittfolge ist die gleiche wie beim Standard-Korbleger, aber statt direkt zum Korb zu springen, wird unter dem Ring hindurch gearbeitet.</p>
+                <p>Wichtig sind die Ballkontrolle vor der Schulter und die Drehung, damit der Ball vor dem Verteidiger geschützt bleibt. Diese Variante ist besonders nützlich, um Blockversuche und enge Verteidigungslinien zu umgehen.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=HB9PiwKCqtE" target="_blank" rel="noopener noreferrer">Reverse 1</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=Z1eNR0WKaR0" target="_blank" rel="noopener noreferrer">Reverse 2</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="unterhandkorbleger">
+            <summary><h3>Korbleger Unterhandkorbleger</h3><div class="meta">44</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Der Unterhandkorbleger wird benutzt, wenn der Abschluss aus weiterer Distanz oder aus vollem Lauf erfolgen soll. Die Schritte sind wie beim normalen Korbleger, aber in der Wurfauslage liegt der Ball auf der Handfläche, der Handrücken zeigt nach unten und die Finger zum Korb.</p>
+                <p>Der Ball liegt durch das Vorbringen der Wurfschulter deutlich vor dem Körper. In der letzten Phase wird der gestreckte Arm nach oben angehoben und der Ball rollt über die Finger der Hand ab. Der Ball soll so spät und so hoch wie möglich losgelassen werden. Der Abschluss kann direkt oder indirekt gespielt werden, vor allem wenn ein Verteidiger auf den Block geht.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=l7pncIxsb6M" target="_blank" rel="noopener noreferrer">Unterhandkorbleger</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="crossstep">
+            <summary><h3>Korbleger CrossStep</h3><div class="meta">45</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Der CrossStep wird genutzt, wenn der Gegenspieler den Weg zum Korb abschneidet. Auch in Transition kann er eine Alternative zum Eurostep sein, wenn auf die andere Seite gewechselt werden soll.</p>
+                <p>Das letzte Dribbling bleibt kontrolliert. Der Ball wird auf die andere Seite gebracht, während das überkreuzte Bein am Gegenspieler vorbeiführt. Der Abschluss kann oben oder unten entlang erfolgen. Wichtig sind Ballkontrolle, Schutz und das tiefe Nehmen der Schulter.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=bUSHK6JS7nE&amp;t=20s" target="_blank" rel="noopener noreferrer">CrossStep</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="floater">
+            <summary><h3>Floater</h3><div class="meta">46-47</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Der Floater ist eine Wurftechnik aus dem Lauf, bei der der Ball in der Luft einhändig in hohem Bogen in den Korb geworfen wird. Er dient dazu, über einen Verteidiger hinweg zu werfen und Blockaktionen zu erschweren.</p>
+                <p>Der Abwurf erfolgt mit deutlich größerer Distanz zum Korb als bei Korblegern. Typisch sind ein schneller Release und eine hohe Flugkurve. Der Floater ähnelt einem Lupfer und wird besonders dann benutzt, wenn athletisch kein direkter Abschluss möglich ist.</p>
+                <p>Anwendung Der eigene Gegenspieler ist geschlagen, ein Helfer steht mit etwas Abstand und verhindert den Durchbruch zum Korb auf der Insel. Technik Schnelles beidbeiniges Abstoppen, jump stop oder versetzt, schneller reaktiver Absprung nach oben, so wenig wie möglich nach vorne fallen.</p>
+                <p>Beide Hände reißen den Ball nach oben, der Wurf erfolgt ohne Schutzhand. Teaching Points Arm gerade nach oben strecken und die Bodenkontaktzeit kurz halten, um explosiv zu bleiben.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=SCpDwmx7Tz0" target="_blank" rel="noopener noreferrer">Floater 1</a></li>
+                    <li><a href="https://www.youtube.com/shorts/xgxg5VsCF8" target="_blank" rel="noopener noreferrer">Floater 2 Legs</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=LPvWpXP7Iog" target="_blank" rel="noopener noreferrer">Floater 2 Legs</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+          <details class="sub open" id="push-shot">
+            <summary><h3>Push Shot (beidbeiniger „Floater“)</h3><div class="meta">71</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <h4>Technikbeschreibung &amp; Abgrenzung</h4>
+                <p>Der Push Shot ist ein schneller, einhändiger Abschluss aus kurzer bis mittlerer Entfernung mit <strong>beidbeinigem Absprung</strong>. Der Ball wird nicht weit nach unten ausgeholt, sondern aus einer hohen, körpernahen Position („Wurftasche“ / Brust- bis Schulterhöhe) in einem hohen Bogen nach oben Richtung Korb geschoben. Im Unterschied zum klassischen einhändigen Floater aus dem Lauf springt der Spieler hier kontrolliert von beiden Beinen ab und gibt den Ball oft früher in der Aufwärtsbewegung ab.</p>
+                <h4>Bewegungsablauf (6 Schritte)</h4>
+                <ol>
+                  <li><strong>Lücke und Verteidigerposition lesen:</strong> Erkenne beim Drive in die Zone, dass ein Helferverteidiger den Weg zum direkten Korbleger schließt, vor dir aber noch ein kurzes Wurffenster bleibt.</li>
+                  <li><strong>Ball sicher aufnehmen und beidbeinig abstoppen:</strong> Beende das Dribbling mit einem kontrollierten Sprung- oder Schrittstopp, sodass beide Füße stabil und etwa schulterbreit unter dem Körperschwerpunkt stehen.</li>
+                  <li><strong>Ball hoch und körpernah halten:</strong> Führe den Ball sofort auf Brust- bis Schulterhöhe auf der Wurfhandseite. Lass ihn nach der Ballaufnahme nicht tief nach unten absinken, damit der Verteidiger nicht eingreifen kann.</li>
+                  <li><strong>Kompakt und beidbeinig nach oben abspringen:</strong> Drücke dich explosiv aus beiden Beinen vertikal nach oben ab, ohne unkontrolliert nach vorn in den Verteidiger zu fallen.</li>
+                  <li><strong>Den Ball in hohem Bogen „pushen“:</strong> Löse die Stützhand und schiebe den Ball mit der Wurfhand aus dem Ellenbogen und Handgelenk in einer hohen Flugkurve über die ausgestreckten Arme des Verteidigers hinweg Richtung Korb oder Brett.</li>
+                  <li><strong>Ausbalanciert landen:</strong> Halte den Wurfarm kurz nach, lande möglichst beidbeinig und kontrolliert und bleibe direkt reboundbereit.</li>
+                </ol>
+                <h4>Technische Schwerpunkte</h4>
+                <ul>
+                  <li>Kontrolliertes beidbeiniges Abstoppen vor dem Helferverteidiger (kein Hineinspringen in ein Offensivfoul).</li>
+                  <li>Hohe Ballhaltung direkt nach der Aufnahme – kein tiefes Ausholen.</li>
+                  <li>Vertikaler, beidbeiniger Absprung mit kurzer Bodenkontaktzeit.</li>
+                  <li>Hohe Flugkurve und weicher Touch über den Verteidiger hinweg.</li>
+                  <li>Stützhand löst sich sauber, ohne den Wurf seitlich abzulenken.</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="hakenwurf-und-hakenwurf-korbleger">
+            <summary><h3>Hakenwurf (Hook Shot) und Hakenwurf-Korbleger</h3><div class="meta">83-84</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <h4>Technikbeschreibung &amp; Abgrenzung</h4>
+                <p>Der <strong>Hakenwurf (Hook Shot)</strong> ist ein einhändiger Nahdistanzwurf aus einer seitlichen Körperstellung zum Korb. Der Körper und die vorgestellte, korbnahe Schulter schirmen den Ball gegen den Verteidiger ab, während der Wurfarm den Ball auf der korbabgewandten Seite in einer weiten, bogenförmigen Aufwärtsbewegung über den Kopf hinweg Richtung Korb führt.</p>
+                <p><strong>Abgrenzung:</strong> Im Unterschied zum <em>Reverse-Haken-Korbleger</em>, bei dem der Angreifer unter dem Korb hindurchtaucht und auf der anderen Seite mit dem Rücken zum Brett abschließt, erfolgt der klassische Hakenwurf frontal oder seitlich vor dem Korb aus dem Stand, nach einem Sternschritt (Post-Move) oder aus der Bewegung heraus (<strong>Hakenwurf-Korbleger / Running Hook</strong>) mit einbeinigem Absprung vom korbnahen Bein.</p>
+                <h4>Bewegungsablauf (6 Schritte)</h4>
+                <ol>
+                  <li><strong>Seitliche Ausgangsposition einnehmen:</strong> Stehe oder bewege dich seitlich zum Korb, sodass deine Nicht-Wurfseite (Schulter und Hüfte) zwischen Verteidiger und Ball liegt.</li>
+                  <li><strong>Ball auf der korbabgewandten Seite sichern:</strong> Halte den Ball zunächst beidhändig körpernah auf der vom Verteidiger abgewandten Seite (etwa auf Brust- bis Schulterhöhe), um ihn vor Ballverlusten zu schützen.</li>
+                  <li><strong>Absprung und Schutzbewegung einleiten:</strong> Springe beim <em>Hakenwurf-Korbleger</em> kraftvoll vom korbnahen Bein ab (beim Wurf mit rechts Absprung vom linken Bein) und ziehe das korbabgewandte Knie als Schwungbein nach oben. Beim Hakenwurf aus dem Stand erfolgt der Abdruck aus einer stabilen, gebeugten Beinposition. Die korbnahe Schulter und der gebeugte Schutzarm wahren legalen Abstand zum Verteidiger.</li>
+                  <li><strong>Den Ball in einer Bogenbewegung hochführen:</strong> Löse die Stützhand und führe den Ball mit der Wurfhand (Hand unter/hinter dem Ball, Ellenbogen leicht gebeugt) seitlich und bogenförmig nach oben über den Kopf.</li>
+                  <li><strong>Am höchsten Punkt über das Handgelenk abgeben:</strong> Wenn sich die Wurfhand über dem Kopf befindet, klappe Handgelenk und Finger weich Richtung Korb oder Brett ab, sodass der Ball eine hohe Flugkurve und leichten Rückwärtsdrall erhält.</li>
+                  <li><strong>Kontrolliert landen und reboundbereit bleiben:</strong> Drehe den Blick und Oberkörper während/nach der Abgabe zum Korb, lande ausbalanciert und orientiere dich sofort zum Rebound.</li>
+                </ol>
+                <h4>Technische Schwerpunkte</h4>
+                <ul>
+                  <li>Seitliche Körperstellung: Korbnahe Schulter und Hüfte schirmen den Ball konsequent vom Verteidiger ab.</li>
+                  <li>Ball auf der korbabgewandten Seite führen, bis er über den Kopf steigt.</li>
+                  <li>Beim Hakenwurf-Korbleger gegengleicher Absprung (Absprung links &rarr; Wurf rechts; Absprung rechts &rarr; Wurf links).</li>
+                  <li>Weicher Abschluss über Handgelenk und Fingerkuppen mit hoher Flugkurve (direkt oder über das Brett).</li>
+                  <li>Schutzarm bleibt im eigenen Zylinder (kein Wegdrücken oder Einhaken beim Verteidiger).</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+          <details class="sub open" id="verkuerzter-korbleger-passgang">
+            <summary><h3>Korbleger: Verkürzter Korbleger mit gleichseitigem Absprung (Passgang / Tony-Parker-Move)</h3><div class="meta">68</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <h4>Technikbeschreibung</h4>
+                <p>Der verkürzte Korbleger nutzt nach der Ballaufnahme nur einen gezählten Schritt bis zum Absprung. Absprungbein und Wurfarm befinden sich auf derselben Seite: rechts abspringen und rechts abschließen beziehungsweise links abspringen und links abschließen. Der DBB bezeichnet diese Variante auch als <strong>Passgangbewegung</strong> beziehungsweise <strong>Tony-Parker-Move</strong>. Sie verkürzt die sonst übliche Zweier-Schrittfolge.</p>
+                <h4>Bewegungsablauf (6 Schritte – Beispiel: Absprung rechts, Abschluss rechts)</h4>
+                <ol>
+                  <li><strong>Kontrolliert zum Korb dribbeln:</strong> Nähere dich so, dass du bereits aus dem nächsten rechten Fußkontakt abschließen kannst. Die Dribbelhand muss dabei nicht zwingend dieselbe sein wie die spätere Wurfhand.</li>
+                  <li><strong>Den Ball vor dem rechten Fußkontakt aufnehmen:</strong> Sichere den Ball während der Flugphase mit beiden Händen. So lässt sich der folgende rechte Fußkontakt eindeutig als erster Schritt nach der Ballaufnahme üben.</li>
+                  <li><strong>Mit dem rechten Fuß aufsetzen:</strong> Setze den rechten Fuß kontrolliert auf und fange den Vorwärtsimpuls mit gebeugtem Bein ab.</li>
+                  <li><strong>Direkt vom rechten Bein abspringen:</strong> Drücke dich aus diesem Fußkontakt nach oben ab. Der linke Fuß setzt nicht noch einmal auf. Das linke Knie kann den Absprung als Schwungbein unterstützen.</li>
+                  <li><strong>Den Ball rechts zum Abschluss führen:</strong> Führe den Ball kontrolliert nach oben und gib ihn mit der rechten Hand ab. Je nach Situation kannst du mit Brett oder direkt abschließen.</li>
+                  <li><strong>Kontrolliert landen:</strong> Federe die Landung ab und stelle wieder Gleichgewicht her.</li>
+                </ol>
+                <h4>Technische Schwerpunkte</h4>
+                <ul>
+                  <li>Gleichseitigkeit: rechts-rechts oder links-links.</li>
+                  <li>Nur ein Schritt nach der Ballaufnahme bis zum Absprung.</li>
+                  <li>Kein zusätzliches Aufsetzen des anderen Fußes.</li>
+                  <li>Ballaufnahme und Fußkontakt bewusst aufeinander abstimmen.</li>
+                  <li>Den letzten Schritt kontrollieren, nicht unnötig lang machen.</li>
+                  <li>Ball früh in eine geschützte Abschlussposition bringen.</li>
+                  <li>Die Variante über die Fußfolge definieren, nicht über eine bestimmte Wurfhandbewegung.</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="gleichseitiger-korbleger-goofy-foot">
+            <summary><h3>Korbleger: Gleichseitiger Korbleger mit zwei Schritten – Same Foot, Same Hand (Goofy Foot)</h3><div class="meta">69-70</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <h4>Technikbeschreibung</h4>
+                <p>Beim gleichseitigen Korbleger befinden sich Absprungbein und Abschlussarm auf derselben Körperseite: Der Spieler springt rechts ab und schließt mit rechts ab beziehungsweise springt links ab und schließt mit links ab. In der Zweischritt-Ausführung bleiben nach der Ballaufnahme zwei Fußkontakte erhalten (kein Schritt wird ausgelassen). Für den rechten Abschluss lautet die Folge deshalb <strong>links – rechts – Absprung rechts – Abschluss rechts</strong> statt der klassischen Folge rechts – links – Absprung links.</p>
+                <p>Die Bewegung erweitert die Möglichkeiten, aus unterschiedlichen Fußstellungen und Anlaufbewegungen zum Abschluss zu kommen (als Druckwurf oder Unterhandwurf ausführbar).</p>
+                <h4>Bewegungsablauf (7 Schritte – Beispiel: Zweischrittfolge rechts)</h4>
+                <ol>
+                  <li><strong>Den Korb kontrolliert anlaufen:</strong> Nähere dich aus dem Dribbling oder nach einem Zuspiel. Erfasse Korb, Verteidiger und freien Raum und bereite die Ballaufnahme so vor, dass anschließend links-rechts möglich ist.</li>
+                  <li><strong>Den Ball vor dem linken Fußkontakt aufnehmen:</strong> Sichere den Ball während der Flugphase mit beiden Händen außerhalb des unmittelbaren Zugriffs des Verteidigers.</li>
+                  <li><strong>Den ersten Schritt mit links ausführen:</strong> Setze den linken Fuß auf und führe die Bewegung zum Korb fort. Dieser Schritt bringt dich in eine geeignete Position für den folgenden Absprungschritt.</li>
+                  <li><strong>Den zweiten Schritt mit rechts ausführen:</strong> Setze den rechten Fuß kontrolliert auf. Beuge Sprung-, Knie- und Hüftgelenk so, dass du den Vorwärtsimpuls aufnehmen und dich nach oben abdrücken kannst.</li>
+                  <li><strong>Vom rechten Bein abspringen:</strong> Drücke dich mit rechts nach oben ab. Das linke Bein schwingt nach vorne bzw. oben und unterstützt die Bewegung. Führe gleichzeitig den Ball auf der rechten Seite in die Abschlussposition.</li>
+                  <li><strong>Mit der rechten Hand abschließen:</strong> Löse die Stützhand und gib den Ball mit rechts ab (direkt oder mit Brett).</li>
+                  <li><strong>Kontrolliert landen:</strong> Federe die Landung ab, stelle dein Gleichgewicht wieder her und bleibe rebound- oder rückzugsbereit.</li>
+                </ol>
+                <p><strong>Kennzeichnende Folge:</strong> Ballaufnahme in der Luft &rarr; links &rarr; rechts &rarr; Absprung rechts &rarr; Abschluss rechts (spiegelbildlich für links: rechts &rarr; links &rarr; Absprung links &rarr; Abschluss links).</p>
+                <h4>Technische Schwerpunkte</h4>
+                <ul>
+                  <li>Gleichseitig abschließen: Absprungbein und Abschlussarm gehören zur selben Körperseite.</li>
+                  <li>Zwei Schritte beibehalten: Nicht mit dem verkürzten Ein-Schritt-Korbleger verwechseln.</li>
+                  <li>Schrittfolge bewusst vorbereiten: Rechtsabschluss links-rechts; Linksabschluss rechts-links.</li>
+                  <li>Ballaufnahme und Fußkontakte abstimmen (Aufnahme in der Luft vor dem ersten Kontakt).</li>
+                  <li>Den zweiten Schritt als Absprungschritt nutzen: Kontrolliert aufsetzen und nach oben abdrücken, statt ungebremst nach vorne zu fallen.</li>
+                  <li>Schwungbein und Ballführung koordinieren: Beim Rechtsabsprung schwingt das linke Bein; Abschluss erfolgt trotzdem mit rechts.</li>
+                  <li>Ball geschützt führen und Fußarbeit von der Wurfart (Überhand/Unterhand) trennen.</li>
+                </ul>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=Xq0nHdGAgEw" target="_blank" rel="noopener noreferrer">Same Foot, Same Hand (Goofy Foot) Layup</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="spin-move">
+            <summary><h3>Spin Move</h3><div class="meta">48</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Anwendung im 1-1, um den eigenen Verteidiger zu schlagen, oder beim Drive zum Korb, um der Hilfe auszuweichen. Nach dem letzten Dribbling wird der Ball auf die andere Seite gezogen, die Drehung tief ausgeführt und der Ball geschützt.</p>
+                <p>Bei Kontakt kann der Kontakt bewusst gesucht werden. Teaching Points Ein hartes letztes Dribbling gibt den Schwung für die Drehung. Der Abschluss erfolgt bei Bedarf von beiden Füßen, wenn nicht genügend Separation vorhanden ist.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=z1lUDdu4u8E" target="_blank" rel="noopener noreferrer">Vorübung Spin Move</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=5gRQejfc68" target="_blank" rel="noopener noreferrer">Spin Move</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="powermove">
+            <summary><h3>Powermove</h3><div class="meta">49</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Das letzte Dribbling folgt dem Fußkontakt wie beim normalen Korbleger. Danach wird mit einem Zweier-Kontakt-Stopp die Power-Move-Position erreicht, etwa einen halben Meter vom Brett entfernt und mit zur Grundlinie paralleler Schulterachse.</p>
+                <p>Es folgt ein beidbeiniger, kräftiger Absprung. Der Ball wird eng am Körper geschützt und über die Schulterachse mit der Wurfhand abgeschlossen. Die freie Hand schützt vor Blockversuchen. Die Landung erfolgt möglichst auf zwei Beinen, um Stabilität und Sicherheit zu erhöhen.</p>
+                <p>Der Powermove eignet sich unter Bedrängnis und bietet gegenüber dem einbeinigen Korbleger die Möglichkeit, die Aktion zu unterbrechen, mit einer Wurftäuschung zu kombinieren oder mit Sternschritt fortzusetzen.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=YKpwIRG6puM" target="_blank" rel="noopener noreferrer">Powermove</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="up-and-under">
+            <summary><h3>Up and under</h3><div class="meta">50</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Bei der Korbattacke wird der Ball aufgenommen und abgestoppt. Danach wird ein Wurf vorgetäuscht, um den Verteidiger hochzuziehen oder in eine aufrechte Position zu bringen. Anschließend wird mit einem Kreuzschritt um den Gegner herum abgeschlossen.</p>
+                <p>Die Täuschung erfolgt über Kopf und Ball, damit der Verteidiger reagiert. Erst dann wird der Gegner mit einer Bewegung um ihn herum überwunden.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=vEAZlN9XPnI" target="_blank" rel="noopener noreferrer">Up and under 1</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=gGYe8SPau0" target="_blank" rel="noopener noreferrer">Up and under 2</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+          <details class="sub open" id="hop-step">
+            <summary><h3>Hop-Step</h3><div class="meta">75</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <h4>Technikbeschreibung</h4>
+                <p>Der Hop-Step ist eine Abschluss-Schrittfolge mit <strong>einbeinigem Absprung, gleichzeitiger beidbeiniger Landung und anschließendem Korbabschluss</strong>. Der Spieler nutzt den ersten Sprung, um sich innerhalb des freien Raums neu zu positionieren und eine stabile Ausgangsposition für den Abschluss herzustellen.</p>
+                <p>Die Ballkontrolle entsteht vor dem ersten gezählten einbeinigen Bodenkontakt. Die anschließende gleichzeitige Landung zählt als zweiter Schritt – in dieser Ausführung darf nach der Landung <strong>nicht mehr pivotiert</strong> werden.</p>
+                <h4>Bewegungsablauf (6 Schritte)</h4>
+                <ol>
+                  <li><strong>Den freien Landeraum erkennen:</strong> Erfasse vor der Ballaufnahme, wo Verteidiger stehen und wo du kontrolliert landen kannst.</li>
+                  <li><strong>Den Ball aufnehmen:</strong> Beende das Dribbling und sichere den Ball mit beiden Händen. In dieser Grundausführung erfolgt die Aufnahme in der Luft vor dem nächsten Fußkontakt.</li>
+                  <li><strong>Mit einem Fuß aufsetzen und abspringen:</strong> Setze beispielsweise den linken Fuß als ersten gezählten Schritt auf. Beuge das Bein und drücke dich zu einem kurzen Sprung in den freien Raum ab.</li>
+                  <li><strong>Den Ball während des Sprungs schützen:</strong> Halte den Ball kontrolliert und führe ihn je nach Verteidigerposition körpernah oder auf der gegnerfernen Seite.</li>
+                  <li><strong>Mit beiden Füßen gleichzeitig landen:</strong> Lande mit einem für den Abschluss geeigneten Fußabstand. Beuge die Knie und fange die Bewegung ab, ohne einen zusätzlichen Ausgleichsschritt zu machen.</li>
+                  <li><strong>Zum Abschluss abspringen:</strong> Springe aus der beidbeinigen Position nach oben und wirf. Der Ball muss die Hände verlassen, bevor ein Fuß erneut den Boden berührt. Alternativ kannst du aus der Landeposition passen, ohne weitere unerlaubte Fußbewegungen auszuführen.</li>
+                </ol>
+                <h4>Technische Schwerpunkte</h4>
+                <ul>
+                  <li>Fußfolge: einbeinig abspringen – gleichzeitig beidbeinig landen – abschließen.</li>
+                  <li>Kurzer, kontrollierter Positionssprung statt eines möglichst weiten Sprungs.</li>
+                  <li>Nur in freien Raum springen, nicht in einen bereits korrekt positionierten Verteidiger.</li>
+                  <li>Den Ball während des gesamten Ablaufs kontrollieren.</li>
+                  <li>Gleichzeitige Landung und stabile Balance.</li>
+                  <li>Bei dieser Schrittfolge nach der Landung keine freie Standbeinwahl und keinen Sternschritt einplanen.</li>
+                  <li>Nach dem erneuten Absprung vor der nächsten Bodenberührung abgeben.</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+		  
+          <details class="sub open" id="rondo">
+            <summary><h3>Rondo</h3><div class="meta"></div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Schrittstopp, Fake, Drehung...</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=RWyOVriMTtI" target="_blank" rel="noopener noreferrer">Rondo</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="barkley">
+            <summary><h3>Barkley</h3><div class="meta"></div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Man dribbelt Richtung Grundlinie und wenn man merkt, dass man nicht vorbei kommt dreht man sich und bleibt im Dribbling und spielt für 2-3 Dribblings mit dem Rücken zum Korb. Fließende Bewegung.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://youtu.be/MlaaiGrBH5k" target="_blank" rel="noopener noreferrer">Video1</a></li>
+                    <li><a href="https://youtu.be/kloNvAyYIw" target="_blank" rel="noopener noreferrer">Video2</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>		  
+		  
+          <details class="sub open" id="pinoy">
+            <summary><h3>Pinoy step</h3><div class="meta"></div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Der Pinoy Step (von „Pinoy“, der umgangssprachlichen Bezeichnung für Filipinos) ist eine kreative Variante des Euro-Steps, die in der philippinischen Streetball-Kultur entstanden ist. Der Pinoy Step ist ein Basketball-Bewegungsmanöver, bei dem der Angreifer während des Korblegers eine Wurftäuschung einbaut.</p>
+                <p>Ablauf: Wurftäuschung im ersten Schritt: Kurz nach dem Aufnehmen des Dribblings (nach dem „Gather Step“) täuscht der Angreifer einen Wurf an. Zweiter Schritt + Finish: Mit dem verbleibenden legalen Schritt geht er am nun hoffentlich falsch positionierten Verteidiger vorbei und schließt ab. Einige Spieler variieren den Move, indem sie den Fake erst im zweiten Schritt machen – das macht die Bewegung noch schwerer zu verteidigen, ist aber technisch anspruchsvoller.</p>
+                <p>Bekannte NBA-Spieler, die den Pinoy Step oder sehr ähnliche Varianten in ihr Spiel integriert haben, sind unter anderem: Tyrese Haliburton, Zach LaVine, Mikal Bridges.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s) und Links</summary>
+                  <ul>
+                    <li><a href="https://youtu.be/vD0LNed7Pzc" target="_blank" rel="noopener noreferrer">Pinoy Step Basketball Move Tutorial</a></li>
+                    <li><a href="https://youtu.be/jJiBR5CsaN8?is=99yksqkaiENZoO8l" target="_blank" rel="noopener noreferrer">Pinoy Step Basketball Move Breakdown</a></li>	
+                    <li><a href="https://youtu.be/ZQZgOjeRkTY?is=vzXYYOYKYYJjNVnl" target="_blank" rel="noopener noreferrer">Tyrese Haliburton - Pinoy step</a></li>
+                    <li><a href="https://youtu.be/JUtGRHEwSR4?is=1vDM2K5PM4C3qrDb" target="_blank" rel="noopener noreferrer">Zach Lavine - Pinoy step compilation</a></li>
+                    <li><a href="https://www.netsdaily.com/2023/12/11/23991506/the-history-of-the-pinoy-step-mikal-bridges-new-favorite-move" target="_blank" rel="noopener noreferrer">Hintergrund-Infos1</a></li>	
+                    <li><a href="https://nextshark.com/pinoy-step-offensive-move-nba" target="_blank" rel="noopener noreferrer">Hintergrund-Infos2</a></li>	
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>		  
+
+        </div>
+      </section>
+
+
+      <!-- OFFENSIVE BEINARBEIT MODULE -->
+      <section class="card topic" id="offensive-beinarbeit">
+        <span class="letter">Offensive Beinarbeit</span>
+        <h2>Offensive Beinarbeit</h2>
+        <div class="subwrap">
+
+          <details class="sub open" id="grundstellung-stoppen-und-sternschritt">
+            <summary><h3>Grundstellung, Abstoppen und Sternschritt</h3><div class="meta">28</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <ul>
+                  <li>In Grundstellung sind die Beine leicht gebeugt, Füße schulterbreit, Ball körpernah.</li>
+                  <li>1-Kontakt-Sprungstopp und 2-Kontakt-Schrittstopp als Basis</li>
+                  <li>Sternschritt auf der Fußspitze, Spielbein in alle Richtungen bewegbar, Standbein bleibt immer am Boden. </li>
+                </ul>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=QnCsNpSksYc" target="_blank" rel="noopener noreferrer">Sternschritt vorwärts</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=zKXYMpfaaV4" target="_blank" rel="noopener noreferrer">Sternschritt rückwärts</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=tVXBbBGQEXI" target="_blank" rel="noopener noreferrer">Sternschritt allgemein</a></li>					
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="beinarbeit-schulung-selbstvorlage">
+            <summary><h3>Beinarbeit-Schulung Selbstvorlage (Schrittfehler-Vermeidung)</h3><div class="meta">28</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <ul>
+                  <li>Jeder hat einen Ball: Selbstvorlage auf die Dreielinie (ein Bein innerhalb, ein Bein außerhalb der Dreielinie), Ball im Sprungstopp fangen, Sternschritt Richtung Korb ("Facing"), danach Kreuzschritt und Korbabschluss.</li>
+                  <li>Wichtig: Jedes Kind soll sich vorstellen, dass vor ihm ein Gegner steht. Es gibt also keine Dribbelings gerade aus, ich muss mit einem zweiten Sternchritt losdribbeln und am Gegner vorbei (1. Sternschritt = aus seitlicher Position "facing" erreichen und Standbein festlegen, 2. Sternschritt beim Loslaufen (Standbein nicht anheben!)).</li>
+                  <li>Zwischendurch fragen: Benutzt ihr wirklich beide Sternschritt-Varianten? Einmal Sternschritt um Distanz zum Korb kurz zu halten oder alternativ Sternschritt, der dazu führt, dass ich weiter weg vom Korb stehe --> Beide Beine sollen Mal als Standbein gewählt werden.</li>
+                  <li>Sobald die Gruppe weiter fortgeschritten ist, braucht man keine Linien mehr und man kann und sollte auch Wurftäuschungen nach dem Facing einbauen.</li>
+                  <li>Wenn Sprungstopp und Kreuzschritt sitzen, kann das auch mit Schrittstopp und irgendwann dann auch mit Passgangschritt geschult werden (hier geht es drum: Ball schnell auf den Boden, dann loslaufen (Schrittfehlergefahr). Achtung: Der DBB hat teilweise den Passgang nicht geschult, da die Schrittfehler Gefahr sehr groß ist. Deshalb als Ansage: Ball auf den Boden, dann erst loslaufen!</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="cuts-freilaufbewegungen">
+            <summary><h3>Freilaufbewegungen (Cuts: V-, L-, Backdoor- &amp; I-Cut)</h3><div class="meta">30 / 45</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <h4>Allgemeine Technikbeschreibung</h4>
+                <p>Nach HAGEDORN/NIEDLICH/SCHMIDT ist ein Cut eine Schneidebewegung, d. h. ein schneller Lauf eines Angreifers zum Korb, um für ein Anspiel und einen Wurf aus günstiger Position freizuwerden. Je nach Stellung des Verteidigers kann der Angreifer vor ihm (Schneiden-zum-Korb) oder hinter ihm (Schneiden-im-Rücken) schneiden. Im amerikanischen Sprachgebrauch fallen unter den Begriff Cuts (z. B. I-, V-, L- und Backdoor-Cut) auch das Lösen vom Gegenspieler zum Ballerhalt außerhalb der Zone und das Schneiden von der schwachen Seite (Weakside-Cut). Wenn du gegen einen aggressiven Verteidiger angespielt werden willst, musst du dich nach Kontaktaufnahme explosiv vom Verteidiger lösen und nach Ballerhalt sofort die Ready-Position einnehmen. Ohne vorherigen Kontakt hat es der Verteidiger sehr leicht, im Passweg zu bleiben.</p>
+                <h4>I-Cut (geradliniges Lösen auf einer Linie)</h4>
+                <p>Der <strong>I-Cut</strong> ist eine geradlinige Freilaufbewegung auf einer gedachten Linie („I“) – meist zunächst vom Ball weg Richtung Korb beziehungsweise Baseline und anschließend explosiv auf derselben Linie zurück zum Ball auf den Flügel oder Perimeter, um dort anspielbar zu werden.</p>
+                <p><strong>Bewegungsablauf (6 Schritte):</strong></p>
+                <ol>
+                  <li><strong>Spielsituation und Verteidigerposition lesen:</strong> Erkenne, ob dein Verteidiger nahe an dir dran ist oder den Passweg auf dem Flügel zustellt, während der Ballbesitzer passbereit ist.</li>
+                  <li><strong>Auf einer geraden Linie tief starten:</strong> Bewege dich zunächst kontrolliert, aber zügig auf einer geraden Linie Richtung Korb bzw. Baseline, um den Verteidiger mitzuziehen und Raum am Flügel zu schaffen.</li>
+                  <li><strong>Körperkontakt herstellen (Kontaktaufnahme):</strong> Nimm tief im Laufweg legalen Kontakt (mit Unterarm/Schulter – ohne Stoßen oder Festhalten) zum Verteidiger auf, damit dieser deinen Rückweg nicht sofort abschneiden kann.</li>
+                  <li><strong>Abstoppen und Schwerpunkt absenken:</strong> Bremse auf dem korbnahen Fuß tief ab, senke den Körperschwerpunkt und bereite einen explosiven Abdruck vor.</li>
+                  <li><strong>Explosiv auf derselben Linie zum Ball zurücksprinten:</strong> Drücke dich kraftvoll ab und sprinte auf derselben gedachten Linie („I“) mit klarem Tempowechsel zurück in den freien Passraum zum Ballbesitzer.</li>
+                  <li><strong>Zielhand zeigen, fangen und Ready-Position einnehmen:</strong> Zeige dem Passgeber die ballferne Zielhand als klares Anspielziel, fange den Pass aktiv im Sprung- oder Schrittstopp und nimm sofort die Triple-Threat-/Ready-Position ein.</li>
+                </ol>
+                <p><strong>Technische Schwerpunkte (I-Cut):</strong></p>
+                <ul>
+                  <li>Geradliniger Laufweg ohne unnötige Bögen („auf einer Linie hin und zurück“).</li>
+                  <li>Deutlicher Tempo- und Rhythmuswechsel zwischen dem Wegführen und dem Sprint zum Ball.</li>
+                  <li>Kurze, legale Kontaktaufnahme vor dem Richtungswechsel (kein Wegschieben des Verteidigers).</li>
+                  <li>Tiefer Schwerpunkt beim Umkehrpunkt für maximale Beschleunigung.</li>
+                  <li>Klare Zielhand auf der vom Verteidiger abgewandten Seite zeigen und dem Ball entgegengehen.</li>
+                </ul>
+                <h4>Weitere Cut-Formen (V-Cut, L-Cut, Backdoor-Cut)</h4>
+                <ul>
+                  <li><strong>V-Cut (Bewegung in Form eines „V“):</strong> <em>Anwendung:</em> Verteidiger überspielt nicht so stark, ist mit der Hand im Passweg; Körper behindert Laufweg zum Korb. <em>Ablauf:</em> In den Mann – Tempo- und Richtungswechsel (Achtung: Foulgefahr beim Abdrücken vom Gegner) – Zielhand zeigen – Ball entgegengehen.</li>
+                  <li><strong>L-Cut (Bewegung in Form eines „L“ / Dreiecks):</strong> <em>Anwendung:</em> Verteidiger übt starken körperlichen Druck aus oder der I-Cut führt wegen Schnelligkeit des Verteidigers nicht zum Erfolg. <em>Ablauf:</em> Hin zum Korb – in den Mann in Richtung Ballbesitzer – weg vom Mann auf den Perimeter – Zielhand zeigen.</li>
+                  <li><strong>Backdoor-Cut:</strong> Ein Backdoor-Cut ist der erste Teil eines V-Cuts und wird eingesetzt, wenn ein Verteidiger den Pass zum Perimeter verweigert (overplay) oder den Cutter aus den Augen verliert. Der Cutter betont zunächst eine Zielhand nach außen, stößt sich dann mit dem korbfernsten Fuß explosiv ab und schneidet hinter dem Verteidiger direkt zum Korb (oft Anspiel per Bodenpass).</li>
+                  <li><strong>Grundprinzip für alle Cuts:</strong> Kontaktaufnahme, explosive Lösung und sofortige Ready-Position nach Ballerhalt sind entscheidend.</li>
+                </ul>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=YjflD7fbUgs" target="_blank" rel="noopener noreferrer">V-Cut</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=BYiqwmszPds" target="_blank" rel="noopener noreferrer">L-Cut</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=oWZYPvIVhtk" target="_blank" rel="noopener noreferrer">Backdoor-Cut</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="dribbelbeginn-ende-und-kreuzschrittpassgang">
+            <summary><h3>Dribbelbeginn/-ende und Kreuzschritt/Passgang</h3><div class="meta"></div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <ul>
+                  <li>Dribbelstart mit Kreuzschritt, tiefer Ansatz, gegengleiche Koordination.</li>
+                  <li>Passgang ist regelkritisch und wird leichter als Schrittfehler gepfiffen.</li>
+                  <li>Dribbelende über Sprungstopp oder Schrittstopp.</li>
+                </ul>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.dirkometrix.com/videos/GM132.mp4" target="_blank" rel="noopener noreferrer">Kreuzschritt-Video</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="täuschungenfinten">
+            <summary><h3>TäuschungenFinten</h3><div class="meta">37</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <ul>
+                  <li>Finten sollen den Verteidiger zu einer Reaktion verleiten.</li>
+                  <li>Fehlerbilder zu lange oder zu kurze Pausen, instabile Position, unglaubwürdige Täuschung.</li>
+                  <li>Wurffinte, Schrittfinte, Passfinte und Dribbelfinte werden differenziert beschrieben.</li>
+                </ul>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Links</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=4tgbPgOfVGE" target="_blank" rel="noopener noreferrer">Wurffinte</a></li>
+                    <li><a href="https://www.dshs-koeln.de/fileadmin/redaktion/Aktuelles/Publikationen_und_Berichte/Publikationen/IMPULSE/IMPULSE-01-2023-DS.pdf" target="_blank" rel="noopener noreferrer">Studie zu Wurftäuschungen</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=CImJtwR1rs" target="_blank" rel="noopener noreferrer">Passfinte</a></li>
+                    <li><a href="https://www.coachesclipboard.net/Dribbling.html" target="_blank" rel="noopener noreferrer">Dribbelfinte Beispiele</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+          <details class="sub open" id="step-back">
+            <summary><h3>Step-Back</h3><div class="meta">55-57</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <h4>Technikbeschreibung</h4>
+                <p>Der Step-Back schafft nach einem angetäuschten oder begonnenen Durchbruch Abstand zur Verteidigung, um einen freien Sprungwurf zu ermöglichen.</p>
+                <h4>Bewegungsablauf (5 Schritte)</h4>
+                <ol>
+                  <li><strong>Korb bedrohen und Verteidigung in Bewegung bringen:</strong> Aus einer tiefen, kontrollierten Position zum Korb dribbeln. Blick, Schulter und erster Schritt vermitteln einen tatsächlichen Durchbruch, damit die Verteidigung zunächst den Weg zum Korb schließen muss.</li>
+                  <li><strong>Vorwärtsbewegung abbremsen und Abdruck vorbereiten:</strong> Den vorderen Fuß aufsetzen und das Bein über Sprung-, Knie- und Hüftgelenk beugen. Den Körperschwerpunkt absenken, ohne mit dem Oberkörper unkontrolliert nach vorn zu kippen. Aus diesem belasteten Bein erfolgt der Abdruck vom Gegner weg.</li>
+                  <li><strong>Raum nach hinten oder schräg hinten gewinnen:</strong> Sich zügig vom belasteten Bein nach hinten beziehungsweise diagonal vom Verteidiger wegdrücken. Entscheidend ist der Abstand zum Gegner, nicht ein möglichst großer Rückwärtssprung.</li>
+                  <li><strong>Ball aufnehmen und Wurfstellung herstellen:</strong> Ballaufnahme und Fußarbeit so verbinden, dass der Ball ohne nachträgliches Umgreifen in die Wurfposition gelangt. Die Füße bilden eine stabile, ungefähr schulterbreite Basis; die Beine bleiben gebeugt (leicht vorgestellter Fuß auf der Wurfhandseite).</li>
+                  <li><strong>Aus der wiederhergestellten Balance werfen:</strong> Die Rückwärtsbewegung kontrollieren und flüssig in den Sprungwurf übergehen. Trainerhinweis: Erst Abstand schaffen, dann möglichst aufwärts werfen – nicht den fehlenden Abstand durch starkes Zurücklehnen ersetzen.</li>
+                </ol>
+                <h4>Fußarbeit: Zwei gebräuchliche Varianten</h4>
+                <ul>
+                  <li><strong>Schrittfolge / 1-2-Landung:</strong> Nach dem Abdruck landet zunächst der weiter hinten liegende Fuß, anschließend wird der andere Fuß zur Wurfstellung ergänzt. Diese Variante ist für Balance, Rhythmus und Anpassungsfähigkeit empfohlen.</li>
+                  <li><strong>Beidbeinige Landung / Hop-Step-Back:</strong> Nach dem Abdruck werden beide Füße annähernd gleichzeitig in eine stabile Wurfstellung gebracht.</li>
+                </ul>
+                <h4>Typische Fehler und Trainerhinweise</h4>
+                <table class="techTable">
+                  <thead>
+                    <tr>
+                      <th>Beobachtung / typischer Fehler</th>
+                      <th>Trainerhinweis</th>
+                      <th>Ziel der Korrektur</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Die Verteidigung reagiert nicht auf den Durchbruch.</td>
+                      <td>„Erst wirklich den Korb angreifen!“</td>
+                      <td>Eine glaubwürdige Vorwärtsaktion erzeugt die Voraussetzung für den anschließenden Raumgewinn.</td>
+                    </tr>
+                    <tr>
+                      <td>Der Spieler bleibt hoch und kann kaum nach hinten beschleunigen.</td>
+                      <td>„Tief abbremsen – dann wegdrücken!“</td>
+                      <td>Das belastete Bein als Ausgangspunkt für den Richtungswechsel nutzen.</td>
+                    </tr>
+                    <tr>
+                      <td>Der Rückwärtssprung wird zu groß; die Wurfstellung ist instabil.</td>
+                      <td>„Nur so weit zurück, wie du stabil werfen kannst!“</td>
+                      <td>Raumgewinn und Gleichgewicht verbinden, statt maximale Sprungweite anzustreben.</td>
+                    </tr>
+                    <tr>
+                      <td>Die Füße stehen zu eng oder das Gewicht bleibt einseitig.</td>
+                      <td>„Finde deine Wurfbasis!“</td>
+                      <td>Eine ausbalancierte Stellung mit passender Standbreite herstellen.</td>
+                    </tr>
+                    <tr>
+                      <td>Nach der Landung wird der Ball noch zurechtgelegt.</td>
+                      <td>„Beim Zurücksetzen schon wurfbereit!“</td>
+                      <td>Ballaufnahme, Handposition und Fußarbeit zeitlich verbinden.</td>
+                    </tr>
+                    <tr>
+                      <td>Der Spieler fällt beim Wurf weiter nach hinten.</td>
+                      <td>„Zurück für den Platz – hoch für den Wurf!“</td>
+                      <td>Vor dem Wurf wieder Balance gewinnen; einen unbeabsichtigten Fade-away vermeiden.</td>
+                    </tr>
+                    <tr>
+                      <td>Der Ablauf ist schnell, aber unkontrolliert.</td>
+                      <td>„Erst sauber, dann schneller!“</td>
+                      <td>Für Antritte und abrupte Stopps ist zunächst ein kontrolliertes Tempo empfohlen, damit Gleichgewicht und Präzision erhalten bleiben.</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <h4>Taktische Einordnung: Wann ist der Step-Back sinnvoll?</h4>
+                <p>Der serbische Ausbilder Trunić ordnet ihn als Antwort auf einen seitlich mitgehenden Verteidiger ein: Der Angreifer beginnt den Weg zum Korb und setzt sich dann vom Gegner ab. Ebenso nennt er die Verbindung aus Step-Back, Rhythmuswechsel und erneutem Korbangriff als Variante. Dabei müssen zwei Abläufe getrennt bleiben: Beim <strong>Step-Back zum Wurf</strong> endet das Dribbling mit der Ballaufnahme; die Variante mit <strong>erneutem Korbangriff</strong> wird dagegen mit weiterlaufendem Dribbling geübt.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=Z4166qb3RkA" target="_blank" rel="noopener noreferrer">Step-Back 1</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=z8Kky3hO9_8" target="_blank" rel="noopener noreferrer">Step-Back 2</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="offensives-rebounding-varianten">
+            <summary><h3>Offensives Rebounding – Varianten (Swim Move &amp; Rear-Turn Roll)</h3><div class="meta">58</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <h4>Grundprinzip</h4>
+                <p>Sobald der Wurf erfolgt, wählt der offensive Rebounder die günstigste Lücke neben dem Verteidiger – abhängig von seiner Position und der Wahrscheinlichkeit, wo der Ball nach dem Wurf abprallt – und bewegt sich mit einem V-Cut in diese Lücke. Um ein Ausboxen des Verteidigers zu durchbrechen, kommen vor allem zwei Varianten zum Einsatz:</p>
+                <h4>Variante 1 – Schwimmer („Swim Move“)</h4>
+                <p>Wird der Angreifer ausgeboxt, führt er mit der vom Verteidiger abgewandten Hand beziehungsweise dem entsprechenden Arm eine kurze Tippbewegung gegen den Verteidiger aus. Anschließend zieht er die dem Verteidiger zugewandte Hand beziehungsweise den Arm mit einer kräftigen, schnellen Schwimmbewegung über den Kopf nach vorn. Dadurch soll er mindestens auf gleiche Höhe mit dem Verteidiger gelangen und dabei die Hände nach oben bringen.</p>
+                <h4>Variante 2 – Rückwärtsdrehung („Rear-Turn Roll“)</h4>
+                <p>Die Rückwärtsdrehung („Rear-Turn Roll“) eignet sich besonders gegen einen körperlich aggressiven Verteidiger, der aktiv ausboxt:</p>
+                <ol>
+                  <li>Der Angriffsspieler nimmt den Körperkontakt mit dem vorderen Bein auf, das in Richtung der angestrebten Lücke zeigt, und nutzt den Fuß dieses Beins als Stand- und Drehfuß.</li>
+                  <li>Anschließend führt er eine Rückwärtsdrehung um 180 Grad aus, sodass der andere Fuß außen neben dem Fuß des Verteidigers in der gewünschten Lücke aufsetzt.</li>
+                  <li>Dieser neu aufgesetzte Fuß wird nun zum Stand- und Drehfuß. Mit einer anschließenden Vorwärtsdrehung um 180 Grad bewegt sich der offensive Rebounder durch die Lücke am Verteidiger vorbei und bringt dabei die Hände nach oben.</li>
+                </ol>
+              </div>
+            </div>
+          </details>
+
+        </div>
+      </section>
+
+      <!-- VERTEIDIGUNG MODULE -->
+      <section class="card topic" id="verteidigung">
+        <span class="letter">Verteidigung</span>
+        <h2>Verteidigung</h2>
+        <div class="subwrap">
+
+          <details class="sub open" id="grundprinzipien-und-grundstellung">
+            <summary><h3>Grundprinzipien und Grundstellung</h3><div class="meta">53</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Die defensive Ready-Position ist die Basis für jede gute Verteidigung. Knie sind gebeugt, die Füße stehen mehr als schulterbreit, der Oberkörper bleibt aufrecht und die Hände sind aktiv seitlich vom Körper. Das Gewicht liegt auf den Fußballen, damit jederzeit reagiert werden kann.</p>
+                <p>Ein Verteidiger steht immer zwischen Gegner und Korb. Der Blick richtet sich auf den Gegenspieler und auf den Ball, ohne die eigene Balance zu verlieren. Die Arme sind aktiv, um Pässe zu stören, Würfe zu erschweren und in die Passlinie zu greifen.</p>
+                <p>Wichtig sind Bewegung statt Statik, klare Abstandskontrolle und Kommunikation im Team. Verteidigung heißt nicht nur reagieren, sondern den Angriff früh zu lenken.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=RtCECGFU9I" target="_blank" rel="noopener noreferrer">Verteidigungsgrundbewegungen</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="verteidigungsgrundbewegungen">
+            <summary><h3>Verteidigungsgrundbewegungen</h3><div class="meta">55</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Bei den Grundbewegungen unterscheidet man vor allem slide-steps und push-steps. Beide dienen der seitlichen Bewegung in tiefer Stellung. Die Füße bleiben dabei möglichst nah am Boden, der Schwerpunkt bleibt tief und der Oberkörper zeigt weiter zum Angreifer.</p>
+                <p>Bei slide-steps kommt der Hauptimpuls vom zielnahen Bein, bei push-steps vom zielfernen Bein. Der Fußabstand sollte hüftbreit bleiben, Überkreuzen wird normalerweise vermieden. In realen Spielsituationen können kurze Kreuzbewegungen vorkommen, solange der Körperschwerpunkt tief und kontrolliert bleibt.</p>
+                <p>Weitere Verteidigungsbewegungen sind swing-step, drop-step und release-step. Der swing-step hilft beim Richtungswechsel, der release-step beim schnellen Umschalten vom Seitwärts- in den Sprintschritt, wenn der Gegner bereits vorbeizieht.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=RtCECGFU9I" target="_blank" rel="noopener noreferrer">Verteidigungsgrundbewegungen</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="verteidigungsgrundbewegung-close-out">
+            <summary><h3>Verteidigungsgrundbewegung close-out</h3><div class="meta">58</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Der close-out schließt den Raum zwischen Helfer und Ballbesitzer. Der Verteidiger sprintet zunächst an und verkürzt die Distanz mit kurzen, kontrollierten Steps. Die letzten Schritte werden kleiner, damit Gleichgewicht und Reaktionsfähigkeit erhalten bleiben.</p>
+                <p>Im Idealfall nimmt der Verteidiger beim Ballerhalt schon eine gute Position ein. Wenn das nicht gelingt, muss er den Angreifer auf dem letzten Stück mit intelligenter Fußarbeit aufnehmen. Ziel ist nicht blindes Herausspringen, sondern Druck auf den Ball und das Verhindern eines offenen Wurfs oder eines leichten Drives.</p>
+                <p>Teaching Points sind kurz statt lang auf den letzten Metern, nicht hochspringen, eine Seite anbieten und nach der Annäherung wieder ausblockbereit bleiben.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=I1y1E51w_dg" target="_blank" rel="noopener noreferrer">Close-out Technik</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="verteidigung-am-spieler-mit-ball">
+            <summary><h3>Verteidigung am Spieler mit Ball</h3><div class="meta">59</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Gegen den Werfer steht der Verteidiger in Grundstellung zwischen Angreifer und Korb im Abstand von etwa einem Meter. Die Innenhand geht aktiv zum Ball, die Außenhand deckt den Raum seitwärts ab. Mit dem Wurfansatz rückt der Verteidiger auf und versucht, den Abschluss zu stören oder zu blocken.</p>
+                <p>Hat der Angreifer noch nicht gedribbelt, wird weiter weg und mit sauberer Stellung verteidigt, damit der erste Schritt kontrolliert wird. Ist der Ball im Dribbling, rückt der Verteidiger näher an eine Armlänge heran und arbeitet mit Druck auf Handwechsel, Rhythmus und Bewegungsrichtung.</p>
+                <p>Besonders wichtig ist die Orientierung Nase auf Ballhöhe, aktive Hände, kein unnötiges Foulen und ständiger Druck auf die offensive Entscheidung.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=a9-gbY7Ouk" target="_blank" rel="noopener noreferrer">Verteidigung am Spieler mit Ball</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="verteidigung-am-spieler-ohne-ball-denypassweg">
+            <summary><h3>Verteidigung am Spieler ohne Ball denyPassweg</h3><div class="meta">61</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Beim deny steht der ballnahe Fuß zwischen Angreifer und Ball, der ballferne Fuß zwischen Angreifer und Korb. Der ballnahe Arm geht in den Passweg, die andere Hand hält den Angreifer auf Distanz. Der Körper ist halb in den Passweg gedreht, damit Ball und Gegner gleichzeitig gesehen werden können.</p>
+                <p>Entscheidend ist, den Passweg zu stören, ohne den Gegenspieler komplett aus den Augen zu verlieren. Der Unterarmkontakt bleibt legal, die Position bleibt tief. Bei einem Backdoor-Cut wird die Körperhaltung erst dann angepasst, wenn es nötig wird sonst folgt der Verteidiger mit Verteidigungsschritten.</p>
+                <p>Der Grundgedanke lautet Passweg nehmen, Hand im Strahl, trotzdem jederzeit Hilfe geben können.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=nN7M6ewFqJg" target="_blank" rel="noopener noreferrer">Verteidigung am Spieler ohne Ball denyPassweg</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="verteidigung-am-spieler-ohne-ball-open-stance-und-fronten">
+            <summary><h3>Verteidigung am Spieler ohne Ball open stance und fronten</h3><div class="meta">62</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Die offene Verteidigungsposition wird in fortgeschrittenen Situationen genutzt, wenn nicht direkt denied wird. Der Verteidiger steht so, dass er Ball und Gegenspieler gleichzeitig sieht und im Falle einer Penetration besser helfen kann. Der Nachteil ist, dass der direkte Passweg weniger stark unter Druck steht.</p>
+                <p>Beim fronten im Low Post wird der Center von vorne gedeckt. Der Verteidiger bringt den eigenen Körper vor den Gegenspieler, hält Kontakt mit Hüfte oder Arm und versucht, das Anspiel zu erschweren. Die Weakside-Hilfe wird dann besonders wichtig, weil Lobpässe und harte Anspiele sonst gefährlich werden.</p>
+                <p>Die Handlungsanweisung lautet tief bleiben, Kontakt kontrollieren, Passlinien schließen und beim Fronten nicht vom Gegenspieler weggedrückt werden.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=aKBFLkKv0Lo" target="_blank" rel="noopener noreferrer">Verteidigung am Spieler ohne Ball open stancefronten</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="verteidigung-am-spieler-ohne-ball-jump-with-the-pass">
+            <summary><h3>Verteidigung am Spieler ohne Ball jump with the pass</h3><div class="meta">65</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Jump with the pass bedeutet, dass der Verteidiger beim Pass auf die Ballseite einen Schritt in Richtung Korb und einen Schritt in die Passrichtung springt. Dadurch wird die Schneidbewegung auf der Ballseite früh unterbunden. Die Verteidigung bleibt aktiv in der Passlinie und versucht, den Cutter weg vom freien Weg zum Korb zu lenken.</p>
+                <p>Diese Technik ist besonders für Strong-Side-Cuts wichtig. Der Verteidiger reagiert nicht passiv, sondern bewegt sich beim Pass mit der Aktion mit, um den Laufweg zu schließen.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=jIOdRAQOKM" target="_blank" rel="noopener noreferrer">Verteidigung am Spieler ohne Ball jump with the pass</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="verteidigung-am-spieler-ohne-ball-bump">
+            <summary><h3>Verteidigung am Spieler ohne Ball bump</h3><div class="meta">66</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Bump ist die Verteidigung des Weak-Side-Cuts. Der Verteidiger steht in Help-Position, sieht Ball und Gegner und geht mit einem Bogen in den Laufweg des Cutters. Dort nimmt er Körperkontakt auf und stoppt den Angreifer frontal außerhalb der Zone.</p>
+                <p>Die Hand in Bewegungsrichtung wird in den Passweg gebracht, der Unterarm und die Körpermitte dienen als legale Barriere. Ziel ist, den Cutter aus der gefährlichen Zone herauszudrücken und die Entwicklung zum Korb zu verhindern.</p>
+                <p>Wichtig sind Kommunikation, frühes Erkennen und das aktive Abschneiden des Laufwegs, nicht nur passives Begleiten.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=ZfaJTU-aqw" target="_blank" rel="noopener noreferrer">Verteidigung am Spieler ohne Ball bump</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="verteidigung-am-spieler-ohne-ball-mehr-als-einen-passweg-entfernt">
+            <summary><h3>Verteidigung am Spieler ohne Ball mehr als einen Passweg entfernt</h3><div class="meta">67</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Wenn der eigene Gegenspieler mehr als einen Passweg entfernt steht, kann die Verteidigung zur Hilfe absinken. Dabei bleibt die Grundposition aktiv, tief und beweglich. Die Orientierung erfolgt über die Korb-Korb-Linie und das Hilfedreieck zwischen Ball, Mann und Korb.</p>
+                <p>Grundregel ist näher am Ball mehr Druck, weiter weg mehr Hilfe. Steht der Angreifer auf der weak side nah an der Baseline, rückt die Hilfe näher an die Korb-Korb-Linie. Die Arme bleiben aktiv, um Pässe abzufangen und Raum zu schließen.</p>
+                <p>Wichtig ist, dass im Jugendbereich die Regeln der Mann-Mann-Kriterien beachtet werden. Hilfe ist erlaubt, aber das Doppeln eines Spielers ohne Ball bleibt untersagt.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=6L6QPqrtCGc" target="_blank" rel="noopener noreferrer">Verteidigung am Spieler ohne Ball mehr als einen Passweg entfernt</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+
+          <details class="sub open" id="ausblocken-des-gegners">
+            <summary><h3>Ausblocken des Gegners</h3><div class="meta">68</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Der Defensivrebound ist die Rückeroberung des Balles nach einem Fehlwurf. Entscheidend sind nicht nur Größe und Sprungkraft, sondern vor allem Timing, Stellungsspiel und Antizipation. Die klassische Reihenfolge lautet BODY - BOX - BALL.</p>
+                <p>Nach dem Wurf wird zuerst ausgeblockt, dann der Ball gesichert und anschließend der Outlet-Pass eingeleitet. Wer gut ausblockt, verhindert den zweiten Wurfversuch und schafft die Grundlage für den Schnellangriff.</p>
+                <p>Beim Ausboxen beginnt alles mit der Orientierung Wo ist der Ball, wo ist der Gegner, wo ist der Korb? Dann folgt die Kontaktphase mit tiefem Stand, Unterarmkontakt und einem kurzen Schritt zwischen die Beine des Angreifers, um Raum zu gewinnen.</p>
+                <p>In der Drehphase wird der Gegner mit dem Rücken abgesperrt, die Arme gehen hoch, die Hände bleiben fangbereit. Wenn der Ball in Reichweite kommt, wird beidbeinig abgesprungen und der Ball mit beiden Händen gesichert. Danach folgt direkt der Outlet-Pass oder das Outlet-Dribbling.</p>
+                <p>Die T-Stellung hilft, Ball und Gegner gleichzeitig zu beobachten und die Kontrolle über die Rebound-Situation zu behalten.</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=7RtVtQ-bqjI" target="_blank" rel="noopener noreferrer">Ausblocken Technik</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>
+		  
+          <details class="sub open" id="starke-hand-wegnehmen">
+            <summary><h3>Starke Hand wegnehmen ("force weak")</h3><div class="meta">69</div></summary>
+            <div class="body">
+              <div class="excerpt small">
+                <p>Bei vielen Mini-Basketballer/innen ist oft nur die starke Hand gut ausgebildet. Es ist deshalb sinnvoll, zu trainieren, dem Gegner die starke Seite zuzumachen und die schwache Hand anzubieten.</p>
+                <p>Vorteil für die Entwicklung der Kinder: Wenn wir das schulen, werden die Angreifer langsam neue Lösungen finden und lernen, dass auch die "schwache" Hand trainiert werden muss. Wir schulen also damit auch unseren Angriff.</p>
+                <p>Technikbeschreibung (um einem Rechtshänder rechts "wegzunehmen"): Der Körper des Markers steht schräg zum Werfer. Ein Fuß blockiert physisch den Passweg oder den Schritt in die verbotene Richtung (die rechte Seite), während der andere Fuß den Raum absichert. Wenn ein Rechtshänder vor mir mit seiner starken rechten Hand dribbelt, dann ist der Ball aus meiner Verteidiger-Sicht links. Er möchte über seine starke rechte Hand also an meiner linken Körperhälfte vorbei.</p>
+                <p>Wir stellen uns eine halbe Körperhälfte mehr nach links und bieten somit dem Verteidiger dessen linke (oft schwächere) Seite an. Dabei ist unser linker Fuß evtl. sogar weiter vorne als unser rechte Fuß, falls wir das noch offensiver anbieten wollen.</p>
+                <p>Wir wollen auf keinen Fall an unserer linken Schulter geschlagen werden, machen unsere linke Seite zu - mit dem wissen, dass unsere rechte Schulter nur vom Gegner mit dessen "schwachen" Hand geschlagen werden kann.</p>
+                <p>Ausrichtung der Brust: Die Brust und die Schultern des Markers zeigen in die Richtung, in die der Werfer gezwungen werden soll.</p>
+                <p>Üben kann man das ganz einfach: Wir spielen 1-gegen-1 und der Verteidiger hat die Aufgabe, eine Seite zuzumachen und die andere Seite anzubieten, ohne dort alles offen zu lassen. Die Kinder sollen lernen, dass es viele Basketballer gibt, die auf einer Seite sehr stark und auf der anderen Seite nicht so stark sind. Kaum ein Kind ist auf beiden Seiten gleichstark!</p>
+              </div>
+              <div class="links">
+                <details>
+                  <summary>Video(s)</summary>
+                  <ul>
+                    <li><a href="https://www.youtube.com/watch?v=4XYVChUdnLI" target="_blank" rel="noopener noreferrer">Technik</a></li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+          </details>		  
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <button type="button" id="backToTopBtn" class="backToTop" aria-label="Nach oben scrollen">↑ Nach oben</button>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const mobileToggleBtn = document.querySelector('.tocMobileToggle');
+      const tocBody = document.getElementById('tocBody');
+      const tocLinks = Array.from(document.querySelectorAll('.tocTree a'));
+      const subDetails = Array.from(document.querySelectorAll('details.sub'));
+      const topicSections = Array.from(document.querySelectorAll('section.topic'));
+      const searchInput = document.getElementById('lexikonSearch');
+      const searchClearBtn = document.getElementById('searchClearBtn');
+      const searchStatus = document.getElementById('searchStatus');
+      const emptySearchState = document.getElementById('emptySearchState');
+      const expandAllBtn = document.getElementById('expandAllBtn');
+      const collapseAllBtn = document.getElementById('collapseAllBtn');
+      const backToTopBtn = document.getElementById('backToTopBtn');
+
+      // 1. Mobile Navigation Toggle & Auto-Close on Link Click
+      const closeMobileToc = () => {
+        if (tocBody && tocBody.classList.contains('open')) {
+          tocBody.classList.remove('open');
+          if (mobileToggleBtn) {
+            mobileToggleBtn.setAttribute('aria-expanded', 'false');
+            mobileToggleBtn.textContent = 'Inhaltsverzeichnis anzeigen';
+          }
+        }
+      };
+
+      if (mobileToggleBtn && tocBody) {
+        mobileToggleBtn.addEventListener('click', () => {
+          const isOpen = tocBody.classList.toggle('open');
+          mobileToggleBtn.setAttribute('aria-expanded', String(isOpen));
+          mobileToggleBtn.textContent = isOpen ? 'Inhaltsverzeichnis ausblenden' : 'Inhaltsverzeichnis anzeigen';
+        });
+      }
+
+      tocLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          const targetId = link.getAttribute('href')?.slice(1);
+          if (targetId) {
+            const targetEl = document.getElementById(targetId);
+            if (targetEl && targetEl.tagName.toLowerCase() === 'details') {
+              targetEl.open = true;
+            }
+          }
+          closeMobileToc();
+        });
+      });
+
+      // 2. Alle öffnen / Alle schließen
+      if (expandAllBtn) {
+        expandAllBtn.addEventListener('click', () => {
+          subDetails.forEach((d) => {
+            if (!d.classList.contains('hiddenBySearch')) d.open = true;
+          });
+        });
+      }
+
+      if (collapseAllBtn) {
+        collapseAllBtn.addEventListener('click', () => {
+          subDetails.forEach((d) => {
+            d.open = false;
+          });
+        });
+      }
+
+      // 3. Live-Suche
+      const filterLexikon = () => {
+        const query = (searchInput?.value || '').trim().toLowerCase();
+        if (searchClearBtn) {
+          searchClearBtn.style.display = query ? 'block' : 'none';
+        }
+
+        let matchCount = 0;
+
+        subDetails.forEach((detail) => {
+          const text = detail.textContent.toLowerCase();
+          const isMatch = !query || text.includes(query);
+          detail.classList.toggle('hiddenBySearch', !isMatch);
+          if (isMatch) {
+            matchCount++;
+            if (query) detail.open = true;
+          }
+        });
+
+        // Hide empty topic sections and sync TOC visibility
+        topicSections.forEach((section) => {
+          const visibleItems = section.querySelectorAll('details.sub:not(.hiddenBySearch)');
+          const hasVisible = visibleItems.length > 0;
+          section.classList.toggle('hiddenBySearch', !hasVisible);
+        });
+
+        tocLinks.forEach((link) => {
+          const targetId = link.getAttribute('href')?.slice(1);
+          const targetEl = targetId ? document.getElementById(targetId) : null;
+          const li = link.closest('li');
+          if (li && targetEl) {
+            li.classList.toggle('hiddenBySearch', targetEl.classList.contains('hiddenBySearch'));
+          }
+        });
+
+        if (searchStatus) {
+          if (query) {
+            searchStatus.style.display = 'block';
+            searchStatus.textContent = `${matchCount} ${matchCount === 1 ? 'Treffer' : 'Treffer'} gefunden`;
+          } else {
+            searchStatus.style.display = 'none';
+            searchStatus.textContent = '';
+          }
+        }
+
+        if (emptySearchState) {
+          emptySearchState.classList.toggle('visible', Boolean(query) && matchCount === 0);
+        }
+      };
+
+      if (searchInput) {
+        searchInput.addEventListener('input', filterLexikon);
+      }
+
+      if (searchClearBtn && searchInput) {
+        searchClearBtn.addEventListener('click', () => {
+          searchInput.value = '';
+          filterLexikon();
+          searchInput.focus();
+        });
+      }
+
+      // 4. Scrollspy in der Sidebar
+      const linkById = new Map();
+      tocLinks.forEach((link) => {
+        const id = link.getAttribute('href')?.slice(1);
+        if (id) linkById.set(id, link);
+      });
+
+      const observedTargets = Array.from(linkById.keys())
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+
+      const visibleSet = new Set();
+      const setActiveLink = (id) => {
+        tocLinks.forEach((l) => l.classList.remove('active'));
+        const activeLink = linkById.get(id);
+        if (activeLink) {
+          activeLink.classList.add('active');
+          activeLink.scrollIntoView({ block: 'nearest' });
+        }
+      };
+
+      if ('IntersectionObserver' in window && observedTargets.length) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                visibleSet.add(entry.target.id);
+              } else {
+                visibleSet.delete(entry.target.id);
+              }
+            });
+
+            const firstVisible = observedTargets.find((el) => visibleSet.has(el.id));
+            if (firstVisible) {
+              setActiveLink(firstVisible.id);
+            }
+          },
+          {
+            rootMargin: '-12% 0px -68% 0px',
+            threshold: 0
+          }
+        );
+
+        observedTargets.forEach((target) => observer.observe(target));
+      }
+
+      // 5. Floating "Nach oben"-Button
+      if (backToTopBtn) {
+        const toggleBackToTop = () => {
+          backToTopBtn.classList.toggle('visible', window.scrollY > 360);
+        };
+        window.addEventListener('scroll', toggleBackToTop, { passive: true });
+        toggleBackToTop();
+
+        backToTopBtn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>
