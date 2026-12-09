@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2b7cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Box-Score-Rechner v7</title>
+<style>
+  :root {
+    --bg:#f2f4f7; --card:#fff; --text:#222; --muted:#555; --border:#d8dde3;
+    --input:#fff; --input-border:#bbb; --soft:#fafbfc; --stat:#fff; --th:#eef2f7;
+    --hint:#eef6ff; --hint-border:#2b7cff; --btn-sec:#6c757d; --court:#e7f6ec; --court-border:#1f8a44;
+  }
+  [data-theme="dark"] {
+    --bg:#121417; --card:#1b1f24; --text:#e6e8eb; --muted:#aeb6bf; --border:#3a414a;
+    --input:#252a31; --input-border:#3a414a; --soft:#22272e; --stat:#2a3038; --th:#2a3038;
+    --hint:#1e2a38; --hint-border:#4c9aff; --btn-sec:#4a525c; --court:#1d3326; --court-border:#2fae5f;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:8px; font-family:Arial,sans-serif; background:var(--bg); color:var(--text); }
+  .app { max-width:1200px; margin:auto; background:var(--card); padding:10px; border-radius:8px; }
+  h1 { margin:0; font-size:19px; }
+  h2 { margin:12px 0 6px; font-size:15px; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  .topbtns { display:flex; gap:6px; }
+  .theme-toggle, .toolbar button {
+    font-size:12px; font-weight:bold; padding:6px 10px; min-height:36px; background:var(--stat); color:var(--text);
+    border:1px solid var(--input-border); border-radius:6px; cursor:pointer; white-space:nowrap;
+  }
+  .toolbar button.on { background:#2b7cff; color:#fff; border-color:#2b7cff; }
+  .game-header { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:8px; }
+  label { display:block; font-size:10px; font-weight:bold; margin-bottom:2px; }
+  input { width:100%; padding:6px; font-size:13px; border:1px solid var(--input-border); border-radius:5px; background:var(--input); color:var(--text); }
+  .hint { background:var(--hint); border-left:3px solid var(--hint-border); padding:6px 8px; font-size:11px; border-radius:4px; margin-bottom:8px; }
+
+  .scoreboard { border:1px solid var(--border); border-radius:8px; padding:8px; background:var(--soft); margin-bottom:8px; }
+  .score-main { display:flex; align-items:center; justify-content:center; gap:14px; }
+  .score-team { text-align:center; min-width:90px; }
+  .score-team span { display:block; font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:140px; }
+  .score-team b { font-size:34px; line-height:1.1; }
+  .score-sep { font-size:26px; font-weight:bold; }
+  .score-row { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; align-items:center; margin-top:6px; font-size:12px; }
+  .score-row button { min-height:40px; min-width:44px; padding:6px 10px; font-size:13px; font-weight:bold; border:1px solid var(--input-border); border-radius:6px; background:var(--stat); color:var(--text); cursor:pointer; }
+  .score-row button.on { background:#2b7cff; color:#fff; border-color:#2b7cff; }
+  .score-row button.opp { background:#6c757d; color:#fff; border:none; }
+  .badge { padding:3px 8px; border-radius:10px; font-weight:bold; background:var(--stat); border:1px solid var(--border); }
+  .badge.bonus { background:#d9534f; color:#fff; border-color:#d9534f; }
+  .badge.warn { background:#f0ad4e; color:#222; border-color:#f0ad4e; }
+
+  .toolbar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0; font-size:12px; }
+
+  .players { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .player { border:2px solid var(--border); border-radius:8px; padding:7px; background:var(--soft); }
+  .player.oncourt { background:var(--court); border-color:var(--court-border); }
+  .player.foul4 { box-shadow:inset 0 0 0 2px #f0ad4e; }
+  .player.foul5 { box-shadow:inset 0 0 0 3px #d9534f; }
+  .p-head { display:flex; gap:4px; margin-bottom:6px; }
+  .p-num { width:48px; flex:0 0 48px; text-align:center; font-weight:bold; }
+  .player-name { flex:1; font-weight:bold; min-width:0; }
+  .mini { min-height:36px; min-width:44px; padding:0 8px; font-size:12px; font-weight:bold; border:1px solid var(--input-border); border-radius:6px; background:var(--stat); color:var(--text); cursor:pointer; }
+  .mini.on { background:#1f8a44; color:#fff; border-color:#1f8a44; }
+  .mini.del { color:#d9534f; }
+  .stats { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; font-size:10px; margin-bottom:6px; text-align:center; }
+  .stat { background:var(--stat); border:1px solid var(--border); border-radius:4px; padding:2px; }
+  .stat strong { display:block; font-size:13px; }
+  .buttons { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; }
+  .adv { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; margin-top:6px; }
+  button.act { font-size:14px; font-weight:bold; padding:6px 2px; min-height:46px; border:none; border-radius:7px; cursor:pointer; color:#fff; touch-action:manipulation; }
+  button.act:active { transform:scale(.96); filter:brightness(1.2); }
+  .make { background:#1f8a44; }
+  .miss { background:#c9423e; }
+  .ft.make { background:#2f9b8f; }
+  .ft.miss { background:#b8664f; }
+  .adv button.act { background:#4a6fa5; font-size:12px; min-height:44px; }
+  .adv button.act small { display:block; font-size:13px; }
+  .foulbtn { grid-column:1 / -1; background:#e08a1e !important; color:#222 !important; }
+  .actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .actions button { font-size:12px; padding:8px 10px; min-height:40px; background:#2b7cff; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer; }
+  .actions .secondary { background:var(--btn-sec); }
+  .actions .excel { background:#217346; }
+  .actions .danger { background:#b02a37; }
+  .savestate { font-size:10px; color:var(--muted); margin-top:4px; }
+
+  details { margin-top:10px; border:1px solid var(--border); border-radius:6px; padding:6px 8px; }
+  summary { cursor:pointer; font-weight:bold; font-size:13px; }
+  .log-item { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:4px 0; border-bottom:1px solid var(--border); font-size:12px; }
+  .log-item button { min-height:30px; min-width:34px; border:1px solid var(--input-border); background:var(--stat); color:#d9534f; border-radius:5px; cursor:pointer; font-weight:bold; }
+
+  .report { margin-top:10px; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:11px; }
+  th, td { border:1px solid var(--border); padding:3px 4px; text-align:center; }
+  td.left, th.left { text-align:left; }
+  th { background:var(--th); }
+  tr.total td { font-weight:bold; background:var(--th); }
+  .eff-info { font-size:10px; color:var(--muted); margin-top:6px; }
+  .game-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--border); font-size:12px; }
+  .game-row button { min-height:34px; padding:0 10px; border:1px solid var(--input-border); background:var(--stat); color:var(--text); border-radius:5px; cursor:pointer; }
+  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 16px; border-radius:8px; font-size:13px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:50; max-width:90%; text-align:center; }
+  #toast.show { opacity:.95; }
+
+  @media (max-width:700px) {
+    .game-header { grid-template-columns:1fr 1fr; }
+    .players { grid-template-columns:1fr; }
+    .actions button { flex:1 1 45%; }
+    table { font-size:10px; }
+  }
+  @media print {
+    @page { size:A4 landscape; margin:10mm; }
+    :root, :root[data-theme="dark"] {
+      --bg:#fff; --card:#fff; --text:#000; --muted:#333; --border:#999; --th:#eee;
+    }
+    body { padding:0; background:#fff; color:#000; }
+    .app { padding:0; max-width:none; }
+    .app > *:not(#reportWrap) { display:none !important; }
+    #toast { display:none; }
+    table { font-size:11px; }
+    tr.total td { background:#eee; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <h1>Box-Score-Rechner v7</h1>
+    <div class="topbtns">
+      <button class="theme-toggle" id="installBtn" data-do="install" hidden>App installieren</button>
+      <button class="theme-toggle" id="themeToggle" type="button" data-do="theme">🌙 Dark</button>
+    </div>
+  </div>
+
+  <div class="game-header">
+    <div><label for="gameTitle">Spieltitel</label><input id="gameTitle" data-info="title" placeholder="Testspiel"></div>
+    <div><label for="teamName">Team</label><input id="teamName" data-info="team" placeholder="Mein Team"></div>
+    <div><label for="opponent">Gegner</label><input id="opponent" data-info="opponent" placeholder="Gegner"></div>
+    <div><label for="gameDate">Datum</label><input id="gameDate" data-info="date" type="date"></div>
+    <div><label for="gameLocation">Ort</label><input id="gameLocation" data-info="location" placeholder="Ort"></div>
+  </div>
+
+  <div class="hint">
+    <strong>Hinweis:</strong> Pro Wurf genau ein Tipp: ✓ = Treffer (zählt automatisch als Versuch), ✗ = Fehlwurf. Alles wird automatisch gespeichert.
+  </div>
+
+  <div class="scoreboard" id="score"></div>
+
+  <div class="toolbar" id="toolbar"></div>
+
+  <h2>Spieler</h2>
+  <div class="players" id="players"></div>
+
+  <div class="actions">
+    <button data-do="addPlayer">+ Spieler</button>
+    <button class="secondary" data-do="undo">↩ Undo (letzte Aktion)</button>
+    <button class="secondary" data-do="saveRoster">Kader speichern</button>
+    <button class="secondary" data-do="loadRoster">Kader laden</button>
+    <button data-do="saveGame">💾 Spiel speichern</button>
+    <button class="secondary" data-do="newGame">Neues Spiel</button>
+    <button class="danger" data-do="resetAll">Alles zurücksetzen</button>
+  </div>
+  <div class="savestate" id="saveState"></div>
+
+  <details id="logBox">
+    <summary>Aktionsprotokoll (einzelne Aktionen korrigieren)</summary>
+    <div id="logList"></div>
+  </details>
+
+  <div id="reportWrap">
+    <div class="report" id="report"></div>
+    <p class="eff-info" id="effInfo"></p>
+  </div>
+
+  <div class="actions">
+    <button onclick="window.print()">PDF / Drucken</button>
+    <button class="secondary" data-do="copy">Kopieren</button>
+    <button class="excel" data-do="csv">Excel (CSV)</button>
+  </div>
+
+  <details id="history">
+    <summary>Historie &amp; Saison</summary>
+    <div id="historyBody"></div>
+  </details>
+</div>
+<div id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "boxscore-v7-state";
+  var ROSTER_KEY = "boxscore-v7-roster";
+  var GAMES_KEY = "boxscore-v7-games";
+  var THEME_KEY = "boxscore-theme";
+
+  var LABEL = {
+    m2:"2er Treffer", x2:"2er Fehlwurf", m3:"3er Treffer", x3:"3er Fehlwurf",
+    ftm:"FW Treffer", ftx:"FW Fehlwurf", reb:"Rebound", ast:"Assist", stl:"Steal",
+    tov:"Ballverlust", blk:"Block", foul:"Foul", opp1:"Gegner +1", opp2:"Gegner +2", opp3:"Gegner +3"
+  };
+  var OPP_PTS = { opp1:1, opp2:2, opp3:3 };
+
+  var state;
+  var deferredInstall = null;
+  var toastTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+
+  function todayStr() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "show";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = ""; }, 2800);
+  }
+
+  /* ---------- Zustand ---------- */
+  function freshState() {
+    var s = {
+      v: 7, gameId: null,
+      info: { title:"", team:"", opponent:"", date: todayStr(), location:"" },
+      quarter: 1, mode: "simple", onlyCourt: false, showAllLog: false,
+      players: [], log: [], nextLogId: 1, nextPid: 1
+    };
+    for (var i = 0; i < 8; i++) s.players.push({ id: s.nextPid++, name:"", num:"", court:false });
+    return s;
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && s.v === 7 && Array.isArray(s.players) && Array.isArray(s.log)) return s;
+      }
+    } catch (e) {}
+    return freshState();
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      var d = new Date();
+      $("saveState").textContent = "Automatisch gespeichert um " + d.toLocaleTimeString("de-DE");
+    } catch (e) {
+      $("saveState").textContent = "Speichern im Browser nicht möglich.";
+    }
+  }
+
+  function getPlayer(pid) {
+    for (var i = 0; i < state.players.length; i++) if (state.players[i].id === pid) return state.players[i];
+    return null;
+  }
+
+  function displayName(p, idx) {
+    var n = (p.num ? "#" + p.num + " " : "") + (p.name || "Spieler " + (idx + 1));
+    return n;
+  }
+
+  function playerIndex(pid) {
+    for (var i = 0; i < state.players.length; i++) if (state.players[i].id === pid) return i;
+    return 0;
+  }
+
+  /* ---------- Statistik ---------- */
+  function raw(log, pid) {
+    var s = { m2:0, x2:0, m3:0, x3:0, ftm:0, ftx:0, reb:0, ast:0, stl:0, tov:0, blk:0, foul:0 };
+    for (var i = 0; i < log.length; i++) {
+      var e = log[i];
+      var match = (pid === null) ? e.pid > 0 : e.pid === pid;
+      if (match && Object.prototype.hasOwnProperty.call(s, e.act)) s[e.act]++;
+    }
+    return s;
+  }
+
+  function derive(s) {
+    var r = {};
+    for (var k in s) r[k] = s[k];
+    r.fg2a = s.m2 + s.x2;
+    r.fg3a = s.m3 + s.x3;
+    r.fgm = s.m2 + s.m3;
+    r.fga = r.fg2a + r.fg3a;
+    r.fta = s.ftm + s.ftx;
+    r.pts = 2 * s.m2 + 3 * s.m3 + s.ftm;
+    r.eff = r.pts + s.reb + s.ast + s.stl + s.blk - (r.fga - r.fgm) - (r.fta - s.ftm) - s.tov;
+    return r;
+  }
+
+  function calc(pid) { return derive(raw(state.log, pid)); }
+
+  function ratio(m, a) { return a ? (m / a) * 100 : null; }
+  function efgVal(r) { return r.fga ? ((r.fgm + 0.5 * r.m3) / r.fga) * 100 : null; }
+  function fmtPct(v) { return v == null ? "–" : v.toFixed(1).replace(".", ",") + "%"; }
+  function csvPct(v) { return v == null ? "" : v.toFixed(1).replace(".", ","); }
+
+  function hasData(p) {
+    if (p.name || p.num) return true;
+    for (var i = 0; i < state.log.length; i++) if (state.log[i].pid === p.id) return true;
+    return false;
+  }
+
+  function maxQuarter() {
+    var m = Math.max(4, state.quarter);
+    for (var i = 0; i < state.log.length; i++) if (state.log[i].q > m) m = state.log[i].q;
+    return m;
+  }
+
+  function qLabel(q) { return q > 4 ? "OT" + (q - 4) : "Q" + q; }
+
+  function ownPointsQ(log, q) {
+    var sum = 0;
+    for (var i = 0; i < log.length; i++) {
+      var e = log[i];
+      if (e.pid > 0 && (q === null || e.q === q)) {
+        if (e.act === "m2") sum += 2; else if (e.act === "m3") sum += 3; else if (e.act === "ftm") sum += 1;
+      }
+    }
+    return sum;
+  }
+
+  function oppPointsQ(log, q) {
+    var sum = 0;
+    for (var i = 0; i < log.length; i++) {
+      var e = log[i];
+      if (e.pid === 0 && OPP_PTS[e.act] && (q === null || e.q === q)) sum += OPP_PTS[e.act];
+    }
+    return sum;
+  }
+
+  function teamFouls(q) {
+    var n = 0;
+    for (var i = 0; i < state.log.length; i++) {
+      var e = state.log[i];
+      if (e.pid > 0 && e.act === "foul" && e.q === q) n++;
+    }
+    return n;
+  }
+
+  function courtCount() {
+    var n = 0;
+    for (var i = 0; i < state.players.length; i++) if (state.players[i].court) n++;
+    return n;
+  }
+
+  /* ---------- Aktionen ---------- */
+  function changed() { save(); renderAll(); }
+
+  function addAct(pid, act) {
+    var p = getPlayer(pid);
+    if (!p) return;
+    state.log.push({ id: state.nextLogId++, pid: pid, act: act, q: state.quarter });
+    if (navigator.vibrate) navigator.vibrate(12);
+    if (act === "foul") {
+      var pf = calc(pid).foul;
+      var name = displayName(p, playerIndex(pid));
+      if (pf === 4) toast(name + ": 4 Fouls – Vorsicht!");
+      if (pf === 5) toast(name + ": 5. Foul – Spieler muss ausscheiden.");
+      var tf = teamFouls(state.quarter);
+      if (tf === 5) toast("Teamfouls " + qLabel(state.quarter) + ": 5 – Gegner im Bonus.");
+    }
+    changed();
+  }
+
+  function addOpp(act) {
+    state.log.push({ id: state.nextLogId++, pid: 0, act: act, q: state.quarter });
+    if (navigator.vibrate) navigator.vibrate(12);
+    changed();
+  }
+
+  function removeLog(id) {
+    state.log = state.log.filter(function (e) { return e.id !== id; });
+    changed();
+  }
+
+  function undoLast() {
+    if (!state.log.length) { toast("Keine Aktion zum Rückgängigmachen."); return; }
+    var e = state.log.pop();
+    toast("Rückgängig: " + describeLog(e));
+    changed();
+  }
+
+  function describeLog(e) {
+    if (e.pid === 0) return qLabel(e.q) + " · " + LABEL[e.act];
+    var p = getPlayer(e.pid);
+    return qLabel(e.q) + " · " + (p ? displayName(p, playerIndex(e.pid)) : "?") + " · " + LABEL[e.act];
+  }
+
+  /* ---------- Rendering ---------- */
+  function statChip(label, value) {
+    return '<div class="stat"><span>' + label + '</span><strong>' + esc(value) + '</strong></div>';
+  }
+
+  function actBtn(cls, pid, act, text) {
+    return '<button type="button" class="act ' + cls + '" data-do="act" data-pid="' + pid + '" data-act="' + act + '">' + text + '</button>';
+  }
+
+  function cardHtml(p, i) {
+    var s = calc(p.id);
+    var adv = state.mode === "advanced";
+    var cls = "player" + (p.court ? " oncourt" : "") + (s.foul >= 5 ? " foul5" : (s.foul >= 4 ? " foul4" : ""));
+    var h = '<div class="' + cls + '">';
+    h += '<div class="p-head">';
+    h += '<input class="p-num" inputmode="numeric" maxlength="3" placeholder="#" value="' + esc(p.num) + '" data-field="num" data-pid="' + p.id + '" aria-label="Trikotnummer">';
+    h += '<input class="player-name" placeholder="Spieler ' + (i + 1) + '" value="' + esc(p.name) + '" data-field="name" data-pid="' + p.id + '" aria-label="Spielername">';
+    h += '<button type="button" class="mini' + (p.court ? " on" : "") + '" data-do="court" data-pid="' + p.id + '" title="Auf dem Feld / Bank">' + (p.court ? "Feld" : "Bank") + '</button>';
+    h += '<button type="button" class="mini del" data-do="del" data-pid="' + p.id + '" title="Spieler entfernen" aria-label="Spieler entfernen">✕</button>';
+    h += '</div>';
+    h += '<div class="stats">' +
+      statChip("Pkt", s.pts) + statChip("FG", s.fgm + "/" + s.fga) + statChip("3P", s.m3 + "/" + s.fg3a) +
+      statChip("FW", s.ftm + "/" + s.fta) + statChip("PF", s.foul) + statChip("EFF", s.eff) + '</div>';
+    h += '<div class="buttons">' +
+      actBtn("make", p.id, "m2", "✓ 2er") + actBtn("miss", p.id, "x2", "✗ 2er") +
+      actBtn("make", p.id, "m3", "✓ 3er") + actBtn("miss", p.id, "x3", "✗ 3er") +
+      actBtn("make ft", p.id, "ftm", "✓ FW") + actBtn("miss ft", p.id, "ftx", "✗ FW") +
+      actBtn("foulbtn", p.id, "foul", "Foul (" + s.foul + ")") + '</div>';
+    if (adv) {
+      h += '<div class="adv">' +
+        actBtn("", p.id, "reb", "REB<small>" + s.reb + "</small>") +
+        actBtn("", p.id, "ast", "AST<small>" + s.ast + "</small>") +
+        actBtn("", p.id, "stl", "STL<small>" + s.stl + "</small>") +
+        actBtn("", p.id, "tov", "TO<small>" + s.tov + "</small>") +
+        actBtn("", p.id, "blk", "BLK<small>" + s.blk + "</small>") + '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  function renderPlayers() {
+    var h = "";
+    for (var i = 0; i < state.players.length; i++) {
+      var p = state.players[i];
+      if (state.onlyCourt && !p.court) continue;
+      h += cardHtml(p, i);
+    }
+    if (!h) h = '<p>Keine Spieler auf dem Feld markiert. Tippe bei einem Spieler auf „Bank“, um ihn aufs Feld zu setzen.</p>';
+    $("players").innerHTML = h;
+  }
+
+  function renderToolbar() {
+    var c = courtCount();
+    var warn = c > 5 ? " – mehr als 5!" : "";
+    $("toolbar").innerHTML =
+      '<button type="button" class="' + (state.mode === "advanced" ? "on" : "") + '" data-do="mode">Erweiterte Stats: ' + (state.mode === "advanced" ? "an" : "aus") + '</button>' +
+      '<button type="button" class="' + (state.onlyCourt ? "on" : "") + '" data-do="onlyCourt">Nur Spieler auf dem Feld</button>' +
+      '<span class="badge' + (c > 5 ? " warn" : "") + '">Auf dem Feld: ' + c + '/5' + warn + '</span>';
+  }
+
+  function renderScore() {
+    var info = getInfo();
+    var own = ownPointsQ(state.log, null);
+    var opp = oppPointsQ(state.log, null);
+    var qm = maxQuarter();
+    var tf = teamFouls(state.quarter);
+    var h = '<div class="score-main">' +
+      '<div class="score-team"><span>' + esc(info.team) + '</span><b>' + own + '</b></div>' +
+      '<div class="score-sep">:</div>' +
+      '<div class="score-team"><span>' + esc(info.opponent) + '</span><b>' + opp + '</b></div></div>';
+    h += '<div class="score-row">';
+    for (var q = 1; q <= qm; q++) {
+      h += '<button type="button" class="' + (q === state.quarter ? "on" : "") + '" data-do="q" data-q="' + q + '">' + qLabel(q) + '</button>';
+    }
+    h += '<button type="button" data-do="qnext" title="Nächste Verlängerung">+ OT</button></div>';
+    h += '<div class="score-row"><span>Gegner:</span>' +
+      '<button type="button" class="opp" data-do="opp" data-act="opp1">+1</button>' +
+      '<button type="button" class="opp" data-do="opp" data-act="opp2">+2</button>' +
+      '<button type="button" class="opp" data-do="opp" data-act="opp3">+3</button>' +
+      '<span class="badge' + (tf >= 5 ? " bonus" : (tf === 4 ? " warn" : "")) + '">Teamfouls ' + qLabel(state.quarter) + ': ' + tf + (tf >= 5 ? " – Bonus" : "") + '</span></div>';
+    $("score").innerHTML = h;
+  }
+
+  function renderLog() {
+    var list = state.log.slice().reverse();
+    var total = list.length;
+    if (!state.showAllLog) list = list.slice(0, 10);
+    var h = "";
+    if (!total) h = "<p>Noch keine Aktionen.</p>";
+    for (var i = 0; i < list.length; i++) {
+      h += '<div class="log-item"><span>' + esc(describeLog(list[i])) + '</span>' +
+        '<button type="button" data-do="delLog" data-lid="' + list[i].id + '" title="Diese Aktion löschen" aria-label="Aktion löschen">✕</button></div>';
+    }
+    if (total > 10) {
+      h += '<p><button type="button" class="mini" data-do="toggleLog">' + (state.showAllLog ? "Nur letzte 10" : "Alle " + total + " anzeigen") + '</button></p>';
+    }
+    $("logList").innerHTML = h;
+  }
+
+  function getInfo() {
+    return {
+      title: state.info.title || "Basketballspiel",
+      team: state.info.team || "Mein Team",
+      opponent: state.info.opponent || "Gegner",
+      date: state.info.date || todayStr(),
+      location: state.info.location || "Ort nicht angegeben"
+    };
+  }
+
+  function rowCells(num, name, r, adv) {
+    var c = [num, name, r.pts,
+      r.fgm + "/" + r.fga, fmtPct(ratio(r.fgm, r.fga)),
+      r.m3 + "/" + r.fg3a, fmtPct(ratio(r.m3, r.fg3a)),
+      r.ftm + "/" + r.fta, fmtPct(ratio(r.ftm, r.fta)),
+      fmtPct(efgVal(r))];
+    if (adv) c.push(r.reb, r.ast, r.stl, r.tov, r.blk);
+    c.push(r.foul, r.eff);
+    return c;
+  }
+
+  function renderReport() {
+    var info = getInfo();
+    var adv = state.mode === "advanced";
+    var own = ownPointsQ(state.log, null), opp = oppPointsQ(state.log, null);
+    var qm = maxQuarter();
+    var h = "<h2>Spielbericht</h2>";
+    h += "<p><strong>" + esc(info.title) + "</strong><br>" + esc(info.team) + " vs. " + esc(info.opponent) +
+      "<br>" + esc(info.date) + " | " + esc(info.location) + "</p>";
+
+    h += "<table><thead><tr><th class='left'>Spielstand</th>";
+    for (var q = 1; q <= qm; q++) h += "<th>" + qLabel(q) + "</th>";
+    h += "<th>Gesamt</th></tr></thead><tbody>";
+    h += "<tr><td class='left'>" + esc(info.team) + "</td>";
+    for (q = 1; q <= qm; q++) h += "<td>" + ownPointsQ(state.log, q) + "</td>";
+    h += "<td><strong>" + own + "</strong></td></tr>";
+    h += "<tr><td class='left'>" + esc(info.opponent) + "</td>";
+    for (q = 1; q <= qm; q++) h += "<td>" + oppPointsQ(state.log, q) + "</td>";
+    h += "<td><strong>" + opp + "</strong></td></tr>";
+    h += "<tr><td class='left'>Teamfouls</td>";
+    var tfs = 0;
+    for (q = 1; q <= qm; q++) { var f = teamFouls(q); tfs += f; h += "<td>" + f + "</td>"; }
+    h += "<td>" + tfs + "</td></tr></tbody></table><br>";
+
+    var head = ["#", "Spieler", "Pkt", "FG", "FG%", "3P", "3P%", "FW", "FW%", "eFG%"];
+    if (adv) head.push("REB", "AST", "STL", "TO", "BLK");
+    head.push("PF", "EFF");
+    h += "<table><thead><tr>";
+    for (var i = 0; i < head.length; i++) h += "<th" + (i === 1 ? " class='left'" : "") + ">" + head[i] + "</th>";
+    h += "</tr></thead><tbody>";
+    for (i = 0; i < state.players.length; i++) {
+      var p = state.players[i];
+      if (!hasData(p)) continue;
+      var cells = rowCells(p.num, p.name || "Spieler " + (i + 1), calc(p.id), adv);
+      h += "<tr>";
+      for (var j = 0; j < cells.length; j++) h += "<td" + (j === 1 ? " class='left'" : "") + ">" + esc(cells[j]) + "</td>";
+      h += "</tr>";
+    }
+    var tc = rowCells("", "Team gesamt", derive(raw(state.log, null)), adv);
+    h += "<tr class='total'>";
+    for (j = 0; j < tc.length; j++) h += "<td" + (j === 1 ? " class='left'" : "") + ">" + esc(tc[j]) + "</td>";
+    h += "</tr></tbody></table>";
+    $("report").innerHTML = h;
+    $("effInfo").innerHTML = "<strong>EFF (Standard):</strong> Punkte + Rebounds + Assists + Steals + Blocks − Fehlwürfe (Feld und Freiwurf) − Ballverluste. " +
+      "<strong>eFG%:</strong> (Treffer + 0,5 × Dreier) / Feldwurfversuche. FG = Feldwürfe (2er + 3er), FW = Freiwürfe, PF = persönliche Fouls.";
+  }
+
+  /* ---------- Spielspeicher und Saison ---------- */
+  function loadGames() {
+    try { var g = JSON.parse(localStorage.getItem(GAMES_KEY) || "[]"); return Array.isArray(g) ? g : []; }
+    catch (e) { return []; }
+  }
+
+  function storeGames(g) {
+    try { localStorage.setItem(GAMES_KEY, JSON.stringify(g)); return true; }
+    catch (e) { toast("Speichern nicht möglich."); return false; }
+  }
+
+  function saveGame() {
+    var games = loadGames();
+    if (!state.gameId) state.gameId = "g" + Date.now();
+    var copy = JSON.parse(JSON.stringify(state));
+    var entry = { id: state.gameId, savedAt: Date.now(), state: copy };
+    var found = false;
+    for (var i = 0; i < games.length; i++) {
+      if (games[i].id === entry.id) { games[i] = entry; found = true; }
+    }
+    if (!found) games.push(entry);
+    if (storeGames(games)) toast("Spiel gespeichert.");
+    save();
+    renderHistory();
+  }
+
+  function seasonData(games) {
+    var map = {};
+    games.forEach(function (g) {
+      var st = g.state;
+      st.players.forEach(function (p) {
+        var name = (p.name || "").trim();
+        if (!name) return;
+        var s = raw(st.log, p.id);
+        var any = false;
+        for (var k in s) if (s[k] > 0) any = true;
+        var key = name.toLowerCase();
+        if (!map[key]) map[key] = { name: name, gp: 0, s: raw([], -1) };
+        if (any) map[key].gp++;
+        for (k in s) map[key].s[k] += s[k];
+      });
+    });
+    return Object.keys(map).map(function (k) {
+      var m = map[k];
+      return { name: m.name, gp: m.gp, r: derive(m.s) };
+    }).sort(function (a, b) { return b.r.pts - a.r.pts; });
+  }
+
+  function renderHistory() {
+    var games = loadGames().sort(function (a, b) { return (b.state.info.date || "").localeCompare(a.state.info.date || ""); });
+    var h = "";
+    if (!games.length) {
+      h = "<p>Noch keine gespeicherten Spiele. Mit „Spiel speichern“ landet das aktuelle Spiel hier.</p>";
+    } else {
+      h += "<h2>Gespeicherte Spiele</h2>";
+      games.forEach(function (g) {
+        var st = g.state, inf = st.info;
+        h += '<div class="game-row"><span>' + esc(inf.date) + " · " + esc(inf.team || "Mein Team") + " vs. " + esc(inf.opponent || "Gegner") +
+          " · <strong>" + ownPointsQ(st.log, null) + ":" + oppPointsQ(st.log, null) + "</strong></span><span>" +
+          '<button type="button" data-do="loadGame" data-gid="' + esc(g.id) + '">Laden</button> ' +
+          '<button type="button" data-do="delGame" data-gid="' + esc(g.id) + '">Löschen</button></span></div>';
+      });
+      var season = seasonData(games);
+      h += "<h2>Saisonauswertung (" + games.length + " Spiele)</h2><div class='report'><table><thead><tr>" +
+        "<th class='left'>Spieler</th><th>Sp</th><th>Pkt</th><th>Ø Pkt</th><th>FG%</th><th>3P%</th><th>FW%</th><th>REB</th><th>AST</th><th>EFF</th><th>Ø EFF</th></tr></thead><tbody>";
+      season.forEach(function (x) {
+        var r = x.r, gp = x.gp || 1;
+        h += "<tr><td class='left'>" + esc(x.name) + "</td><td>" + x.gp + "</td><td>" + r.pts + "</td><td>" + (r.pts / gp).toFixed(1).replace(".", ",") +
+          "</td><td>" + fmtPct(ratio(r.fgm, r.fga)) + "</td><td>" + fmtPct(ratio(r.m3, r.fg3a)) + "</td><td>" + fmtPct(ratio(r.ftm, r.fta)) +
+          "</td><td>" + r.reb + "</td><td>" + r.ast + "</td><td>" + r.eff + "</td><td>" + (r.eff / gp).toFixed(1).replace(".", ",") + "</td></tr>";
+      });
+      h += "</tbody></table></div><div class='actions'><button type='button' class='excel' data-do='seasonCsv'>Saison als Excel (CSV)</button></div>";
+    }
+    $("historyBody").innerHTML = h;
+  }
+
+  /* ---------- Export ---------- */
+  function buildCsv() {
+    var info = getInfo();
+    var L = [];
+    L.push("Spieltitel;" + info.title);
+    L.push("Team;" + info.team);
+    L.push("Gegner;" + info.opponent);
+    L.push("Datum;" + info.date);
+    L.push("Ort;" + info.location);
+    L.push("Ergebnis;" + ownPointsQ(state.log, null) + ":" + oppPointsQ(state.log, null));
+    var qm = maxQuarter(), qs = [];
+    for (var q = 1; q <= qm; q++) qs.push(qLabel(q) + " " + ownPointsQ(state.log, q) + ":" + oppPointsQ(state.log, q));
+    L.push("Viertel;" + qs.join(";"));
+    L.push("");
+    L.push("Nr;Spieler;Punkte;FGM;FGA;FG%;3PM;3PA;3P%;FTM;FTA;FT%;eFG%;REB;AST;STL;TOV;BLK;PF;EFF");
+    function line(num, name, r) {
+      return [num, name, r.pts, r.fgm, r.fga, csvPct(ratio(r.fgm, r.fga)), r.m3, r.fg3a, csvPct(ratio(r.m3, r.fg3a)),
+        r.ftm, r.fta, csvPct(ratio(r.ftm, r.fta)), csvPct(efgVal(r)), r.reb, r.ast, r.stl, r.tov, r.blk, r.foul, r.eff].join(";");
+    }
+    state.players.forEach(function (p, i) {
+      if (hasData(p)) L.push(line(p.num, p.name || "Spieler " + (i + 1), calc(p.id)));
+    });
+    L.push(line("", "Team gesamt", derive(raw(state.log, null))));
+    return L.join("\n") + "\n";
+  }
+
+  function download(name, text) {
+    var blob = new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8;" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function seasonCsv() {
+    var season = seasonData(loadGames());
+    var L = ["Spieler;Spiele;Punkte;Punkte pro Spiel;FGM;FGA;FG%;3PM;3PA;3P%;FTM;FTA;FT%;REB;AST;STL;TOV;BLK;PF;EFF;EFF pro Spiel"];
+    season.forEach(function (x) {
+      var r = x.r, gp = x.gp || 1;
+      L.push([x.name, x.gp, r.pts, (r.pts / gp).toFixed(1).replace(".", ","), r.fgm, r.fga, csvPct(ratio(r.fgm, r.fga)),
+        r.m3, r.fg3a, csvPct(ratio(r.m3, r.fg3a)), r.ftm, r.fta, csvPct(ratio(r.ftm, r.fta)),
+        r.reb, r.ast, r.stl, r.tov, r.blk, r.foul, r.eff, (r.eff / gp).toFixed(1).replace(".", ",")].join(";"));
+    });
+    download("Saison.csv", L.join("\n") + "\n");
+  }
+
+  function copyReport() {
+    var text = buildCsv();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast("Bericht kopiert. In Excel einfügen und „Text in Spalten“ nutzen.");
+      }, function () { toast("Kopieren nicht möglich."); });
+    } else {
+      toast("Kopieren nicht möglich.");
+    }
+  }
+
+  /* ---------- Kader, Spiele ---------- */
+  function saveRoster() {
+    var r = state.players.filter(function (p) { return p.name || p.num; })
+      .map(function (p) { return { name: p.name, num: p.num }; });
+    try { localStorage.setItem(ROSTER_KEY, JSON.stringify({ team: state.info.team, players: r })); toast("Kader gespeichert (" + r.length + " Spieler)."); }
+    catch (e) { toast("Speichern nicht möglich."); }
+  }
+
+  function loadRoster() {
+    var data;
+    try { data = JSON.parse(localStorage.getItem(ROSTER_KEY) || "null"); } catch (e) { data = null; }
+    if (!data || !data.players || !data.players.length) { toast("Kein gespeicherter Kader vorhanden."); return; }
+    if (state.log.length && !confirm("Kader laden löscht die aktuelle Spielstatistik. Fortfahren?")) return;
+    state.log = []; state.nextLogId = 1; state.gameId = null;
+    state.players = data.players.map(function (p) { return { id: state.nextPid++, name: p.name || "", num: p.num || "", court: false }; });
+    if (data.team && !state.info.team) state.info.team = data.team;
+    syncInputs();
+    changed();
+    toast("Kader geladen.");
+  }
+
+  function newGame() {
+    if (state.log.length && !confirm("Neues Spiel starten? Nicht gespeicherte Statistiken gehen verloren (Kader bleibt).")) return;
+    state.log = []; state.nextLogId = 1; state.quarter = 1; state.gameId = null;
+    state.info.title = ""; state.info.opponent = ""; state.info.location = ""; state.info.date = todayStr();
+    state.players.forEach(function (p) { p.court = false; });
+    syncInputs();
+    changed();
+  }
+
+  function resetAll() {
+    if (!confirm("Wirklich ALLES zurücksetzen (aktuelles Spiel und Kader)? Gespeicherte Spiele bleiben erhalten.")) return;
+    var mode = state.mode;
+    state = freshState();
+    state.mode = mode;
+    syncInputs();
+    changed();
+  }
+
+  function syncInputs() {
+    var els = document.querySelectorAll("[data-info]");
+    for (var i = 0; i < els.length; i++) els[i].value = state.info[els[i].getAttribute("data-info")] || "";
+  }
+
+  /* ---------- Theme und PWA ---------- */
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    $("themeToggle").textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+
+  function initTheme() {
+    var saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+    if (!saved) saved = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    applyTheme(saved);
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredInstall = e;
+    $("installBtn").hidden = false;
+  });
+
+  var oldTitle = document.title;
+  window.addEventListener("beforeprint", function () {
+    var i = getInfo();
+    oldTitle = document.title;
+    document.title = "Boxscore " + i.team + " vs " + i.opponent + " " + i.date;
+  });
+  window.addEventListener("afterprint", function () { document.title = oldTitle; });
+
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+
+  /* ---------- Events ---------- */
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest("[data-do]") : null;
+    if (!b) return;
+    var d = b.dataset, pid = Number(d.pid);
+    switch (d.do) {
+      case "act": addAct(pid, d.act); break;
+      case "opp": addOpp(d.act); break;
+      case "court": var p = getPlayer(pid); if (p) { p.court = !p.court; changed(); } break;
+      case "del":
+        var pl = getPlayer(pid);
+        if (!pl) break;
+        var used = state.log.some(function (e) { return e.pid === pid; });
+        if (used && !confirm("Spieler samt seiner Statistik entfernen?")) break;
+        state.players = state.players.filter(function (x) { return x.id !== pid; });
+        state.log = state.log.filter(function (e) { return e.pid !== pid; });
+        changed();
+        break;
+      case "addPlayer": state.players.push({ id: state.nextPid++, name: "", num: "", court: false }); changed(); break;
+      case "q": state.quarter = Number(d.q); changed(); break;
+      case "qnext": state.quarter = maxQuarter() + 1; changed(); break;
+      case "undo": undoLast(); break;
+      case "delLog": removeLog(Number(d.lid)); break;
+      case "toggleLog": state.showAllLog = !state.showAllLog; changed(); break;
+      case "mode": state.mode = state.mode === "advanced" ? "simple" : "advanced"; changed(); break;
+      case "onlyCourt": state.onlyCourt = !state.onlyCourt; changed(); break;
+      case "theme": applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"); break;
+      case "saveRoster": saveRoster(); break;
+      case "loadRoster": loadRoster(); break;
+      case "newGame": newGame(); break;
+      case "resetAll": resetAll(); break;
+      case "saveGame": saveGame(); break;
+      case "loadGame":
+        var g = loadGames().filter(function (x) { return x.id === d.gid; })[0];
+        if (!g) break;
+        if (state.log.length && !confirm("Gespeichertes Spiel laden? Das aktuelle Spiel wird ersetzt (Tipp: vorher speichern).")) break;
+        state = JSON.parse(JSON.stringify(g.state));
+        state.gameId = g.id;
+        syncInputs();
+        changed();
+        break;
+      case "delGame":
+        if (!confirm("Dieses gespeicherte Spiel löschen?")) break;
+        storeGames(loadGames().filter(function (x) { return x.id !== d.gid; }));
+        if (state.gameId === d.gid) state.gameId = null;
+        save();
+        renderHistory();
+        break;
+      case "seasonCsv": seasonCsv(); break;
+      case "copy": copyReport(); break;
+      case "csv": download("Boxscore.csv", buildCsv()); break;
+      case "install":
+        if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; $("installBtn").hidden = true; }
+        break;
+    }
+  });
+
+  document.addEventListener("input", function (ev) {
+    var t = ev.target;
+    if (!t.dataset) return;
+    if (t.dataset.info) {
+      state.info[t.dataset.info] = t.value;
+      save(); renderScore(); renderReport();
+    } else if (t.dataset.field) {
+      var p = getPlayer(Number(t.dataset.pid));
+      if (!p) return;
+      p[t.dataset.field] = t.value;
+      save(); renderReport(); renderLog();
+    }
+  });
+
+  function renderAll() {
+    renderScore();
+    renderToolbar();
+    renderPlayers();
+    renderLog();
+    renderReport();
+    renderHistory();
+  }
+
+  state = loadState();
+  initTheme();
+  syncInputs();
+  renderAll();
+  save();
+})();
+</script>
+</body>
+</html>
