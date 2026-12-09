@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try { var t = localStorage.getItem("bcw-theme"); if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+  </script>
+  <title>Zeitplan-Generator Spielfest (BCW v07)</title>
+  <style>
+    :root {
+      --primary: #0b5fff;
+      --primary-dark: #0043c6;
+      --bg-soft: #f5f7fb;
+      --border: #d0d7de;
+      --text: #111827;
+      --muted: #57606a;
+      --link: #0b5fff;
+      --page-bg: #ffffff;
+      --input-bg: #ffffff;
+      --input-border: #bbbbbb;
+      --assist-bg: #eef4ff;
+      --assist-border: #bfd4ff;
+      --assist-res-bg: #ffffff;
+      --assist-res-border: #c9d8f8;
+      --btn2-bg: #e9eef7;
+      --btn2-border: #c9d5ea;
+      --btn2-hover: #dce4f2;
+      --err: #b00020;
+      --okc: #0b6b2f;
+      --warn-bg: #fff8e6;
+      --warn-border: #f3d17a;
+      --warn-text: #7a4f01;
+      --filter-bg: #fafafa;
+      --cell-border: #dddddd;
+      --info-bg: #f9fafb;
+      --info-text: #374151;
+      --break-bg: #fffbeb;
+      --active-bg: #e8f1ff;
+      --active-border: #0b5fff;
+      --card-bg: #ffffff;
+      --pre-bg: #f7f7f7;
+      --badge-bg: #e6eefc;
+      --badge-text: #0b46b5;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --primary: #2f6fe0;
+        --primary-dark: #1f56bf;
+        --bg-soft: #161b22;
+        --border: #30363d;
+        --text: #e6edf3;
+        --muted: #9aa4b0;
+        --link: #7aa7ff;
+        --page-bg: #0d1117;
+        --input-bg: #0d1117;
+        --input-border: #3d444d;
+        --assist-bg: #14213a;
+        --assist-border: #274375;
+        --assist-res-bg: #0d1117;
+        --assist-res-border: #274375;
+        --btn2-bg: #21262d;
+        --btn2-border: #3d444d;
+        --btn2-hover: #2d333b;
+        --err: #ff7b8a;
+        --okc: #56d364;
+        --warn-bg: #2b2310;
+        --warn-border: #6e5214;
+        --warn-text: #f3c969;
+        --filter-bg: #161b22;
+        --cell-border: #30363d;
+        --info-bg: #161b22;
+        --info-text: #c9d1d9;
+        --break-bg: #2b2410;
+        --active-bg: #162847;
+        --active-border: #5893ff;
+        --card-bg: #161b22;
+        --pre-bg: #161b22;
+        --badge-bg: #1d3258;
+        --badge-text: #9ec0ff;
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --primary: #2f6fe0;
+      --primary-dark: #1f56bf;
+      --bg-soft: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #9aa4b0;
+      --link: #7aa7ff;
+      --page-bg: #0d1117;
+      --input-bg: #0d1117;
+      --input-border: #3d444d;
+      --assist-bg: #14213a;
+      --assist-border: #274375;
+      --assist-res-bg: #0d1117;
+      --assist-res-border: #274375;
+      --btn2-bg: #21262d;
+      --btn2-border: #3d444d;
+      --btn2-hover: #2d333b;
+      --err: #ff7b8a;
+      --okc: #56d364;
+      --warn-bg: #2b2310;
+      --warn-border: #6e5214;
+      --warn-text: #f3c969;
+      --filter-bg: #161b22;
+      --cell-border: #30363d;
+      --info-bg: #161b22;
+      --info-text: #c9d1d9;
+      --break-bg: #2b2410;
+      --active-bg: #162847;
+      --active-border: #5893ff;
+      --card-bg: #161b22;
+      --pre-bg: #161b22;
+      --badge-bg: #1d3258;
+      --badge-text: #9ec0ff;
+      color-scheme: dark;
+    }
+    body {
+      background: var(--page-bg);
+      font-family: Arial, Helvetica, sans-serif;
+      max-width: 1120px;
+      margin: 20px auto;
+      padding: 0 16px 32px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    h1 { margin: 4px 0 6px; font-size: 1.7rem; }
+    h3 { margin: 18px 0 8px; }
+    .muted { color: var(--muted); font-size: 14px; }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .version-pill {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button.theme-toggle, button.compact-btn {
+      width: auto;
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+
+    /* Spielfeldrand-Kurzfassung (#11) */
+    .quick-rules {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+    .rule-chip {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Einklappbarer Konzepttext & Team-Notizen */
+    details.concept-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin: 12px 0 16px;
+    }
+    details.concept-box summary {
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--link);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+    }
+    details.concept-box summary::-webkit-details-marker { display: none; }
+    details.concept-box summary::before {
+      content: "▶";
+      font-size: 12px;
+      transition: transform 0.2s ease;
+    }
+    details.concept-box[open] summary::before {
+      transform: rotate(90deg);
+    }
+    .concept-content {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    /* Kinderzahl-Assistent */
+    .assistant-box {
+      background: var(--assist-bg);
+      border: 1px solid var(--assist-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .assistant-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .assistant-input {
+      flex: 0 0 190px;
+    }
+    .assistant-result {
+      flex: 1 1 320px;
+      background: var(--assist-res-bg);
+      border: 1px solid var(--assist-res-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .assistant-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .assistant-actions button {
+      width: auto;
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+    .dropout-tip {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--assist-border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Formular-Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    input, select, textarea, button {
+      width: 100%;
+      box-sizing: border-box;
+      font-size: 16px;
+      padding: 10px;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      background: var(--input-bg);
+      color: var(--text);
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+      font-size: 14px;
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    button {
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      min-height: 42px;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary {
+      background: var(--btn2-bg);
+      color: var(--text);
+      border: 1px solid var(--btn2-border);
+    }
+    button.secondary:hover { background: var(--btn2-hover); }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .toolbar button {
+      width: auto;
+      min-width: 155px;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+
+    .error { color: var(--err); font-weight: 700; margin-top: 10px; }
+    .ok { color: var(--okc); font-weight: 700; margin-top: 10px; }
+    .warn-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    /* Live-Stoppuhr / Hallenmodus (#7) */
+    .live-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin: 14px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .timer-display {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--link);
+    }
+    .timer-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .timer-controls button {
+      width: auto;
+      padding: 7px 12px;
+      font-size: 13px;
+      min-height: 36px;
+    }
+
+    /* Kompakte Zusammenfassung */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .summary-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .summary-card .val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--link);
+    }
+    .summary-card .lbl {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Filter-Leiste (#6 Mehrfachauswahl) */
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      background: var(--filter-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 14px;
+    }
+    .filter-bar > div {
+      flex: 1 1 180px;
+    }
+    .team-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .team-pill {
+      width: auto;
+      min-height: 34px;
+      padding: 5px 10px;
+      font-size: 13px;
+      border-radius: 999px;
+      background: var(--btn2-bg);
+      color: var(--text);
+      border: 1px solid var(--btn2-border);
+      font-weight: 700;
+    }
+    .team-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .filter-bar button.reset-btn {
+      width: auto;
+      padding: 9px 14px;
+      font-size: 14px;
+    }
+
+    /* Tabelle & Mobile-Optimierung */
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 14px;
+    }
+    th, td {
+      border: 1px solid var(--cell-border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th { background: var(--bg-soft); }
+    tr.row-info td { background: var(--info-bg); color: var(--info-text); }
+    tr.row-break td { background: var(--break-bg); }
+    tr.row-active td {
+      background: var(--active-bg);
+      border-top: 2px solid var(--active-border);
+      border-bottom: 2px solid var(--active-border);
+      font-weight: 600;
+    }
+    .format-tag {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 680px) {
+      table, thead, tbody, th, td, tr { display: block; }
+      thead { display: none; }
+      tr {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 10px;
+        padding: 8px;
+        background: var(--card-bg);
+      }
+      tr.row-active {
+        border: 2px solid var(--active-border);
+        background: var(--active-bg);
+      }
+      td {
+        border: none;
+        padding: 4px 6px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 15px;
+      }
+      td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+    }
+
+    pre {
+      white-space: pre-wrap;
+      background: var(--pre-bg);
+      border: 1px solid var(--cell-border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow: auto;
+      font-size: 14px;
+    }
+    #textWrap { display: block; margin-top: 16px; }
+
+    .print-meta { display: none; }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+      }
+      :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+        --primary: #0b5fff; --primary-dark: #0043c6; --bg-soft: #f5f7fb; --border: #d0d7de;
+        --text: #111827; --muted: #57606a; --link: #0b5fff; --page-bg: #ffffff;
+        --cell-border: #cccccc; --info-bg: #f4f6f9; --info-text: #222222; --break-bg: #fff8dc;
+        --active-bg: #ffffff; --active-border: #cccccc;
+        --card-bg: #ffffff; --pre-bg: #f7f7f7; --err: #b00020; --okc: #0b6b2f;
+        --badge-bg: #eef4ff; --badge-text: #0b46b5;
+        color-scheme: light;
+      }
+      .top-bar, .quick-rules, .live-box, .toolbar, #status, .grid, .assistant-box,
+      .filter-bar, details.concept-box, #textWrap, #utilizationHint, .no-print,
+      body > p.muted {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        max-width: none;
+        padding: 0;
+        font-size: 11px;
+        line-height: 1.25;
+      }
+      h1 {
+        font-size: 15px;
+        margin: 0 0 2px;
+      }
+      .print-meta {
+        display: block;
+        font-size: 10.5px;
+        color: #333;
+        margin-bottom: 6px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid #bbb;
+      }
+      .summary-grid {
+        display: flex;
+        gap: 12px;
+        margin: 4px 0 6px;
+      }
+      .summary-card {
+        flex: 1;
+        padding: 4px 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+      .summary-card .val {
+        font-size: 12px;
+      }
+      .summary-card .lbl {
+        font-size: 9.5px;
+      }
+      #summary .ok {
+        display: none !important;
+      }
+      table {
+        display: table;
+        width: 100%;
+        margin-top: 6px;
+        font-size: 10.5px;
+      }
+      thead { display: table-header-group; }
+      tbody { display: table-row-group; }
+      tr {
+        display: table-row;
+        border: none;
+        margin: 0;
+        padding: 0;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      td, th {
+        display: table-cell;
+        border: 1px solid #bbb;
+        padding: 3px 6px;
+        font-size: 10.5px;
+      }
+      td::before { content: none !important; }
+      .format-tag {
+        padding: 1px 4px;
+        font-size: 9.5px;
+      }
+      .warn-box {
+        margin-top: 6px;
+        padding: 5px 8px;
+        font-size: 10px;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <span class="version-pill">BCW Spielfest-Generator · v07</span>
+    <div class="top-actions">
+      <button type="button" class="secondary compact-btn" id="shareLinkBtn">🔗 Link mit Einstellungen kopieren</button>
+      <button type="button" class="secondary compact-btn" id="resetDefaultsBtn">↺ Standardwerte</button>
+      <button type="button" class="secondary theme-toggle" id="themeToggle">🌙 Dunkel</button>
+    </div>
+  </div>
+
+  <h1>Zeitplan-Generator für ein BCW-Spielfest</h1>
+  <p class="muted">Internes BCW-Minispielfest (U10 / U12) – maximale Nettospielzeit, minimale Organisation.</p>
+  <div class="print-meta" id="printMeta"></div>
+
+  <!-- Spielfeldrand-Kurzfassung (#11) -->
+  <div class="quick-rules" aria-label="Spielfeldrand-Kurzregeln">
+    <span class="rule-chip">🏀 3×3 (oder 2×2)</span>
+    <span class="rule-chip">📏 Korbhöhe 2,60 m</span>
+    <span class="rule-chip">⏱️ 7 Min. Spiel · 3 Min. Wechsel</span>
+    <span class="rule-chip">👕 Hemdchen / Hell &amp; Dunkel</span>
+    <span class="rule-chip">🚫 Kein Schiri · Keine Tabelle</span>
+  </div>
+
+  <!-- Einklappbarer Konzepttext (Standard: eingeklappt) -->
+  <details class="concept-box">
+    <summary>Mehr Infos: BCW-Minispielfest-Konzept, Regeln &amp; Tipps</summary>
+    <div class="concept-content muted">
+      <p>
+        Diesen Zeitplan-Generator für das Spielfest kann man vor Ort am Handy nutzen: Der Zeitplan-Generator hilft vor allem bei der üblichen Variante, also einer (!) Leistungsgruppe. Wenn es doch 2 Leistungsgruppen gibt, sollte trotzdem ein Plan genutzt werden, der für beide Gruppen gilt.
+      </p>
+      <p><strong>Ziel:</strong> Erster 3×3-Kontakt, maximale Nettospielzeit, minimale Organisation über 1 Hauptcoach plus 2–3 Eltern-Helfer als Court-Monitore.</p>
+      <p>
+        <strong>Format:</strong> Wann immer es geht, wird im 3 gegen 3 gespielt, ansonsten 2 gegen 2.
+        Gemischt männlich/weiblich, auf maximal 4 Körben, ohne Schiedsrichter, ohne Tabelle, ohne Finale, ohne „Turniersieger“.
+        Vorteil gegenüber einem typischen Turnier: Es wird kaum gewartet. Zeit wird intensiv genutzt. Mehr Ballkontakte als bei 4 gegen 4.
+      </p>
+      <p>
+        <strong>Rahmenbedingungen:</strong>
+        Korbhöhe: 2,60 m, Körbe/Felder: 2–4 Körbe (Halbfeld), parallel 3×3-Betrieb. Material: 1 Stoppuhr (Handy), 1 Pfeife für Headcoach, 1 Hallenschlüssel, mind. 4 Bälle, Markierungshemdchen (oder helle / dunkle T-Shirts).
+        Spielfest-Dauer insgesamt: 150 Minuten (Gesamtzeit von 10:00 bis 12:30 Uhr inklusive Check-in, Pausen und Abschluss). Spielzeit und Zeitaufwand pro Spiel: 7 Minuten realer Spielbetrieb, Zeit durchlaufend, keine Stoppuhr für „Matchzeit“, 3 Minuten Wechselzeit → 10 Minuten pro Spielslot. Es kann bei Bedarf auch auf 10 Min. Spielzeit hochgegangen werden.
+        Wechselzeit also: 3 Minuten zwischen zwei Spielen (ggf. Korbwechsel, ggf. kurze Trinkpause, Neuordnung).
+      </p>
+      <p>
+        <strong>Nettospielzeit:</strong>
+        Da alle Kinder immer gleichzeitig auf den 2–4 Körben spielen und es nicht immer Auswechselspieler gibt, ist jedes Kind in allen Spielslots (aufgeteilt in Block 1–3) aktiv auf dem Feld. Die Nettospielzeit pro Kind beträgt somit bis zu 63 Minuten (9 Spiele à 7 Minuten).
+        Das ist sehr viel im Vergleich zu klassischen Turnieren / Spielen – ohne die Kinder körperlich zu überanstrengen.
+      </p>
+      <p>
+        <strong>Team-Grundstruktur und Flexibilität:</strong>
+        Grundstruktur: 4–8 Teams (A–H), 3 Spieler je Team, maximal 24 Kinder. Nach jeder Zwischenpause: potenziell kleine Anpassungen innerhalb der Leistungsgruppen (gleichmäßige Teams, keine „Super-Teams“).
+        Flexibilität bei Ausfällen: Fällt ein Kind aus, wird auf 3 Körben gespielt, der 4. bleibt leer oder es wird 2 gegen 2 auf dem 4. Korb gespielt. Gerne auch mal eine Runde mit 1–2 reinen Mädchenteams spielen lassen. Das motiviert!
+      </p>
+      <ul>
+        <li><strong>24 Kinder:</strong> Format: 3 gegen 3, Körbe: 4, Teams: 8 Teams à 3, Leistungsklassen: 2 (je 4 Teams / 12 Kinder), keine Auswechselspieler, Betreuung: 4–5 Court-Monitore</li>
+        <li><strong>20–23 Kinder:</strong> Format: Mix aus 3 gegen 3 und 2 gegen 2, Körbe: 4, Teams: 8 Teams (4 Teams à 3 / 4 Teams à 2–3), Leistungsklassen: 2 (LK1: 4 Teams à 3, LK2: 2 gegen 2 mit 2–3 Kindern), Betreuung: 4–5 Court-Monitore</li>
+        <li><strong>19 Kinder:</strong> Format: 3 gegen 3 mit Rotationskind, Körbe: 3 (+ optional Skills-Korb), Teams: 6 (5 Teams à 3 / 1 Team à 4), 1 Wechselspieler im 4er-Team, Betreuung: 3–4 Court-Monitore</li>
+        <li><strong>18 Kinder:</strong> Format: 3 gegen 3, Körbe: 3, Teams: 6 Teams à 3, keine Auswechselspieler, 6er-Zeitplan, Betreuung: 3–4 Court-Monitore</li>
+        <li><strong>17 Kinder:</strong> Format: 3 gegen 3 mit Rotationskindern, Körbe: 2, Teams: 4 (3 Teams à 4 / 1 Team à 5), 1 Leistungsklasse, Team mit 5 Kindern (2 Wechselspieler), kein 5-Team-Spielplan vorgesehen, Betreuung: flexibel (0–3 Court-Monitore möglich)</li>
+        <li><strong>13–16 Kinder:</strong> Format: 3 gegen 3 + 1 Auswechselspieler, Körbe: 2, Teams: 4 Teams à 3–4, Leistungsklassen: 1, Betreuung: flexibel (0–3 Court-Monitore möglich)</li>
+        <li><strong>10–12 Kinder:</strong> Format (2 Optionen): 2 gegen 2 + Auswechselspieler auf 2 Körben, oder: 3 gegen 3 (1 Korb) + 2 gegen 2 (1 Korb), Teams: 4 Teams à 2–3, Leistungsklassen: 1, Betreuung: flexibel (0–3 Court-Monitore möglich)</li>
+        <li><strong>8–9 Kinder:</strong> Format: 3 gegen 3 + Auswechselspieler, Körbe: 1, Teams: 2–3, Zeitplan: komplett spontan, Betreuung: keine Court-Monitore nötig</li>
+        <li><strong>1–7 Kinder:</strong> Spielfest: nicht möglich, Alternative: Sondertraining, Zeitplan: spontan, Betreuung: keine Court-Monitore nötig</li>
+      </ul>
+      <p style="color:var(--text);">
+        <strong>
+          Wichtig: Alle Kinder begrüßen und klar machen, wer Headcoach ist. Markierungshemdchen benutzen (oder Kinder haben helle und dunkle T-Shirts dabei). Pfeife benutzen!
+          Es ist empfehlenswert mitten im Spielfest auf jeden Fall mindestens einmal die Teamzusammenstellungen und Gegenspieler und bei Bedarf auch mal das Format anzupassen.
+          Hilfreiche Hinweise und Bestärkungen in den Spielpausen für einzelne Kinder haben sich als hilfreich erwiesen.
+          Jedes Kind kann gerne individuell mit Tipps versorgt werden. Feedback ist also grundsätzlich erwünscht, so lange es den Kindern hilft und ihnen ein gutes Gefühl gibt.
+        </strong>
+      </p>
+      <p><a href="https://www.bcwiesbaden.de/internes-bcw-minispielfest-konzept-zweieinhalb-stunden/" target="_blank" rel="noopener">https://www.bcwiesbaden.de/internes-bcw-minispielfest-konzept-zweieinhalb-stunden/</a></p>
+    </div>
+  </details>
+
+  <!-- Kinderzahl-Assistent (#1 & #15) -->
+  <div class="assistant-box">
+    <div class="assistant-row">
+      <div class="assistant-input">
+        <label for="kidsCount">Kinderzahl-Assistent (optional)</label>
+        <input id="kidsCount" type="number" min="1" max="36" placeholder="z. B. 18" />
+      </div>
+      <div class="assistant-result" id="assistantOutput">
+        Gib die anwesende Kinderzahl ein, um Empfehlungen zu Format (3v3 / 2v2 / Rotation), Teamanzahl und Körben zu erhalten.
+      </div>
+    </div>
+    <div class="dropout-tip">
+      <strong>Ausfälle / Spätankömmlinge (#15):</strong> Fällt kurzfristig ein Kind aus, bleibt ein Korb leer oder es wird auf dem 4. Korb 2×2 gespielt; kommen Kinder nach, einfach als Rotationsspieler einem Team zuordnen.
+    </div>
+  </div>
+
+  <!-- Eingabeparameter -->
+  <div class="grid">
+    <div>
+      <label for="teams">Anzahl Teams</label>
+      <input id="teams" type="number" min="2" max="8" value="4" />
+    </div>
+    <div>
+      <label for="courts">Anzahl Körbe gleichzeitig nutzbar</label>
+      <select id="courts">
+        <option value="2" selected>2 Körbe</option>
+        <option value="3">3 Körbe</option>
+        <option value="4">4 Körbe</option>
+      </select>
+    </div>
+    <div>
+      <label for="formatMode">Spielformat / Korb-Hinweis</label>
+      <select id="formatMode">
+        <option value="AUTO" selected>Automatisch nach Kinderzahl / Teams</option>
+        <option value="3V3">Durchgehend 3×3</option>
+        <option value="2V2">Durchgehend 2×2</option>
+        <option value="MIX">Mix 3×3 (Korb 1–2) &amp; 2×2 (Korb 3–4)</option>
+      </select>
+    </div>
+    <div>
+      <label for="gameMinutes">Spieldauer pro Spiel (Minuten)</label>
+      <input id="gameMinutes" type="number" min="1" value="7" />
+    </div>
+    <div>
+      <label for="switchMinutes">Wechselzeit zwischen Spielen (Minuten)</label>
+      <input id="switchMinutes" type="number" min="0" value="3" />
+    </div>
+    <div>
+      <label for="startTime">Startzeit</label>
+      <input id="startTime" type="time" value="09:45" />
+    </div>
+    <div>
+      <label for="endTime">Endzeit Turnier</label>
+      <input id="endTime" type="time" value="12:30" />
+    </div>
+    <div>
+      <label for="checkinMinutes">Begrüßung / Check-In vor Start (Minuten)</label>
+      <input id="checkinMinutes" type="number" min="0" value="30" />
+    </div>
+    <div>
+      <label for="breakMinutes">Pause nach komplettem Durchlauf (Minuten)</label>
+      <input id="breakMinutes" type="number" min="0" value="10" />
+    </div>
+  </div>
+
+  <!-- Team-Notizen & Halbzeit-Check (#3) -->
+  <details class="concept-box" id="notesBox">
+    <summary>Optional: Team-Zuteilung &amp; Halbzeit-Notizen (erscheint im Export &amp; Ausdruck)</summary>
+    <div class="concept-content">
+      <label for="teamNotes">Team-Liste / Hinweise (z. B. Team A: Max, Mia, Leo | Halbzeit: Mädchenteam-Runde)</label>
+      <textarea id="teamNotes" placeholder="Hier Namen pro Team (A–H), Leistungsklassen oder geplante Team-Anpassungen notieren..."></textarea>
+    </div>
+  </details>
+
+  <!-- Aktionsleiste (#14 zweiter Kopier-Button) -->
+  <div class="toolbar">
+    <button id="generateBtn">Spielplan erzeugen</button>
+    <button class="secondary" id="copyTxtBtn">Plan + Hinweise kopieren</button>
+    <button class="secondary" id="copyTimesOnlyBtn">Nur Spielzeiten kopieren</button>
+    <button class="secondary" id="printBtn">Drucken</button>
+  </div>
+
+  <!-- Hallen-Stoppuhr & Aktueller Slot (#7) -->
+  <div class="live-box">
+    <div>
+      <strong>Hallen-Stoppuhr &amp; Live-Slot:</strong>
+      <span class="muted" id="liveSlotInfo">Nutzt Systemzeit zur Slot-Markierung oder den Countdown für Spiele/Wechsel.</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <span class="timer-display" id="timerDisplay">07:00</span>
+      <div class="timer-controls">
+        <button type="button" class="secondary" id="timerStartPauseBtn">▶ Start</button>
+        <button type="button" class="secondary" id="timerGameBtn">Spielzeit</button>
+        <button type="button" class="secondary" id="timerSwitchBtn">Wechselzeit</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="status"></div>
+  <div id="summary"></div>
+  <div id="utilizationHint"></div>
+
+  <!-- Filter für Tabelle (#6 Mehrfachauswahl Teams) -->
+  <div class="filter-bar" id="filterBar" style="display:none;">
+    <div style="flex: 2 1 280px;">
+      <label>Filter: Teams (Mehrfachauswahl möglich)</label>
+      <div class="team-pills" id="teamPills"></div>
+    </div>
+    <div>
+      <label for="filterCourt">Filter: Korb</label>
+      <select id="filterCourt">
+        <option value="ALL">Alle Körbe</option>
+      </select>
+    </div>
+    <div>
+      <button class="secondary reset-btn" id="resetFilterBtn" type="button">Filter zurücksetzen</button>
+    </div>
+  </div>
+
+  <div id="tableWrap"></div>
+  <div id="textWrap"><h3>Textformat</h3><pre></pre></div>
+
+  <p class="muted"><strong>Viel Spaß!</strong></p>
+
+  <script>
+    const DEFAULTS = {
+      kidsCount: '',
+      teams: '4',
+      courts: '2',
+      formatMode: 'AUTO',
+      gameMinutes: '7',
+      switchMinutes: '3',
+      startTime: '09:45',
+      endTime: '12:30',
+      checkinMinutes: '30',
+      breakMinutes: '10',
+      teamNotes: ''
+    };
+
+    const teamNames = n => Array.from({length: n}, (_, i) => String.fromCharCode(65 + i));
+    const pad = n => String(n).padStart(2, '0');
+    const addMinutes = (t, m) => {
+      const p = t.split(':');
+      if (p.length !== 2) return t;
+      const d = new Date();
+      d.setHours(parseInt(p[0], 10) || 0, parseInt(p[1], 10) || 0, 0, 0);
+      d.setMinutes(d.getMinutes() + (Number(m) || 0));
+      return pad(d.getHours()) + ':' + pad(d.getMinutes());
+    };
+    const timeToMinutes = t => {
+      const p = t.split(':').map(Number);
+      return Number.isFinite(p[0]) && Number.isFinite(p[1]) ? p[0] * 60 + p[1] : NaN;
+    };
+    const timeGte = (a, b) => {
+      const am = timeToMinutes(a), bm = timeToMinutes(b);
+      return Number.isFinite(am) && Number.isFinite(bm) && am >= bm;
+    };
+    const fits = (t, m, end) => timeToMinutes(addMinutes(t, m)) <= timeToMinutes(end);
+    const roundRobin = teams => {
+      const arr = teams.slice();
+      if (arr.length % 2 === 1) arr.push('BYE');
+      const n = arr.length, r = n - 1, h = n / 2, out = [];
+      for (let x = 0; x < r; x++) {
+        const pairs = [];
+        for (let i = 0; i < h; i++) {
+          const a = arr[i], b = arr[n - 1 - i];
+          if (a !== 'BYE' && b !== 'BYE') pairs.push([a, b]);
+        }
+        out.push(pairs);
+        arr.splice(1, 0, arr.pop());
+      }
+      return out;
+    };
+
+    const IMPORTANT_NOTE = 'Wichtig: Alle Kinder begrüßen und klar machen, wer Headcoach ist. Markierungshemdchen benutzen (oder Kinder haben helle und dunkle T-Shirts dabei). Pfeife benutzen! Es ist empfehlenswert mitten im Spielfest auf jeden Fall mindestens einmal die Teamzusammenstellungen und Gegenspieler und bei Bedarf auch mal das Format anzupassen. Hilfreiche Hinweise und Bestärkungen in den Spielpausen für einzelne Kinder haben sich als hilfreich erwiesen. Jedes Kind kann gerne individuell mit Tipps versorgt werden. Feedback ist also grundsätzlich erwünscht, so lange es den Kindern hilft und ihnen ein gutes Gefühl gibt.';
+
+    let lastSchedule = [];
+    let lastTeamList = [];
+    let lastCourtsCount = 2;
+    let selectedTeams = new Set();
+
+    // Format-Tag je Korb bestimmen (#5)
+    function resolveCourtFormat(courtNo, teamsCount, courtsCount) {
+      const mode = document.getElementById('formatMode').value;
+      const kids = Number(document.getElementById('kidsCount').value);
+      if (mode === '3V3') return '3×3';
+      if (mode === '2V2') return '2×2';
+      if (mode === 'MIX') return courtNo <= 2 ? '3×3' : '2×2';
+      // AUTO
+      if (kids >= 20 && kids <= 23 && courtsCount >= 4) {
+        return courtNo <= 2 ? '3×3 (LK1)' : '2×2 (LK2)';
+      }
+      if (kids >= 10 && kids <= 12) {
+        return '2×2 / 3×3';
+      }
+      if (kids === 17 || kids === 19 || (kids >= 13 && kids <= 16)) {
+        return '3×3 + Rot.';
+      }
+      return '3×3';
+    }
+
+    // Kinderzahl-Assistent Logik (#1)
+    function updateKidsAssistant() {
+      const val = Number(document.getElementById('kidsCount').value);
+      const out = document.getElementById('assistantOutput');
+      if (!val || val < 1) {
+        out.innerHTML = 'Gib die anwesende Kinderzahl ein, um Empfehlungen zu Format (3v3 / 2v2 / Rotation), Teamanzahl und Körben zu erhalten.';
+        return;
+      }
+
+      let rec = null;
+      if (val <= 7) {
+        out.innerHTML = `<strong>${val} Kinder:</strong> Reguläres Spielfest nicht vorgesehen. <em>Alternative:</em> Sondertraining mit spontanem Ablauf (keine Court-Monitore nötig).`;
+        return;
+      } else if (val <= 9) {
+        rec = {
+          title: '3 gegen 3 + Auswechselspieler auf 1 Korb (spontan)',
+          teams: 2,
+          courts: 2,
+          formatMode: '3V3',
+          text: `${val} Kinder: 3 gegen 3 + Auswechselspieler auf 1 Korb (2–3 Teams, spontaner Ablauf, keine Court-Monitore nötig). Hinweis: Im Generator sind mindestens 2 Körbe wählbar – Korb 2 bleibt frei.`
+        };
+      } else if (val <= 12) {
+        rec = {
+          title: '2 gegen 2 + Auswechselspieler (oder Mix 3v3 / 2v2)',
+          teams: 4,
+          courts: 2,
+          formatMode: 'AUTO',
+          text: `${val} Kinder: 4 Teams à 2–3 Kinder auf 2 Körben (2 gegen 2 + Wechselspieler oder 1 Korb 3v3 + 1 Korb 2v2, 1 Leistungsklasse, 0–3 Court-Monitore).`
+        };
+      } else if (val <= 16) {
+        rec = {
+          title: '3 gegen 3 + 1 Auswechselspieler',
+          teams: 4,
+          courts: 2,
+          formatMode: '3V3',
+          text: `${val} Kinder: 4 Teams à 3–4 Kinder auf 2 Körben (3 gegen 3 + Rotationsspieler, 1 Leistungsklasse, 0–3 Court-Monitore).`
+        };
+      } else if (val === 17) {
+        rec = {
+          title: '3 gegen 3 mit Rotationskindern',
+          teams: 4,
+          courts: 2,
+          formatMode: '3V3',
+          text: `17 Kinder: 4 Teams (3 Teams à 4 / 1 Team à 5 Kinder mit 2 Wechselspielern) auf 2 Körben, 1 Leistungsklasse, 0–3 Court-Monitore.`
+        };
+      } else if (val === 18) {
+        rec = {
+          title: '3 gegen 3 ohne Auswechselspieler (6er-Plan)',
+          teams: 6,
+          courts: 3,
+          formatMode: '3V3',
+          text: `18 Kinder: Optimaler 6er-Plan mit 6 Teams à 3 Kinder auf 3 Körben (keine Auswechselspieler, alle spielen durch, 3–4 Court-Monitore).`
+        };
+      } else if (val === 19) {
+        rec = {
+          title: '3 gegen 3 mit 1 Rotationskind',
+          teams: 6,
+          courts: 3,
+          formatMode: '3V3',
+          text: `19 Kinder: 6 Teams (5 Teams à 3 / 1 Team à 4 Kinder mit 1 Wechselspieler) auf 3 Körben (+ optional Skills-Korb), 3–4 Court-Monitore.`
+        };
+      } else if (val <= 23) {
+        rec = {
+          title: 'Mix aus 3 gegen 3 und 2 gegen 2 (2 Leistungsklassen)',
+          teams: 8,
+          courts: 4,
+          formatMode: 'MIX',
+          text: `${val} Kinder: 8 Teams auf 4 Körben (LK1: 4 Teams à 3 im 3v3 auf Korb 1–2; LK2: 4 Teams à 2–3 im 2v2 auf Korb 3–4, 4–5 Court-Monitore).`
+        };
+      } else {
+        const extraHint = val > 24 ? ' Hinweis: Das BCW-Konzept ist primär bis 24 Kinder ausgelegt – überzählige Kinder rotieren als Auswechselspieler.' : '';
+        rec = {
+          title: '3 gegen 3 auf 4 Körben (2 Leistungsklassen)',
+          teams: 8,
+          courts: 4,
+          formatMode: '3V3',
+          text: `${val} Kinder: 8 Teams à 3 Kinder auf 4 Körben (2 Leistungsklassen à 4 Teams / 12 Kinder, 4–5 Court-Monitore).${extraHint}`
+        };
+      }
+
+      out.innerHTML = `
+        <strong>Empfehlung: ${rec.title}</strong><br/>
+        <span>${rec.text}</span>
+        <div class="assistant-actions">
+          <button type="button" class="secondary" onclick="applyAssistant(${rec.teams}, ${rec.courts}, '${rec.formatMode}')">
+            Werte übernehmen (${rec.teams} Teams, ${rec.courts} Körbe)
+          </button>
+        </div>
+      `;
+    }
+
+    function applyAssistant(teams, courts, formatMode) {
+      document.getElementById('teams').value = teams;
+      document.getElementById('courts').value = String(courts);
+      if (formatMode) document.getElementById('formatMode').value = formatMode;
+      buildSchedule();
+    }
+
+    function getTimesOnlyText(schedule) {
+      return schedule.map(s =>
+        s.Typ === 'Spiel'
+          ? `R${s.Runde} ${s.Zeit}–${s.EndZeit} Korb ${s.Korb} [${s.Format}]: ${s.Spiel}`
+          : `${s.Zeit}: ${s.Spiel}`
+      ).join('\n');
+    }
+
+    function getFormattedText(schedule) {
+      const lines = getTimesOnlyText(schedule);
+      const notes = document.getElementById('teamNotes').value.trim();
+      const notesBlock = notes ? `\n\nTEAM- & HALBZEIT-NOTIZEN:\n${notes}` : '';
+      return `${lines}${notesBlock}\n\n${IMPORTANT_NOTE}\n\nViel Spaß!`;
+    }
+
+    function isSlotCurrentlyActive(s) {
+      if (!s.StartMin || !s.EndMin) return false;
+      const now = new Date();
+      const cur = now.getHours() * 60 + now.getMinutes();
+      return cur >= s.StartMin && cur < s.EndMin;
+    }
+
+    function renderTable() {
+      const tableWrap = document.getElementById('tableWrap');
+      const courtFilter = document.getElementById('filterCourt').value;
+
+      const filtered = lastSchedule.filter(s => {
+        if (s.Typ !== 'Spiel') return true;
+        const matchTeam = selectedTeams.size === 0 || (s.Teams && s.Teams.some(t => selectedTeams.has(t)));
+        const matchCourt = courtFilter === 'ALL' || String(s.Korb) === courtFilter;
+        return matchTeam && matchCourt;
+      });
+
+      const rowsHtml = filtered.map(s => {
+        const active = isSlotCurrentlyActive(s);
+        const classes = [];
+        if (s.Typ === 'Pause' || s.Typ === 'Halbzeit-Check') classes.push('row-break');
+        else if (s.Typ !== 'Spiel') classes.push('row-info');
+        if (active) classes.push('row-active');
+
+        const formatHtml = s.Typ === 'Spiel'
+          ? ` <span class="format-tag">${s.Format}</span>`
+          : '';
+        const liveTag = active ? ' <strong>(JETZT)</strong>' : '';
+
+        return `<tr class="${classes.join(' ')}">
+          <td data-label="Typ">${s.Typ}${liveTag}</td>
+          <td data-label="Runde">${s.Runde || '–'}</td>
+          <td data-label="Zeit">${s.EndZeit ? `${s.Zeit}–${s.EndZeit}` : s.Zeit}</td>
+          <td data-label="Korb">${s.Korb || '–'}</td>
+          <td data-label="Eintrag">${s.Spiel}${formatHtml}</td>
+        </tr>`;
+      }).join('');
+
+      const notes = document.getElementById('teamNotes').value.trim();
+      const notesHtml = notes
+        ? `<div class="warn-box" style="margin-top:12px;"><strong>Team- &amp; Halbzeit-Notizen:</strong><br/>${notes.replace(/\n/g, '<br/>')}</div>`
+        : '';
+
+      tableWrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Typ</th>
+              <th>Runde</th>
+              <th>Zeit</th>
+              <th>Korb</th>
+              <th>Eintrag</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        ${notesHtml}
+      `;
+
+      const printMeta = document.getElementById('printMeta');
+      if (printMeta) {
+        const gm = document.getElementById('gameMinutes').value;
+        const sm = document.getElementById('switchMinutes').value;
+        const filterParts = [];
+        if (selectedTeams.size > 0) filterParts.push('Filter Teams: ' + [...selectedTeams].join(', '));
+        if (courtFilter !== 'ALL') filterParts.push('Filter: Korb ' + courtFilter);
+        const filterStr = filterParts.length ? ' · ' + filterParts.join(' | ') : '';
+        printMeta.textContent = `${lastTeamList.length} Teams · ${lastCourtsCount} Körbe · ${gm} Min. Spiel / ${sm} Min. Wechsel${filterStr}`;
+      }
+    }
+
+    function updateFilterOptions(teams, courts) {
+      const filterBar = document.getElementById('filterBar');
+      const pillsWrap = document.getElementById('teamPills');
+      const courtSel = document.getElementById('filterCourt');
+      const prevCourt = courtSel.value;
+
+      // Entferne nicht mehr vorhandene Teams aus der Auswahl
+      selectedTeams = new Set([...selectedTeams].filter(t => teams.includes(t)));
+
+      pillsWrap.innerHTML = '';
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'team-pill' + (selectedTeams.size === 0 ? ' active' : '');
+      allBtn.textContent = 'Alle';
+      allBtn.addEventListener('click', () => {
+        selectedTeams.clear();
+        updateFilterOptions(lastTeamList, lastCourtsCount);
+        renderTable();
+      });
+      pillsWrap.appendChild(allBtn);
+
+      teams.forEach(t => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'team-pill' + (selectedTeams.has(t) ? ' active' : '');
+        btn.textContent = `Team ${t}`;
+        btn.addEventListener('click', () => {
+          if (selectedTeams.has(t)) selectedTeams.delete(t);
+          else selectedTeams.add(t);
+          updateFilterOptions(lastTeamList, lastCourtsCount);
+          renderTable();
+        });
+        pillsWrap.appendChild(btn);
+      });
+
+      courtSel.innerHTML = '<option value="ALL">Alle Körbe</option>' +
+        Array.from({length: courts}, (_, i) => `<option value="${i + 1}">Korb ${i + 1}</option>`).join('');
+
+      courtSel.value = Number(prevCourt) >= 1 && Number(prevCourt) <= courts ? prevCourt : 'ALL';
+      filterBar.style.display = 'flex';
+    }
+
+    function syncUrlParams() {
+      try {
+        const params = new URLSearchParams();
+        ['kidsCount', 'teams', 'courts', 'formatMode', 'gameMinutes', 'switchMinutes', 'startTime', 'endTime', 'checkinMinutes', 'breakMinutes', 'teamNotes'].forEach(id => {
+          const val = document.getElementById(id).value;
+          if (val !== '') params.set(id, val);
+        });
+        history.replaceState(null, '', '#' + params.toString());
+      } catch (e) {}
+    }
+
+    function loadFromUrlParams() {
+      try {
+        const hash = window.location.hash.replace(/^#/, '');
+        if (!hash) return;
+        const params = new URLSearchParams(hash);
+        Object.keys(DEFAULTS).forEach(id => {
+          if (params.has(id)) {
+            document.getElementById(id).value = params.get(id);
+          }
+        });
+        if (params.get('teamNotes')) {
+          document.getElementById('notesBox').open = true;
+        }
+      } catch (e) {}
+    }
+
+    function buildSchedule() {
+      const status = document.getElementById('status');
+      const summary = document.getElementById('summary');
+      const utilizationHint = document.getElementById('utilizationHint');
+      const tableWrap = document.getElementById('tableWrap');
+      const textWrap = document.getElementById('textWrap');
+      const filterBar = document.getElementById('filterBar');
+
+      status.innerHTML = '';
+      summary.innerHTML = '';
+      utilizationHint.innerHTML = '';
+      tableWrap.innerHTML = '';
+      textWrap.innerHTML = '<h3>Textformat</h3><pre></pre>';
+      filterBar.style.display = 'none';
+
+      const n = Number(document.getElementById('teams').value);
+      const courts = Number(document.getElementById('courts').value);
+      const gameMinutes = Math.max(1, Number(document.getElementById('gameMinutes').value));
+      const switchMinutes = Math.max(0, Number(document.getElementById('switchMinutes').value));
+      const startTime = document.getElementById('startTime').value;
+      const endTime = document.getElementById('endTime').value;
+      const checkinMinutes = Math.max(0, Number(document.getElementById('checkinMinutes').value));
+      const breakMinutes = Math.max(0, Number(document.getElementById('breakMinutes').value));
+
+      if (!Number.isInteger(n) || n < 2 || n > 8) {
+        status.innerHTML = '<div class="error">Bitte zwischen 2 und 8 Teams eingeben.</div>';
+        return;
+      }
+      if (![2, 3, 4].includes(courts)) {
+        status.innerHTML = '<div class="error">Bitte nur 2, 3 oder 4 Körbe auswählen.</div>';
+        return;
+      }
+      if (!startTime || !endTime) {
+        status.innerHTML = '<div class="error">Bitte Startzeit und Endzeit eingeben.</div>';
+        return;
+      }
+      const startMin = timeToMinutes(startTime);
+      const endMin = timeToMinutes(endTime);
+      if (!Number.isFinite(startMin) || !Number.isFinite(endMin) || endMin <= startMin) {
+        status.innerHTML = '<div class="error">Plausibilitätsfehler: Die Endzeit muss nach der Startzeit liegen.</div>';
+        return;
+      }
+      if (startMin + checkinMinutes + gameMinutes > endMin) {
+        status.innerHTML = '<div class="error">Plausibilitätsfehler: Die Zeit zwischen Start und Ende reicht nicht für Check-In und mindestens ein Spiel.</div>';
+        return;
+      }
+
+      const teams = teamNames(n);
+      const baseRounds = roundRobin(teams);
+      const schedule = [];
+      let currentTime = startTime;
+      let roundNo = 1;
+      let cycleCount = 0;
+
+      const checkinEnd = addMinutes(currentTime, checkinMinutes);
+      schedule.push({
+        Typ: 'Info',
+        Runde: '',
+        Zeit: currentTime,
+        EndZeit: checkinEnd,
+        StartMin: timeToMinutes(currentTime),
+        EndMin: timeToMinutes(checkinEnd),
+        Korb: '',
+        Spiel: `Check-In, Begrüßung, Einteilung, Warm-up (${checkinMinutes} Min.)`
+      });
+      currentTime = checkinEnd;
+
+      while (!timeGte(currentTime, endTime)) {
+        let addedAny = false;
+
+        for (const pairs of baseRounds) {
+          if (timeGte(currentTime, endTime)) break;
+          if (!fits(currentTime, gameMinutes, endTime)) break;
+
+          const gameEnd = addMinutes(currentTime, gameMinutes);
+          for (let i = 0; i < pairs.length && i < courts; i++) {
+            const p = pairs[i];
+            const courtNo = i + 1;
+            schedule.push({
+              Typ: 'Spiel',
+              Runde: roundNo,
+              Zeit: currentTime,
+              EndZeit: gameEnd,
+              StartMin: timeToMinutes(currentTime),
+              EndMin: timeToMinutes(gameEnd),
+              Korb: courtNo,
+              Format: resolveCourtFormat(courtNo, n, courts),
+              Teams: [p[0], p[1]],
+              Spiel: p[0] + ' - ' + p[1]
+            });
+            addedAny = true;
+          }
+
+          currentTime = gameEnd;
+
+          if (!timeGte(currentTime, endTime) && switchMinutes > 0 && fits(currentTime, switchMinutes, endTime)) {
+            const switchEnd = addMinutes(currentTime, switchMinutes);
+            schedule.push({
+              Typ: 'Wechselzeit',
+              Runde: '',
+              Zeit: currentTime,
+              EndZeit: switchEnd,
+              StartMin: timeToMinutes(currentTime),
+              EndMin: timeToMinutes(switchEnd),
+              Korb: '',
+              Spiel: `Wechselzeit (${switchMinutes} Min.)`
+            });
+            currentTime = switchEnd;
+          }
+
+          roundNo++;
+        }
+
+        cycleCount++;
+
+        // Pause + Halbzeit-/Team-Anpassungshinweis nach komplettem Durchlauf (#4)
+        if (!timeGte(currentTime, endTime) && breakMinutes > 0 && fits(currentTime, breakMinutes, endTime)) {
+          const breakEnd = addMinutes(currentTime, breakMinutes);
+          const remixHint = cycleCount === 1
+            ? ' — Tipp: Jetzt Teams/Gegenspieler prüfen & bei Bedarf neu mischen!'
+            : '';
+          schedule.push({
+            Typ: 'Pause',
+            Runde: '',
+            Zeit: currentTime,
+            EndZeit: breakEnd,
+            StartMin: timeToMinutes(currentTime),
+            EndMin: timeToMinutes(breakEnd),
+            Korb: '',
+            Spiel: `Pause nach Durchlauf ${cycleCount} (${breakMinutes} Min.)${remixHint}`
+          });
+          currentTime = breakEnd;
+        } else if (cycleCount === 1 && !timeGte(currentTime, endTime)) {
+          schedule.push({
+            Typ: 'Halbzeit-Check',
+            Runde: '',
+            Zeit: currentTime,
+            EndZeit: '',
+            StartMin: timeToMinutes(currentTime),
+            EndMin: timeToMinutes(currentTime),
+            Korb: '',
+            Spiel: 'Durchlauf 1 beendet – Tipp: Teams/Gegenspieler bei Bedarf kurz anpassen!'
+          });
+        }
+
+        if (!addedAny) break;
+      }
+
+      schedule.push({
+        Typ: 'Verabschiedung',
+        Runde: '',
+        Zeit: currentTime,
+        EndZeit: '',
+        StartMin: timeToMinutes(currentTime),
+        EndMin: timeToMinutes(currentTime) + 10,
+        Korb: '',
+        Spiel: 'Verabschiedung / Ende des Turniers'
+      });
+
+      lastSchedule = schedule;
+      lastTeamList = teams;
+      lastCourtsCount = courts;
+
+      const games = schedule.filter(s => s.Typ === 'Spiel');
+      const totalGames = games.length;
+      const totalRounds = roundNo - 1;
+      const gamesPerTeamCounts = {};
+      teams.forEach(t => gamesPerTeamCounts[t] = 0);
+      games.forEach(g => {
+        gamesPerTeamCounts[g.Teams[0]]++;
+        gamesPerTeamCounts[g.Teams[1]]++;
+      });
+      const counts = Object.values(gamesPerTeamCounts);
+      const minGames = counts.length ? Math.min(...counts) : 0;
+      const maxGames = counts.length ? Math.max(...counts) : 0;
+      const gameCountLabel = minGames === maxGames ? `${minGames} Spiele` : `${minGames}–${maxGames} Spiele`;
+      const netPlayLabel = minGames === maxGames
+        ? `${minGames * gameMinutes} Min.`
+        : `${minGames * gameMinutes}–${maxGames * gameMinutes} Min.`;
+
+      summary.innerHTML = `
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="val">${totalGames} (${totalRounds} Runden)</div>
+            <div class="lbl">Spiele gesamt</div>
+          </div>
+          <div class="summary-card">
+            <div class="val">${netPlayLabel}</div>
+            <div class="lbl">Nettospielzeit / Team (${gameCountLabel})</div>
+          </div>
+          <div class="summary-card">
+            <div class="val">${startTime} – ${currentTime}</div>
+            <div class="lbl">Rechnerisches Ende (Limit: ${endTime})</div>
+          </div>
+        </div>
+        <div class="ok">Plan erstellt. Das letzte Spiel wird ausgelassen, wenn es über die Endzeit gehen würde.</div>
+      `;
+
+      // Auslastungs- & Fairness-Hinweise (#2 & #8)
+      const hints = [];
+      const maxParallelGames = Math.floor(n / 2);
+      if (courts > maxParallelGames) {
+        hints.push(`Hinweis Korbauslastung: Bei ${n} Teams laufen maximal ${maxParallelGames} Spiele gleichzeitig – Korb ${maxParallelGames + 1}${courts > maxParallelGames + 1 ? '–' + courts : ''} bleibt frei (ideal als Skills-/Wurfkorb).`);
+      }
+      if (maxParallelGames > courts) {
+        hints.push(`Hinweis Wartezeit: Bei ${n} Teams und ${courts} Körben pausieren pro Runde ${n - courts * 2} Kinder bzw. warten auf den nächsten Slot.`);
+      }
+      if (minGames !== maxGames) {
+        hints.push(`Hinweis Spielverteilung: Da das Turnier vor einem kompletten Durchlauf endet, haben manche Teams ${maxGames} und manche ${minGames} Spiele.`);
+      }
+      if (hints.length) {
+        utilizationHint.innerHTML = `<div class="warn-box">${hints.join('<br/>')}</div>`;
+      }
+
+      updateFilterOptions(teams, courts);
+      renderTable();
+
+      const textOutput = getFormattedText(schedule);
+      textWrap.innerHTML = '<h3>Textformat</h3><pre></pre>';
+      textWrap.querySelector('pre').textContent = textOutput;
+
+      resetTimerToGame();
+      syncUrlParams();
+    }
+
+    function printPlan() { window.print(); }
+
+    async function copyTextToClipboard(txt, successMsg) {
+      try {
+        await navigator.clipboard.writeText(txt);
+        document.getElementById('status').innerHTML = `<div class="ok">${successMsg}</div>`;
+      } catch (e) {
+        document.getElementById('status').innerHTML = '<div class="error">Text konnte nicht in die Zwischenablage kopiert werden.</div>';
+      }
+    }
+
+    // Hallen-Stoppuhr (#7)
+    let timerSeconds = 7 * 60;
+    let timerInterval = null;
+
+    function renderTimer() {
+      const m = Math.floor(timerSeconds / 60);
+      const s = timerSeconds % 60;
+      document.getElementById('timerDisplay').textContent = `${pad(m)}:${pad(s)}`;
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      document.getElementById('timerStartPauseBtn').textContent = '▶ Start';
+    }
+
+    function resetTimerToGame() {
+      stopTimer();
+      const gm = Math.max(1, Number(document.getElementById('gameMinutes').value) || 7);
+      timerSeconds = gm * 60;
+      renderTimer();
+    }
+
+    function resetTimerToSwitch() {
+      stopTimer();
+      const sm = Math.max(0, Number(document.getElementById('switchMinutes').value) || 3);
+      timerSeconds = sm * 60;
+      renderTimer();
+    }
+
+    document.getElementById('timerStartPauseBtn').addEventListener('click', () => {
+      if (timerInterval) {
+        stopTimer();
+        return;
+      }
+      document.getElementById('timerStartPauseBtn').textContent = '⏸ Pause';
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          renderTimer();
+        } else {
+          stopTimer();
+          document.getElementById('timerDisplay').textContent = '00:00 📣';
+        }
+      }, 1000);
+    });
+    document.getElementById('timerGameBtn').addEventListener('click', resetTimerToGame);
+    document.getElementById('timerSwitchBtn').addEventListener('click', resetTimerToSwitch);
+
+    // Event Listeners
+    document.getElementById('kidsCount').addEventListener('input', () => {
+      updateKidsAssistant();
+      syncUrlParams();
+    });
+    document.getElementById('generateBtn').addEventListener('click', buildSchedule);
+    document.getElementById('copyTxtBtn').addEventListener('click', () => {
+      if (!lastSchedule.length) buildSchedule();
+      if (!lastSchedule.length) return;
+      copyTextToClipboard(getFormattedText(lastSchedule), 'Plan inkl. Notizen & Coaching-Hinweisen in die Zwischenablage kopiert.');
+    });
+    document.getElementById('copyTimesOnlyBtn').addEventListener('click', () => {
+      if (!lastSchedule.length) buildSchedule();
+      if (!lastSchedule.length) return;
+      copyTextToClipboard(getTimesOnlyText(lastSchedule), 'Nur Spielzeiten in die Zwischenablage kopiert.');
+    });
+    document.getElementById('printBtn').addEventListener('click', printPlan);
+    document.getElementById('filterCourt').addEventListener('change', renderTable);
+    document.getElementById('resetFilterBtn').addEventListener('click', () => {
+      selectedTeams.clear();
+      document.getElementById('filterCourt').value = 'ALL';
+      updateFilterOptions(lastTeamList, lastCourtsCount);
+      renderTable();
+    });
+    document.getElementById('teamNotes').addEventListener('input', () => {
+      if (lastSchedule.length) {
+        renderTable();
+        document.querySelector('#textWrap pre').textContent = getFormattedText(lastSchedule);
+      }
+      syncUrlParams();
+    });
+    document.getElementById('formatMode').addEventListener('change', buildSchedule);
+    document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
+      Object.entries(DEFAULTS).forEach(([id, val]) => {
+        document.getElementById(id).value = val;
+      });
+      selectedTeams.clear();
+      updateKidsAssistant();
+      buildSchedule();
+      document.getElementById('status').innerHTML = '<div class="ok">Alle Einstellungen auf BCW-Standardwerte zurückgesetzt.</div>';
+    });
+    document.getElementById('shareLinkBtn').addEventListener('click', () => {
+      syncUrlParams();
+      copyTextToClipboard(window.location.href, 'Link mit aktuellen Einstellungen in die Zwischenablage kopiert.');
+    });
+
+    // Live-Slot alle 30 Sekunden aktualisieren
+    setInterval(() => {
+      if (lastSchedule.length) renderTable();
+    }, 30000);
+
+    loadFromUrlParams();
+    updateKidsAssistant();
+    buildSchedule();
+  </script>
+  <script>
+    (function () {
+      var btn = document.getElementById('themeToggle');
+      var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      function isDark() {
+        var t = document.documentElement.getAttribute('data-theme');
+        if (t) return t === 'dark';
+        return !!(mq && mq.matches);
+      }
+      function label() { btn.textContent = isDark() ? '☀️ Hell' : '🌙 Dunkel'; }
+      btn.addEventListener('click', function () {
+        var next = isDark() ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('bcw-theme', next); } catch (e) {}
+        label();
+      });
+      if (mq && mq.addEventListener) mq.addEventListener('change', label);
+      label();
+    })();
+  </script>
+</body>
+</html>
