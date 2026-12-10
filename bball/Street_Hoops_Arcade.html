@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Street Hoops Arcade – Basketball</title>
+  <style>
+    /* ==========================================================================
+       GRUNDLAGEN & MOBILE-FIRST RESET (Keine externen Schriftarten oder CDNs)
+       ========================================================================== */
+    :root {
+      --bg-dark: #0f172a;
+      --panel-bg: rgba(15, 23, 42, 0.88);
+      --panel-border: rgba(255, 255, 255, 0.14);
+      --accent-orange: #f97316;
+      --accent-amber: #fbbf24;
+      --accent-cyan: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: none; /* Verhindert Scrollen und Pinch-Zoom beim Wischen */
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* ==========================================================================
+       HUD (HEAD-UP DISPLAY) - OBEN AM BILDSCHIRM
+       ========================================================================== */
+    .hud {
+      position: absolute;
+      top: calc(10px + var(--safe-top));
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+      gap: 8px;
+    }
+
+    .hud-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stat-pill {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 6px 12px;
+      min-width: 72px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .stat-value.highlight {
+      color: var(--accent-amber);
+    }
+
+    .stat-value.danger {
+      color: #ef4444;
+      animation: pulseDanger 0.6s infinite alternate;
+    }
+
+    @keyframes pulseDanger {
+      from { transform: scale(1); }
+      to { transform: scale(1.12); }
+    }
+
+    /* Touch-Buttons oben rechts */
+    .hud-controls {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--panel-border);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    .icon-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ==========================================================================
+       OVERLAYS (START, PAUSE, GAME OVER)
+       ========================================================================== */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 24, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 20;
+      opacity: 1;
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(165deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(249, 115, 22, 0.18);
+      color: var(--accent-orange);
+      border: 1px solid rgba(249, 115, 22, 0.4);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #ffffff 30%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    /* Modus-Auswahl Buttons */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .mode-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text-main);
+    }
+
+    .mode-card.active {
+      border-color: var(--accent-orange);
+      background: rgba(249, 115, 22, 0.15);
+      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.4);
+    }
+
+    .mode-card-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .mode-card-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+      display: block;
+    }
+
+    /* Kurzanleitung */
+    .tips-box {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 18px;
+      text-align: left;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tip-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      flex-shrink: 0;
+    }
+
+    /* Primäre & Sekundäre Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 15px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.4);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 13px 20px;
+      margin-top: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Ergebnis-Statistiken im Game-Over-Screen */
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 16px 0 20px;
+    }
+
+    .result-item {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 10px 6px;
+    }
+
+    .result-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--accent-amber);
+      display: block;
+    }
+
+    .result-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .new-record {
+      display: inline-block;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    /* Kompakte Anpassung für sehr kleine Bildschirme oder Querformat */
+    @media (max-height: 520px) {
+      .card {
+        padding: 14px 16px;
+        max-width: 460px;
+      }
+      .title { font-size: 22px; margin-bottom: 4px; }
+      .subtitle { font-size: 12px; margin-bottom: 10px; }
+      .tips-box { display: none; }
+      .mode-grid { margin-bottom: 12px; }
+      .btn-primary { padding: 11px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Spielfeld Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD (Punkte, Zeit/Leben, Highscore & Touch-Buttons) -->
+    <div class="hud" id="hud">
+      <div class="hud-group">
+        <div class="stat-pill">
+          <span class="stat-label">Punkte</span>
+          <span class="stat-value highlight" id="scoreVal">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label" id="timerLabel">Zeit</span>
+          <span class="stat-value" id="timerVal">60</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Rekord</span>
+          <span class="stat-value" id="bestVal">0</span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button class="icon-btn" id="soundBtn" aria-label="Ton umschalten" title="Ton an/aus">
+          <!-- Lautsprecher-Icon (An) -->
+          <svg id="soundIconOn" viewBox="0 0 24 24">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <!-- Lautsprecher-Icon (Aus) -->
+          <svg id="soundIconOff" viewBox="0 0 24 24" style="display: none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="pauseBtn" aria-label="Pause" title="Pause">
+          <svg viewBox="0 0 24 24">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- STARTBILDSCHIRM -->
+    <div class="overlay" id="startOverlay">
+      <div class="card">
+        <span class="badge">Streetball Edition</span>
+        <h1 class="title">STREET HOOPS</h1>
+        <p class="subtitle">Ziehe oder wische den Ball Richtung Korb und wirf Highscores!</p>
+
+        <div class="mode-grid">
+          <button class="mode-card active" id="modeTimeBtn" type="button">
+            <span class="mode-card-title">⏱️ 60 Sek. Blitz</span>
+            <span class="mode-card-desc">Maximale Punkte in 60 Sekunden sammeln.</span>
+          </button>
+          <button class="mode-card" id="modeArcadeBtn" type="button">
+            <span class="mode-card-title">🔥 Arcade Challenge</span>
+            <span class="mode-card-desc">3 Bälle, beweglicher Korb &amp; Windstöße.</span>
+          </button>
+        </div>
+
+        <div class="tips-box">
+          <div class="tip-row"><span class="tip-dot"></span><span><strong>Wischen / Ziehen:</strong> Richtung &amp; Wurfkraft bestimmen.</span></div>
+          <div class="tip-row"><span class="tip-dot"></span><span><strong>Clean Swish:</strong> Treffer ohne Ringkontakt = +3 Punkte!</span></div>
+          <div class="tip-row"><span class="tip-dot"></span><span><strong>Feuerball-Serie:</strong> 3 Treffer in Folge = doppelte Punkte!</span></div>
+        </div>
+
+        <button class="btn-primary" id="startBtn" type="button">SPIEL STARTEN</button>
+      </div>
+    </div>
+
+    <!-- PAUSE-BILDSCHIRM -->
+    <div class="overlay hidden" id="pauseOverlay">
+      <div class="card">
+        <span class="badge">Spiel pausiert</span>
+        <h2 class="title">PAUSE</h2>
+        <p class="subtitle">Bereit für den nächsten Wurf?</p>
+        <button class="btn-primary" id="resumeBtn" type="button">WEITERSPIELEN</button>
+        <button class="btn-secondary" id="restartFromPauseBtn" type="button">NEU STARTEN</button>
+        <button class="btn-secondary" id="menuFromPauseBtn" type="button">MODUS WECHSELN</button>
+      </div>
+    </div>
+
+    <!-- GAME OVER BILDSCHIRM -->
+    <div class="overlay hidden" id="gameOverOverlay">
+      <div class="card">
+        <div id="newRecordBadge" class="new-record" style="display: none;">🏆 Neuer Highscore!</div>
+        <h2 class="title" id="gameOverTitle">ZEIT ABGELAUFEN!</h2>
+        <p class="subtitle" id="gameOverSub">Starke Vorstellung auf dem Freiplatz!</p>
+
+        <div class="result-grid">
+          <div class="result-item">
+            <span class="result-val" id="finalScore">0</span>
+            <span class="result-lbl">Punkte</span>
+          </div>
+          <div class="result-item">
+            <span class="result-val" id="finalSwishes">0</span>
+            <span class="result-lbl">Swishes</span>
+          </div>
+          <div class="result-item">
+            <span class="result-val" id="finalStreak">0</span>
+            <span class="result-lbl">Max Serie</span>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="playAgainBtn" type="button">NOCHMAL SPIELEN</button>
+        <button class="btn-secondary" id="menuFromOverBtn" type="button">HAUPTMENÜ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * STREET HOOPS ARCADE – EIGENSTÄNDIGES HTML5 BASKETBALLSPIEL
+     * Keine externen Abhängigkeiten. Alle Grafiken via Canvas 2D & Sounds via Web Audio API.
+     * ============================================================================
+     */
+    (function () {
+      "use strict";
+
+      /* --------------------------------------------------------------------------
+         1. WEB AUDIO API SOUND-SYNTHESIZER (Prozedurale Effekte ohne Audiodateien)
+         -------------------------------------------------------------------------- */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+
+        // Initialisiert oder entsperrt den AudioContext beim ersten Touch/Klick
+        unlock() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          return this.muted;
+        }
+
+        // Dumpfer Basketball-Aufprall (Boden oder Backboard)
+        playBounce(intensity = 0.7) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const vol = Math.min(0.45, Math.max(0.05, intensity * 0.35));
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(140 + intensity * 40, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        }
+
+        // Metallisches Klongen am Ring (Rim)
+        playRim(intensity = 0.7) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const vol = Math.min(0.35, Math.max(0.05, intensity * 0.25));
+
+          [320, 515].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = idx === 0 ? "sine" : "triangle";
+            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + 0.18);
+
+            gain.gain.setValueAtTime(vol / (idx + 1), now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          });
+        }
+
+        // Wurf-Zischen beim Abwurf
+        playThrow() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.11);
+
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        }
+
+        // Netz-Rauschen ("Swish") mithilfe von gefiltertem Rauschen
+        playSwish(isClean = false) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const duration = isClean ? 0.34 : 0.24;
+          const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+          }
+
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(isClean ? 1800 : 1200, now);
+          filter.frequency.exponentialRampToValueAtTime(3200, now + duration);
+          filter.Q.value = 1.4;
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(isClean ? 0.35 : 0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start(now);
+        }
+
+        // Treffer-Jingle & Combo-Fanfare
+        playScore(streak = 1, isSwish = false) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const baseNotes = isSwish ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+          const pitchBoost = Math.min(1.35, 1 + (streak - 1) * 0.05);
+
+          baseNotes.forEach((note, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "triangle";
+            const start = now + i * 0.055;
+            osc.frequency.setValueAtTime(note * pitchBoost, start);
+
+            gain.gain.setValueAtTime(0.16, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.23);
+          });
+        }
+
+        // Countdown-Tick in den letzten Sekunden
+        playTick() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        }
+
+        // Spielende-Buzzer
+        playBuzzer() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          [150, 156].forEach((freq) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.68);
+          });
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+         2. DOM-REFERENZEN & SPIELZUSTAND
+         -------------------------------------------------------------------------- */
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const sound = new SoundEngine();
+
+      // HUD Elemente
+      const scoreValEl = document.getElementById("scoreVal");
+      const timerLabelEl = document.getElementById("timerLabel");
+      const timerValEl = document.getElementById("timerVal");
+      const bestValEl = document.getElementById("bestVal");
+      const soundBtn = document.getElementById("soundBtn");
+      const soundIconOn = document.getElementById("soundIconOn");
+      const soundIconOff = document.getElementById("soundIconOff");
+      const pauseBtn = document.getElementById("pauseBtn");
+
+      // Overlays
+      const startOverlay = document.getElementById("startOverlay");
+      const pauseOverlay = document.getElementById("pauseOverlay");
+      const gameOverOverlay = document.getElementById("gameOverOverlay");
+
+      // Buttons
+      const modeTimeBtn = document.getElementById("modeTimeBtn");
+      const modeArcadeBtn = document.getElementById("modeArcadeBtn");
+      const startBtn = document.getElementById("startBtn");
+      const resumeBtn = document.getElementById("resumeBtn");
+      const restartFromPauseBtn = document.getElementById("restartFromPauseBtn");
+      const menuFromPauseBtn = document.getElementById("menuFromPauseBtn");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+      const menuFromOverBtn = document.getElementById("menuFromOverBtn");
+
+      // Ergebnis-Elemente
+      const newRecordBadge = document.getElementById("newRecordBadge");
+      const gameOverTitle = document.getElementById("gameOverTitle");
+      const gameOverSub = document.getElementById("gameOverSub");
+      const finalScoreEl = document.getElementById("finalScore");
+      const finalSwishesEl = document.getElementById("finalSwishes");
+      const finalStreakEl = document.getElementById("finalStreak");
+
+      // Highscores aus localStorage laden
+      const STORAGE_KEY_TIME = "streethoops_best_time_v1";
+      const STORAGE_KEY_ARCADE = "streethoops_best_arcade_v1";
+
+      function getHighScore(mode) {
+        try {
+          const raw = localStorage.getItem(mode === "time" ? STORAGE_KEY_TIME : STORAGE_KEY_ARCADE);
+          return raw ? parseInt(raw, 10) || 0 : 0;
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function saveHighScore(mode, val) {
+        try {
+          localStorage.setItem(mode === "time" ? STORAGE_KEY_TIME : STORAGE_KEY_ARCADE, String(val));
+        } catch (e) {
+          // Fallback falls Speicher blockiert ist
+        }
+      }
+
+      // Zentrales Spiel-Statusobjekt
+      const state = {
+        screen: "start", // "start" | "playing" | "paused" | "gameover"
+        mode: "time",    // "time" (60s) | "arcade" (3 Leben, bewegter Korb, Wind)
+        width: 390,
+        height: 844,
+        dpr: 1,
+        gravity: 1650,
+        floorY: 740,
+
+        // Punktestand & Fortschritt
+        score: 0,
+        bestScore: getHighScore("time"),
+        timeLeft: 60,
+        lastWholeSecond: 60,
+        lives: 3,
+        streak: 0,
+        maxStreak: 0,
+        swishCount: 0,
+        shotsMade: 0,
+        wind: 0, // Horizontale Beschleunigung in px/s² (im Arcade-Modus)
+
+        // Korb & Brett Geometrie
+        hoop: {
+          x: 280,
+          y: 260,
+          baseX: 280,
+          baseY: 260,
+          rimRadius: 36,
+          rimThickness: 6,
+          boardX: 332,
+          boardTop: 155,
+          boardBottom: 285,
+          boardWidth: 12,
+          movePhase: 0,
+          moveSpeed: 0,
+          moveAmpX: 0,
+          moveAmpY: 0,
+          netWave: 0 // Schwingungsamplitude des Netzes bei Treffer
+        },
+
+        // Basketball Physik
+        ball: {
+          x: 100,
+          y: 620,
+          vx: 0,
+          vy: 0,
+          radius: 22,
+          angle: 0,
+          spin: 0,
+          state: "ready", // "ready" | "aiming" | "flying" | "scored"
+          touchedRim: false,
+          touchedBoard: false,
+          aboveRim: false,
+          resetTimer: 0,
+          trail: []
+        },
+
+        // Eingabe (Touch / Maus)
+        input: {
+          active: false,
+          pointerId: null,
+          startX: 0,
+          startY: 0,
+          currX: 0,
+          currY: 0,
+          launchVx: 0,
+          launchVy: 0,
+          validAim: false
+        },
+
+        // Visuelle Effekte
+        particles: [],
+        floatingTexts: [],
+        screenShake: 0
+      };
+
+      /* --------------------------------------------------------------------------
+         3. RESPONSIVE CANVAS SKALIERUNG (PORTRAIT & LANDSCAPE)
+         -------------------------------------------------------------------------- */
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        state.width = Math.max(300, rect.width);
+        state.height = Math.max(360, rect.height);
+
+        canvas.width = Math.round(state.width * state.dpr);
+        canvas.height = Math.round(state.height * state.dpr);
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+        updateLayoutMetrics();
+      }
+
+      function updateLayoutMetrics() {
+        const w = state.width;
+        const h = state.height;
+        const isLandscape = w > h * 1.15;
+
+        // Bodenlinie und Ballgröße proportional zur Bildschirmgröße anpassen
+        state.floorY = h - Math.max(46, h * 0.08);
+        const minDim = Math.min(w, h);
+        state.ball.radius = Math.max(17, Math.min(25, minDim * 0.048));
+        state.hoop.rimRadius = Math.round(state.ball.radius * 1.62);
+
+        // Korbposition (rechts oben, gut sichtbar unterhalb des HUDs)
+        const hudSafeTop = 82;
+        if (isLandscape) {
+          state.hoop.baseX = w * 0.78;
+          state.hoop.baseY = Math.max(hudSafeTop + 75, h * 0.36);
+        } else {
+          state.hoop.baseX = w * 0.74;
+          state.hoop.baseY = Math.max(hudSafeTop + 95, h * 0.30);
+        }
+
+        state.hoop.x = state.hoop.baseX;
+        state.hoop.y = state.hoop.baseY;
+        syncBackboardToHoop();
+
+        // Falls der Ball gerade bereit liegt, auf die neue Wurfposition setzen
+        if (state.ball.state === "ready" || state.ball.state === "aiming") {
+          positionBallForShot(true);
+        }
+      }
+
+      function syncBackboardToHoop() {
+        const hoop = state.hoop;
+        hoop.boardX = hoop.x + hoop.rimRadius + 14;
+        hoop.boardTop = hoop.y - 98;
+        hoop.boardBottom = hoop.y + 24;
+      }
+
+      // Positioniert den Ball für den nächsten Wurf (variiert leicht für Abwechslung)
+      function positionBallForShot(keepPosition = false) {
+        const w = state.width;
+        const isLandscape = w > state.height * 1.15;
+        const ball = state.ball;
+
+        if (!keepPosition) {
+          // Nach 2 Treffern variiert die Wurfdistanz dynamisch
+          let minX = isLandscape ? w * 0.16 : w * 0.18;
+          let maxX = isLandscape ? w * 0.44 : w * 0.46;
+
+          if (state.shotsMade < 2) {
+            ball.x = (minX + maxX) * 0.5;
+          } else {
+            ball.x = minX + Math.random() * (maxX - minX);
+          }
+        } else {
+          ball.x = Math.min(w * 0.45, Math.max(w * 0.18, ball.x));
+        }
+
+        const minY = Math.max(state.hoop.baseY + 120, state.floorY - 190);
+        const maxY = state.floorY - ball.radius - 28;
+        ball.y = Math.max(minY, Math.min(maxY, (minY + maxY) * 0.55));
+
+        ball.vx = 0;
+        ball.vy = 0;
+        ball.spin = 0;
+        ball.state = "ready";
+        ball.touchedRim = false;
+        ball.touchedBoard = false;
+        ball.aboveRim = false;
+        ball.trail = [];
+      }
+
+      /* --------------------------------------------------------------------------
+         4. SPIELABLAUF, MODI & SCHWIERIGKEITSGRAD
+         -------------------------------------------------------------------------- */
+      function selectMode(mode) {
+        state.mode = mode;
+        modeTimeBtn.classList.toggle("active", mode === "time");
+        modeArcadeBtn.classList.toggle("active", mode === "arcade");
+        state.bestScore = getHighScore(mode);
+        updateHUD();
+      }
+
+      function startGame() {
+        sound.unlock();
+        state.screen = "playing";
+        state.score = 0;
+        state.bestScore = getHighScore(state.mode);
+        state.timeLeft = 60;
+        state.lastWholeSecond = 60;
+        state.lives = 3;
+        state.streak = 0;
+        state.maxStreak = 0;
+        state.swishCount = 0;
+        state.shotsMade = 0;
+        state.wind = 0;
+        state.particles = [];
+        state.floatingTexts = [];
+        state.screenShake = 0;
+
+        state.hoop.movePhase = 0;
+        state.hoop.moveSpeed = 0;
+        state.hoop.moveAmpX = 0;
+        state.hoop.moveAmpY = 0;
+        state.hoop.netWave = 0;
+
+        updateLayoutMetrics();
+        positionBallForShot(false);
+        updateDifficulty();
+        updateHUD();
+
+        startOverlay.classList.add("hidden");
+        pauseOverlay.classList.add("hidden");
+        gameOverOverlay.classList.add("hidden");
+      }
+
+      function pauseGame() {
+        if (state.screen !== "playing") return;
+        state.screen = "paused";
+        state.input.active = false;
+        if (state.ball.state === "aiming") state.ball.state = "ready";
+        pauseOverlay.classList.remove("hidden");
+      }
+
+      function resumeGame() {
+        if (state.screen !== "paused") return;
+        sound.unlock();
+        state.screen = "playing";
+        pauseOverlay.classList.add("hidden");
+      }
+
+      function showMainMenu() {
+        state.screen = "start";
+        state.input.active = false;
+        pauseOverlay.classList.add("hidden");
+        gameOverOverlay.classList.add("hidden");
+        startOverlay.classList.remove("hidden");
+        updateHUD();
+      }
+
+      function endGame() {
+        state.screen = "gameover";
+        state.input.active = false;
+        sound.playBuzzer();
+
+        const isNewRecord = state.score > 0 && state.score >= state.bestScore;
+        if (isNewRecord) {
+          saveHighScore(state.mode, state.score);
+        }
+
+        newRecordBadge.style.display = isNewRecord ? "inline-block" : "none";
+        gameOverTitle.textContent = state.mode === "time" ? "ZEIT ABGELAUFEN!" : "KEINE BÄLLE MEHR!";
+        gameOverSub.textContent =
+          state.score >= 30
+            ? "Absoluter Streetball-Champion! Unfassbare Trefferquote."
+            : state.score >= 12
+            ? "Starke Würfe! Kannst du deinen Rekord noch knacken?"
+            : "Tipp: Ziele etwas höher über den Ring für perfekte Swishes!";
+
+        finalScoreEl.textContent = state.score;
+        finalSwishesEl.textContent = state.swishCount;
+        finalStreakEl.textContent = state.maxStreak;
+
+        gameOverOverlay.classList.remove("hidden");
+      }
+
+      // Passt Korbbewegung und Wind je nach Modus und Treffern an
+      function updateDifficulty() {
+        const hoop = state.hoop;
+        if (state.mode === "arcade") {
+          if (state.shotsMade >= 2) {
+            hoop.moveSpeed = Math.min(2.6, 1.0 + state.shotsMade * 0.14);
+            hoop.moveAmpX = Math.min(state.width * 0.11, 22 + state.shotsMade * 3);
+            hoop.moveAmpY = state.shotsMade >= 5 ? Math.min(34, (state.shotsMade - 4) * 5) : 0;
+          }
+          // Leichter Wind ab 4 Treffern
+          if (state.shotsMade >= 4) {
+            const maxWind = Math.min(220, (state.shotsMade - 3) * 28);
+            state.wind = Math.round((Math.random() * 2 - 1) * maxWind);
+          } else {
+            state.wind = 0;
+          }
+        } else {
+          // Im Zeit-Modus bewegt sich der Korb sanft ab 5 Treffern für Extra-Spannung
+          if (state.shotsMade >= 5) {
+            hoop.moveSpeed = Math.min(2.0, 0.9 + (state.shotsMade - 5) * 0.12);
+            hoop.moveAmpX = Math.min(state.width * 0.08, 18 + (state.shotsMade - 5) * 2.5);
+            hoop.moveAmpY = 0;
+          }
+          state.wind = 0;
+        }
+      }
+
+      function updateHUD() {
+        scoreValEl.textContent = state.score;
+        bestValEl.textContent = state.bestScore;
+
+        if (state.mode === "time") {
+          timerLabelEl.textContent = "Zeit";
+          const sec = Math.max(0, Math.ceil(state.timeLeft));
+          timerValEl.textContent = sec + "s";
+          timerValEl.classList.toggle("danger", sec <= 10 && state.screen === "playing");
+        } else {
+          timerLabelEl.textContent = "Bälle";
+          timerValEl.textContent = "🏀".repeat(Math.max(0, state.lives)) || "0";
+          timerValEl.classList.toggle("danger", state.lives === 1 && state.screen === "playing");
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+         5. TOUCH- & MAUS-STEUERUNG (FLUGBAHN-BERECHNUNG)
+         -------------------------------------------------------------------------- */
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+
+      function computeLaunchVelocity(dx, dy) {
+        // Nutzer kann entweder Richtung Korb wischen (Slingshot nach vorne)
+        // ODER wie eine Zwille nach hinten ziehen – wir unterstützen intuitives Wischen Richtung Korb!
+        // Falls jemand leicht nach unten/hinten zieht, drehen wir die Richtung intelligent um,
+        // wenn der Zug klar vom Korb weg zeigt.
+        let vx = dx * 3.55;
+        let vy = dy * 3.55;
+
+        // Falls der Spieler nach unten-links zieht (Slingshot-Stil), invertieren wir den Vektor
+        if (dy > 25 && dx < -15) {
+          vx = -dx * 3.55;
+          vy = -dy * 3.55;
+        }
+
+        // Maximale Wurfgeschwindigkeit begrenzen, damit der Ball spielbar bleibt
+        const maxSpeed = Math.max(1250, Math.hypot(state.width, state.height) * 1.48);
+        const speed = Math.hypot(vx, vy);
+        if (speed > maxSpeed) {
+          const scale = maxSpeed / speed;
+          vx *= scale;
+          vy *= scale;
+        }
+
+        return { vx, vy, valid: vy < -160 && speed > 180 };
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (state.screen !== "playing") return;
+        if (state.ball.state !== "ready") return;
+        if (state.input.active) return;
+
+        sound.unlock();
+        const pos = getPointerPos(e);
+
+        // Großzügige Touch-Zone rund um den Ball (oder untere Bildschirmhälfte), ideal für Smartphones
+        const distToBall = Math.hypot(pos.x - state.ball.x, pos.y - state.ball.y);
+        if (distToBall <= 150 || pos.y > state.height * 0.42) {
+          state.input.active = true;
+          state.input.pointerId = e.pointerId;
+          state.input.startX = pos.x;
+          state.input.startY = pos.y;
+          state.input.currX = pos.x;
+          state.input.currY = pos.y;
+          state.input.validAim = false;
+          state.ball.state = "aiming";
+
+          try {
+            canvas.setPointerCapture(e.pointerId);
+          } catch (err) {}
+        }
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!state.input.active || e.pointerId !== state.input.pointerId) return;
+        const pos = getPointerPos(e);
+        state.input.currX = pos.x;
+        state.input.currY = pos.y;
+
+        const dx = state.input.currX - state.input.startX;
+        const dy = state.input.currY - state.input.startY;
+        const launch = computeLaunchVelocity(dx, dy);
+
+        state.input.launchVx = launch.vx;
+        state.input.launchVy = launch.vy;
+        state.input.validAim = launch.valid;
+      });
+
+      function releaseShot(e) {
+        if (!state.input.active || e.pointerId !== state.input.pointerId) return;
+        state.input.active = false;
+        state.input.pointerId = null;
+
+        if (state.screen !== "playing" || state.ball.state !== "aiming") return;
+
+        if (state.input.validAim) {
+          state.ball.vx = state.input.launchVx;
+          state.ball.vy = state.input.launchVy;
+          // Backspin beim Werfen für realistischen Abpraller am Brett
+          state.ball.spin = -6.5;
+          state.ball.state = "flying";
+          state.ball.resetTimer = 0;
+          sound.playThrow();
+        } else {
+          state.ball.state = "ready";
+        }
+      }
+
+      canvas.addEventListener("pointerup", releaseShot);
+      canvas.addEventListener("pointercancel", releaseShot);
+
+      /* --------------------------------------------------------------------------
+         6. PHYSIK, KOLLISIONEN & PARTIKELSYSTEM
+         -------------------------------------------------------------------------- */
+      function spawnParticles(x, y, color, count = 18, speedScale = 1) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (80 + Math.random() * 240) * speedScale;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 60,
+            size: 3 + Math.random() * 4.5,
+            color,
+            alpha: 1,
+            life: 0.45 + Math.random() * 0.4
+          });
+        }
+      }
+
+      function spawnFloatingText(x, y, text, color = "#fbbf24", scale = 1) {
+        state.floatingTexts.push({
+          x,
+          y,
+          vy: -65,
+          text,
+          color,
+          scale,
+          alpha: 1,
+          life: 1.15
+        });
+      }
+
+      // Kreis-zu-Kreis Kollision (Ball gegen linken/rechten Ringrand)
+      function resolveCircleCollision(ball, cx, cy, r, restitution = 0.72) {
+        const dx = ball.x - cx;
+        const dy = ball.y - cy;
+        const dist = Math.hypot(dx, dy);
+        const minDist = ball.radius + r;
+
+        if (dist < minDist && dist > 0.0001) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+
+          // Ball aus dem Ring herausschieben
+          const overlap = minDist - dist;
+          ball.x += nx * overlap;
+          ball.y += ny * overlap;
+
+          // Relativgeschwindigkeit entlang der Normalen reflektieren
+          const vn = ball.vx * nx + ball.vy * ny;
+          if (vn < 0) {
+            ball.vx -= (1 + restitution) * vn * nx;
+            ball.vy -= (1 + restitution) * vn * ny;
+            // Tangentialer Spin-Einfluss
+            ball.vx += -ny * ball.spin * 4;
+            ball.spin *= 0.8;
+
+            const impact = Math.min(1, Math.abs(vn) / 650);
+            if (impact > 0.12) {
+              sound.playRim(impact);
+              ball.touchedRim = true;
+            }
+          }
+        }
+      }
+
+      function updatePhysics(dt) {
+        const hoop = state.hoop;
+        const ball = state.ball;
+
+        // Korbbewegung aktualisieren
+        if (hoop.moveSpeed > 0 && state.screen === "playing") {
+          hoop.movePhase += dt * hoop.moveSpeed;
+          hoop.x = hoop.baseX + Math.sin(hoop.movePhase) * hoop.moveAmpX;
+          hoop.y = hoop.baseY + Math.cos(hoop.movePhase * 1.4) * hoop.moveAmpY;
+          syncBackboardToHoop();
+        }
+
+        // Netzschwingung abklingen lassen
+        if (hoop.netWave > 0) {
+          hoop.netWave = Math.max(0, hoop.netWave - dt * 2.4);
+        }
+
+        // Screen-Shake abklingen lassen
+        if (state.screenShake > 0) {
+          state.screenShake = Math.max(0, state.screenShake - dt * 28);
+        }
+
+        // Zeit-Modus Countdown
+        if (state.screen === "playing" && state.mode === "time") {
+          state.timeLeft -= dt;
+          const whole = Math.ceil(state.timeLeft);
+          if (whole !== state.lastWholeSecond && whole <= 5 && whole > 0) {
+            sound.playTick();
+          }
+          state.lastWholeSecond = whole;
+
+          if (state.timeLeft <= 0) {
+            state.timeLeft = 0;
+            updateHUD();
+            endGame();
+            return;
+          }
+          updateHUD();
+        }
+
+        // Ball-Flugphysik
+        if (ball.state === "flying" || ball.state === "scored") {
+          const prevY = ball.y;
+
+          // Schwerkraft & Wind anwenden
+          ball.vx += state.wind * dt;
+          ball.vy += state.gravity * dt;
+
+          ball.x += ball.vx * dt;
+          ball.y += ball.vy * dt;
+          ball.angle += ball.spin * dt;
+
+          // Schweif-Punkte für Feuerball / Bewegung aufzeichnen
+          ball.trail.push({ x: ball.x, y: ball.y });
+          if (ball.trail.length > 14) ball.trail.shift();
+
+          // Merken, ob der Ball über dem Ring war (damit nur Würfe von oben zählen)
+          if (ball.y + ball.radius < hoop.y - 4) {
+            ball.aboveRim = true;
+          }
+
+          // 1. Kollision mit dem Backboard (Brett)
+          const boardLeft = hoop.boardX;
+          const boardRight = hoop.boardX + hoop.boardWidth;
+          if (
+            ball.y + ball.radius > hoop.boardTop &&
+            ball.y - ball.radius < hoop.boardBottom
+          ) {
+            // Vorderseite des Bretts
+            if (ball.x + ball.radius > boardLeft && ball.x < boardRight && ball.vx > 0) {
+              ball.x = boardLeft - ball.radius;
+              ball.vx = -ball.vx * 0.68;
+              // Backspin zieht den Ball leicht nach unten Richtung Ring
+              ball.vy += ball.spin * 14;
+              ball.spin = -ball.spin * 0.5;
+              ball.touchedBoard = true;
+              sound.playBounce(Math.min(1, Math.abs(ball.vx) / 500));
+            }
+          }
+
+          // 2. Kollision mit linkem und rechtem Ring-Ende
+          const leftRimX = hoop.x - hoop.rimRadius;
+          const rightRimX = hoop.x + hoop.rimRadius;
+          const rimNodeR = hoop.rimThickness * 0.75;
+
+          resolveCircleCollision(ball, leftRimX, hoop.y, rimNodeR, 0.72);
+          resolveCircleCollision(ball, rightRimX, hoop.y, rimNodeR, 0.72);
+
+          // 3. Korb-Treffer-Erkennung (Ball passiert die Ring-Ebene von oben nach unten)
+          if (
+            ball.state === "flying" &&
+            ball.aboveRim &&
+            prevY <= hoop.y &&
+            ball.y > hoop.y &&
+            ball.vy > 0 &&
+            Math.abs(ball.x - hoop.x) < hoop.rimRadius - ball.radius * 0.35
+          ) {
+            handleBasketScored();
+          }
+
+          // 4. Kollision mit dem Hallenboden / Asphalt
+          if (ball.y + ball.radius >= state.floorY) {
+            ball.y = state.floorY - ball.radius;
+            if (Math.abs(ball.vy) > 95) {
+              sound.playBounce(Math.min(1, Math.abs(ball.vy) / 700));
+            }
+            ball.vy = -ball.vy * 0.66;
+            ball.vx *= 0.84;
+            ball.spin = ball.vx / ball.radius;
+          }
+
+          // 5. Seitenwände (damit der Ball nicht unsichtbar verschwindet)
+          if (ball.x - ball.radius < 0) {
+            ball.x = ball.radius;
+            ball.vx = Math.abs(ball.vx) * 0.7;
+          } else if (ball.x + ball.radius > state.width) {
+            ball.x = state.width - ball.radius;
+            ball.vx = -Math.abs(ball.vx) * 0.7;
+          }
+
+          // Prüfen, ob der Wurf beendet ist (Ball unten oder außerhalb)
+          ball.resetTimer += dt;
+          const settledOnFloor =
+            ball.y + ball.radius >= state.floorY - 2 && Math.abs(ball.vy) < 110;
+          const wayOut = ball.y > state.height + 80 || ball.resetTimer > 3.6;
+
+          if (settledOnFloor || wayOut) {
+            if (ball.state === "flying") {
+              handleShotMissed();
+            } else {
+              // Nach Treffer nächsten Ball bereitstellen
+              if (state.screen === "playing") {
+                positionBallForShot(false);
+              }
+            }
+          }
+        }
+
+        // Partikel aktualisieren
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.vy += 420 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          p.alpha = Math.max(0, p.life * 1.6);
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        // Schwebende Hinweistexte aktualisieren
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.y += ft.vy * dt;
+          ft.vy *= 0.96;
+          ft.life -= dt;
+          ft.alpha = Math.min(1, ft.life * 1.5);
+          if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+        }
+      }
+
+      function handleBasketScored() {
+        const ball = state.ball;
+        const hoop = state.hoop;
+        ball.state = "scored";
+        ball.vx *= 0.45; // Netz bremst den Ball sanft ab
+        hoop.netWave = 1.0;
+
+        state.shotsMade += 1;
+        state.streak += 1;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+
+        const isSwish = !ball.touchedRim && !ball.touchedBoard;
+        const isFireball = state.streak >= 3;
+
+        if (isSwish) state.swishCount += 1;
+
+        let points = isSwish ? 3 : 2;
+        if (isFireball) points *= 2;
+
+        state.score += points;
+        if (state.score > state.bestScore) {
+          state.bestScore = state.score;
+          saveHighScore(state.mode, state.bestScore);
+        }
+
+        // Im Zeit-Modus gibt jeder Clean Swish +2 Bonus-Sekunden!
+        if (state.mode === "time" && isSwish) {
+          state.timeLeft = Math.min(99, state.timeLeft + 2);
+          spawnFloatingText(hoop.x, hoop.y - 68, "+2 SEK!", "#38bdf8", 0.95);
+        }
+
+        // Effekte & Sounds
+        sound.playSwish(isSwish);
+        sound.playScore(state.streak, isSwish);
+        state.screenShake = isSwish ? 7 : 4;
+
+        const burstColor = isFireball ? "#f97316" : isSwish ? "#38bdf8" : "#fbbf24";
+        spawnParticles(hoop.x, hoop.y + 10, burstColor, isSwish ? 28 : 18, isSwish ? 1.2 : 0.9);
+
+        const label = isFireball
+          ? `🔥 FEUERBALL +${points}!`
+          : isSwish
+          ? `✨ SWISH! +${points}`
+          : `+${points} PUNKTE`;
+        spawnFloatingText(hoop.x, hoop.y - 38, label, burstColor, isSwish ? 1.15 : 1.0);
+
+        updateDifficulty();
+        updateHUD();
+      }
+
+      function handleShotMissed() {
+        state.streak = 0;
+
+        if (state.mode === "arcade") {
+          state.lives -= 1;
+          spawnFloatingText(state.ball.x, state.floorY - 45, "DANEBEN!", "#ef4444", 0.95);
+          updateHUD();
+
+          if (state.lives <= 0) {
+            endGame();
+            return;
+          }
+        }
+
+        if (state.screen === "playing") {
+          positionBallForShot(false);
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+         7. RENDERING (SPIELFELD, KORB, FLUGBAHN, BASKETBALL & EFFEKTE)
+         -------------------------------------------------------------------------- */
+      function drawBackground() {
+        const w = state.width;
+        const h = state.height;
+        const floorY = state.floorY;
+
+        // Abendhimmel / Streetball-Arena Gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, floorY);
+        skyGrad.addColorStop(0, "#0b1120");
+        skyGrad.addColorStop(0.55, "#1e293b");
+        skyGrad.addColorStop(1, "#334155");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, floorY);
+
+        // Stadion-Flutlichter im Hintergrund
+        const lightPositions = [w * 0.2, w * 0.8];
+        lightPositions.forEach((lx) => {
+          const glow = ctx.createRadialGradient(lx, 40, 4, lx, 60, w * 0.35);
+          glow.addColorStop(0, "rgba(251, 191, 36, 0.22)");
+          glow.addColorStop(1, "rgba(251, 191, 36, 0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, w, floorY);
+        });
+
+        // Stilisierte Skyline / Zaun-Silhouette für Tiefenwirkung
+        ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+        const buildingWidths = [55, 70, 48, 85, 62, 74, 52, 90];
+        let bx = 0;
+        let idx = 0;
+        while (bx < w) {
+          const bw = buildingWidths[idx % buildingWidths.length];
+          const bh = 70 + ((idx * 37) % 95);
+          ctx.fillRect(bx, floorY - bh, bw - 3, bh);
+          bx += bw;
+          idx++;
+        }
+
+        // Hallenboden / Street-Court Asphalt
+        const courtGrad = ctx.createLinearGradient(0, floorY, 0, h);
+        courtGrad.addColorStop(0, "#b45309");
+        courtGrad.addColorStop(0.16, "#92400e");
+        courtGrad.addColorStop(1, "#451a03");
+        ctx.fillStyle = courtGrad;
+        ctx.fillRect(0, floorY, w, h - floorY);
+
+        // Weiße Spielfeld-Linie
+        ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+        ctx.fillRect(0, floorY, w, 4);
+
+        // Dezente Drei-Punkte-Linien-Andeutung auf dem Boden
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, floorY + 24, w * 0.38, 16, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      function drawHoopBack() {
+        const hoop = state.hoop;
+
+        // Haltestange vom rechten Rand zum Backboard
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(hoop.boardX + hoop.boardWidth, hoop.y - 36, state.width - hoop.boardX, 14);
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(hoop.boardX + hoop.boardWidth, hoop.y - 36, state.width - hoop.boardX, 4);
+
+        // Backboard (Glasbrett mit weißem Rahmen & Zielrechteck)
+        ctx.save();
+        ctx.fillStyle = "rgba(226, 232, 240, 0.22)";
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(
+          hoop.boardX,
+          hoop.boardTop,
+          hoop.boardWidth,
+          hoop.boardBottom - hoop.boardTop,
+          4
+        );
+        ctx.fill();
+        ctx.stroke();
+
+        // Oranges Shooter's Square am Brett
+        ctx.fillStyle = "#f97316";
+        ctx.fillRect(hoop.boardX - 1, hoop.y - 34, 4, 34);
+
+        // Metall-Halterung zwischen Brett und Ring
+        ctx.fillStyle = "#ea580c";
+        ctx.fillRect(hoop.x + hoop.rimRadius, hoop.y - 4, 15, 9);
+        ctx.restore();
+      }
+
+      function drawHoopFrontAndNet() {
+        const hoop = state.hoop;
+        const leftX = hoop.x - hoop.rimRadius;
+        const rightX = hoop.x + hoop.rimRadius;
+        const netDepth = hoop.rimRadius * 1.28;
+        const wave = Math.sin(hoop.netWave * Math.PI * 3) * hoop.netWave * 12;
+
+        // Animiertes Netz (über dem Ball gezeichnet für echte 3D-Tiefe!)
+        ctx.save();
+        ctx.strokeStyle = "rgba(248, 250, 252, 0.88)";
+        ctx.lineWidth = 2.2;
+
+        const cols = 6;
+        const rows = 4;
+        const topWidth = hoop.rimRadius * 2;
+        const bottomWidth = hoop.rimRadius * 1.22;
+
+        function getNetPoint(col, row) {
+          const tRow = row / rows;
+          const tCol = col / cols;
+          const currWidth = topWidth * (1 - tRow) + bottomWidth * tRow;
+          const centerOffset = wave * Math.sin(tRow * Math.PI);
+          const x = hoop.x + centerOffset + (tCol - 0.5) * currWidth;
+          const y = hoop.y + tRow * netDepth - Math.abs(wave) * 0.25 * tRow;
+          return { x, y };
+        }
+
+        // Diagonale Netzmaschen
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const p1 = getNetPoint(c, r);
+            const p2 = getNetPoint(c + 1, r + 1);
+            const p3 = getNetPoint(c + 1, r);
+            const p4 = getNetPoint(c, r + 1);
+
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.moveTo(p3.x, p3.y);
+            ctx.lineTo(p4.x, p4.y);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Vorderer Korb-Ring (Rim)
+        ctx.save();
+        ctx.strokeStyle = "#ea580c";
+        ctx.lineWidth = hoop.rimThickness;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(leftX, hoop.y);
+        ctx.lineTo(rightX, hoop.y);
+        ctx.stroke();
+
+        // Glanzlicht auf dem Ring
+        ctx.strokeStyle = "#fdba74";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(leftX + 3, hoop.y - 1.5);
+        ctx.lineTo(rightX - 3, hoop.y - 1.5);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawAimTrajectory() {
+        if (state.ball.state !== "aiming" || !state.input.validAim) return;
+
+        const ball = state.ball;
+        const vx = state.input.launchVx;
+        const vy = state.input.launchVy;
+        const g = state.gravity;
+        const wind = state.wind;
+
+        ctx.save();
+        // 16 Vorschau-Punkte der Parabel zeichnen
+        for (let i = 1; i <= 16; i++) {
+          const t = i * 0.048;
+          const px = ball.x + vx * t + 0.5 * wind * t * t;
+          const py = ball.y + vy * t + 0.5 * g * t * t;
+
+          if (py > state.floorY) break;
+
+          const alpha = 1 - i / 18;
+          const radius = Math.max(2.5, 6.5 * alpha);
+
+          ctx.fillStyle = state.streak >= 3
+            ? `rgba(249, 115, 22, ${alpha * 0.9})`
+            : `rgba(251, 191, 36, ${alpha * 0.9})`;
+          ctx.beginPath();
+          ctx.arc(px, py, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawBall() {
+        const ball = state.ball;
+        const isFireball = state.streak >= 3;
+
+        // Bodenschatten
+        const heightAboveFloor = Math.max(0, state.floorY - (ball.y + ball.radius));
+        const shadowScale = Math.max(0.25, 1 - heightAboveFloor / 520);
+        ctx.fillStyle = `rgba(0, 0, 0, ${0.35 * shadowScale})`;
+        ctx.beginPath();
+        ctx.ellipse(
+          ball.x,
+          state.floorY + 3,
+          ball.radius * shadowScale,
+          ball.radius * 0.28 * shadowScale,
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+
+        // Feuerball-Schweif bei Trefferserie >= 3
+        if (ball.trail.length > 1 && (isFireball || ball.state === "flying")) {
+          for (let i = 0; i < ball.trail.length; i++) {
+            const pt = ball.trail[i];
+            const ratio = (i + 1) / ball.trail.length;
+            ctx.fillStyle = isFireball
+              ? `rgba(249, 115, 22, ${ratio * 0.42})`
+              : `rgba(255, 255, 255, ${ratio * 0.14})`;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, ball.radius * ratio * (isFireball ? 0.95 : 0.65), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Basketball-Körper
+        ctx.save();
+        ctx.translate(ball.x, ball.y);
+        ctx.rotate(ball.angle);
+
+        // 3D-Schattierung des Balls
+        const ballGrad = ctx.createRadialGradient(
+          -ball.radius * 0.3,
+          -ball.radius * 0.3,
+          ball.radius * 0.15,
+          0,
+          0,
+          ball.radius
+        );
+        if (isFireball) {
+          ballGrad.addColorStop(0, "#fef08a");
+          ballGrad.addColorStop(0.45, "#f97316");
+          ballGrad.addColorStop(1, "#9a3412");
+        } else {
+          ballGrad.addColorStop(0, "#fb923c");
+          ballGrad.addColorStop(0.55, "#ea580c");
+          ballGrad.addColorStop(1, "#7c2d12");
+        }
+
+        ctx.fillStyle = ballGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, ball.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Schwarze Basketball-Rillen
+        ctx.strokeStyle = "rgba(24, 24, 27, 0.78)";
+        ctx.lineWidth = 2;
+
+        // Horizontale & vertikale Mittellinie
+        ctx.beginPath();
+        ctx.moveTo(-ball.radius, 0);
+        ctx.lineTo(ball.radius, 0);
+        ctx.moveTo(0, -ball.radius);
+        ctx.lineTo(0, ball.radius);
+        ctx.stroke();
+
+        // Gebogene Seitenlinien
+        ctx.beginPath();
+        ctx.arc(-ball.radius * 0.72, 0, ball.radius * 0.78, -Math.PI * 0.38, Math.PI * 0.38);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(ball.radius * 0.72, 0, ball.radius * 0.78, Math.PI * 0.62, Math.PI * 1.38);
+        ctx.stroke();
+
+        // Außenkontur
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, ball.radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Pulsierender Touch-Indikator, wenn der Ball bereit liegt
+        if (ball.state === "ready" && state.screen === "playing") {
+          const pulse = 1 + Math.sin(performance.now() / 240) * 0.12;
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, (ball.radius + 9) * pulse, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      function drawStatusIndicators() {
+        // Combo / Feuerball-Anzeige unterhalb des HUDs
+        if (state.streak >= 2 && state.screen === "playing") {
+          ctx.save();
+          const text = state.streak >= 3
+            ? `🔥 FEUERBALL-SERIE x${state.streak} (2x PUNKTE)`
+            : `⚡ SERIE x${state.streak}`;
+          ctx.font = "800 13px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = state.streak >= 3 ? "#fb923c" : "#fbbf24";
+          ctx.fillText(text, state.width * 0.5, 86);
+          ctx.restore();
+        }
+
+        // Wind-Anzeige im Arcade-Modus
+        if (state.mode === "arcade" && state.wind !== 0 && state.screen === "playing") {
+          ctx.save();
+          const dir = state.wind > 0 ? "→→" : "←←";
+          const strength = Math.round(Math.abs(state.wind) / 20);
+          ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillText(`💨 WIND ${dir} (${strength})`, state.width * 0.5, 106);
+          ctx.restore();
+        }
+      }
+
+      function drawEffects() {
+        // Partikel
+        state.particles.forEach((p) => {
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Schwebende Punktetexte
+        state.floatingTexts.forEach((ft) => {
+          ctx.save();
+          ctx.globalAlpha = ft.alpha;
+          ctx.font = `900 ${Math.round(18 * ft.scale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.9)";
+          ctx.lineWidth = 4;
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        });
+      }
+
+      function render() {
+        ctx.save();
+        if (state.screenShake > 0) {
+          const sx = (Math.random() - 0.5) * state.screenShake;
+          const sy = (Math.random() - 0.5) * state.screenShake;
+          ctx.translate(sx, sy);
+        }
+
+        drawBackground();
+        drawHoopBack();
+        drawAimTrajectory();
+        drawBall();
+        drawHoopFrontAndNet();
+        drawStatusIndicators();
+        drawEffects();
+
+        ctx.restore();
+      }
+
+      /* --------------------------------------------------------------------------
+         8. HAUPTSCHLEIFE (GAME LOOP) & UI EVENT-LISTENER
+         -------------------------------------------------------------------------- */
+      let lastTime = 0;
+
+      function gameLoop(timestamp) {
+        if (!lastTime) lastTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+        lastTime = timestamp;
+
+        if (state.screen === "playing") {
+          updatePhysics(dt);
+        }
+        render();
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      // UI Button Events
+      modeTimeBtn.addEventListener("click", () => selectMode("time"));
+      modeArcadeBtn.addEventListener("click", () => selectMode("arcade"));
+      startBtn.addEventListener("click", startGame);
+      pauseBtn.addEventListener("click", pauseGame);
+      resumeBtn.addEventListener("click", resumeGame);
+      restartFromPauseBtn.addEventListener("click", startGame);
+      menuFromPauseBtn.addEventListener("click", showMainMenu);
+      playAgainBtn.addEventListener("click", startGame);
+      menuFromOverBtn.addEventListener("click", showMainMenu);
+
+      soundBtn.addEventListener("click", () => {
+        sound.unlock();
+        const isMuted = sound.toggleMute();
+        soundIconOn.style.display = isMuted ? "none" : "block";
+        soundIconOff.style.display = isMuted ? "block" : "none";
+      });
+
+      // Automatisches Pausieren, wenn der Tab oder die App auf dem Smartphone gewechselt wird
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && state.screen === "playing") {
+          pauseGame();
+        }
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      // Initialisierung beim Laden
+      window.addEventListener("load", () => {
+        resizeCanvas();
+        updateHUD();
+        requestAnimationFrame(gameLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
