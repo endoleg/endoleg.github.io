@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>C64 50m Schwimmen</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: 'Press Start 2P', monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+    image-rendering: pixelated;
+  }
+  #wrapper {
+    border: 8px solid #6c6c6c;
+    background: #000;
+    box-shadow: 0 0 0 4px #000, 0 0 0 8px #a0a0a0;
+  }
+  canvas {
+    display: block;
+    background: #004c7f;
+    image-rendering: pixelated;
+  }
+  #ui {
+    width: 640px;
+    background: #000;
+    color: #a0a0a0;
+    padding: 8px 12px;
+    font-size: 10px;
+    display: flex;
+    justify-content: space-between;
+    border-top: 4px solid #6c6c6c;
+  }
+  #info {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 11px;
+    color: #a0a0a0;
+    line-height: 1.6;
+  }
+  .c64 { color: #6c6c6c; }
+</style>
+</head>
+<body>
+
+<div id="wrapper">
+  <canvas id="game" width="640" height="360"></canvas>
+  <div id="ui">
+    <span id="dist">0.0 m</span>
+    <span id="time">00:00.00</span>
+    <span id="best">BEST: --:--.--</span>
+  </div>
+</div>
+
+<div id="info">
+  <div class="c64">COMMODORE 64 • 50m FREISTIL</div>
+  <div>SPACE / KLICK = Schwimmzug</div>
+  <div>Je besser der Takt, desto schneller</div>
+</div>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+// === C64 Palette ===
+const C64 = {
+  black: '#000000',
+  white: '#ffffff',
+  red: '#880000',
+  cyan: '#aaffee',
+  purple: '#cc44cc',
+  green: '#00cc55',
+  blue: '#0000aa',
+  yellow: '#eeee77',
+  orange: '#dd8855',
+  brown: '#664400',
+  lred: '#ff7777',
+  dgrey: '#333333',
+  mgrey: '#777777',
+  lgreen: '#aaff66',
+  lblue: '#0088ff',
+  lgrey: '#bbbbbb'
+};
+
+// === State ===
+let state = 'title'; // title | playing | finished
+let distance = 0;          // meters
+const GOAL = 50;
+let time = 0;              // ms
+let lastTime = 0;
+let strokePower = 0;
+let strokeCooldown = 0;
+let swimmerY = 180;
+let swimmerFrame = 0;
+let waterOffset = 0;
+let bubbles = [];
+let bestTime = localStorage.getItem('c64_swim_best') || null;
+
+const keys = {};
+
+// === Input ===
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    doStroke();
+  }
+});
+window.addEventListener('keyup', e => keys[e.code] = false);
+canvas.addEventListener('mousedown', doStroke);
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  doStroke();
+});
+
+function doStroke() {
+  if (state === 'title') {
+    startGame();
+    return;
+  }
+  if (state !== 'playing') return;
+  if (strokeCooldown > 0) return;
+
+  // Timing window – better timing = more power
+  const ideal = 18;
+  const diff = Math.abs(strokeCooldown + ideal);
+  let power = 1.8;
+  if (diff < 4) power = 3.4;
+  else if (diff < 8) power = 2.6;
+
+  strokePower = Math.min(strokePower + power, 6);
+  strokeCooldown = 22;
+  swimmerFrame = 0;
+
+  // bubbles
+  for (let i = 0; i < 5; i++) {
+    bubbles.push({
+      x: 90 + Math.random() * 20,
+      y: swimmerY + 10 + Math.random() * 20,
+      vx: -1 - Math.random() * 2,
+      vy: -0.5 - Math.random(),
+      life: 40 + Math.random() * 30
+    });
+  }
+}
+
+function startGame() {
+  state = 'playing';
+  distance = 0;
+  time = 0;
+  strokePower = 0;
+  strokeCooldown = 0;
+  bubbles = [];
+  lastTime = performance.now();
+}
+
+function finish() {
+  state = 'finished';
+  if (!bestTime || time < bestTime) {
+    bestTime = time;
+    localStorage.setItem('c64_swim_best', bestTime);
+  }
+}
+
+// === Draw helpers ===
+function drawPixelRect(x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
+}
+
+function drawSwimmer(x, y, frame) {
+  // body
+  drawPixelRect(x, y, 18, 10, C64.lblue);
+  // head
+  drawPixelRect(x + 16, y - 4, 8, 8, C64.orange);
+  // arm (animated)
+  if (frame < 6) {
+    drawPixelRect(x + 4, y - 6, 12, 4, C64.lblue); // arm forward
+  } else {
+    drawPixelRect(x - 4, y + 2, 12, 4, C64.lblue); // arm back
+  }
+  // legs
+  drawPixelRect(x - 6, y + 6, 10, 4, C64.lblue);
+  drawPixelRect(x - 10, y + 8, 8, 3, C64.lblue);
+}
+
+function drawWater() {
+  // water surface lines
+  for (let i = 0; i < 40; i++) {
+    const y = 40 + (i * 8 + waterOffset) % 320;
+    ctx.fillStyle = i % 2 === 0 ? '#0066aa' : '#005599';
+    ctx.fillRect(0, y, 640, 4);
+  }
+  // lane line
+  ctx.fillStyle = C64.white;
+  for (let x = 0; x < 640; x += 32) {
+    ctx.fillRect(x, 175, 16, 3);
+  }
+}
+
+function drawBubbles() {
+  bubbles.forEach(b => {
+    ctx.fillStyle = C64.cyan;
+    ctx.fillRect(b.x, b.y, 3, 3);
+  });
+}
+
+function drawUI() {
+  document.getElementById('dist').textContent = distance.toFixed(1) + ' m';
+  const t = (time / 1000).toFixed(2).padStart(5, '0');
+  document.getElementById('time').textContent = t.replace('.', ':');
+  if (bestTime) {
+    const bt = (bestTime / 1000).toFixed(2).padStart(5, '0');
+    document.getElementById('best').textContent = 'BEST: ' + bt.replace('.', ':');
+  }
+}
+
+function drawTitle() {
+  ctx.fillStyle = C64.black;
+  ctx.fillRect(0, 0, 640, 360);
+
+  ctx.fillStyle = C64.lblue;
+  ctx.font = '16px "Press Start 2P"';
+  ctx.textAlign = 'center';
+  ctx.fillText('COMMODORE 64', 320, 90);
+
+  ctx.fillStyle = C64.yellow;
+  ctx.font = '22px "Press Start 2P"';
+  ctx.fillText('50m FREISTIL', 320, 140);
+
+  ctx.fillStyle = C64.white;
+  ctx.font = '12px "Press Start 2P"';
+  ctx.fillText('SPACE / KLICK ZUM START', 320, 220);
+
+  ctx.fillStyle = C64.mgrey;
+  ctx.font = '10px "Press Start 2P"';
+  ctx.fillText('Timing der Zuege ist entscheidend!', 320, 270);
+}
+
+function drawFinished() {
+  ctx.fillStyle = 'rgba(0,0,0,0.75)';
+  ctx.fillRect(0, 0, 640, 360);
+
+  ctx.fillStyle = C64.yellow;
+  ctx.font = '18px "Press Start 2P"';
+  ctx.textAlign = 'center';
+  ctx.fillText('ZIEL ERREICHT!', 320, 120);
+
+  ctx.fillStyle = C64.white;
+  ctx.font = '14px "Press Start 2P"';
+  const t = (time / 1000).toFixed(2);
+  ctx.fillText('ZEIT: ' + t + ' s', 320, 180);
+
+  if (bestTime && time <= bestTime) {
+    ctx.fillStyle = C64.lgreen;
+    ctx.fillText('NEUER REKORD!', 320, 220);
+  }
+
+  ctx.fillStyle = C64.cyan;
+  ctx.font = '11px "Press Start 2P"';
+  ctx.fillText('SPACE / KLICK = NOCHMAL', 320, 290);
+}
+
+// === Main loop ===
+function update(dt) {
+  if (state !== 'playing') return;
+
+  time += dt;
+  waterOffset += 0.4;
+
+  // friction
+  strokePower *= 0.985;
+  if (strokePower < 0.05) strokePower = 0;
+
+  distance += strokePower * 0.045;
+  if (distance >= GOAL) {
+    distance = GOAL;
+    finish();
+  }
+
+  if (strokeCooldown > 0) strokeCooldown--;
+
+  // animate swimmer
+  if (strokePower > 0.3) {
+    swimmerFrame = (swimmerFrame + 0.3) % 12;
+  }
+
+  // bubbles
+  bubbles.forEach(b => {
+    b.x += b.vx;
+    b.y += b.vy;
+    b.life--;
+  });
+  bubbles = bubbles.filter(b => b.life > 0);
+}
+
+function render() {
+  if (state === 'title') {
+    drawTitle();
+    return;
+  }
+
+  // background
+  ctx.fillStyle = '#003366';
+  ctx.fillRect(0, 0, 640, 360);
+
+  drawWater();
+  drawBubbles();
+
+  // swimmer
+  const bob = Math.sin(Date.now() / 200) * 3;
+  drawSwimmer(70, swimmerY + bob, swimmerFrame);
+
+  // progress bar
+  ctx.fillStyle = C64.dgrey;
+  ctx.fillRect(40, 20, 560, 12);
+  ctx.fillStyle = C64.lgreen;
+  ctx.fillRect(40, 20, (distance / GOAL) * 560, 12);
+  ctx.strokeStyle = C64.white;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(40, 20, 560, 12);
+
+  // finish line
+  if (distance > 40) {
+    ctx.fillStyle = C64.yellow;
+    ctx.fillRect(580, 60, 6, 240);
+  }
+
+  if (state === 'finished') {
+    drawFinished();
+  }
+
+  drawUI();
+}
+
+function loop(now) {
+  const dt = now - lastTime;
+  lastTime = now;
+
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+// start
+lastTime = performance.now();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
