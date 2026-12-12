@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Wurfanalyse · Aufnahme & Zeitlupe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121a2b;
+      --panel2: #1a2438;
+      --border: #2a3650;
+      --text: #e8eefc;
+      --muted: #8b9bb8;
+      --accent: #3b82f6;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #eab308;
+      --orange: #f97316;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.4;
+    }
+    header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; }
+    header h1 span { color: var(--accent); }
+    .badge {
+      font-size: 0.7rem;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--muted);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 12px;
+      padding: 12px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .video-panel {
+      background: var(--panel);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .video-wrap {
+      position: relative;
+      background: #000;
+      aspect-ratio: 16/10;
+      max-height: 70vh;
+    }
+    #video, #canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    #canvas { pointer-events: none; }
+    .overlay {
+      position: absolute;
+      top: 10px; left: 10px;
+      background: rgba(11,18,32,0.8);
+      backdrop-filter: blur(6px);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      z-index: 5;
+      max-width: 75%;
+    }
+    .rec-badge {
+      position: absolute;
+      top: 10px; right: 10px;
+      background: var(--red);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      display: none;
+      z-index: 5;
+    }
+    .rec-badge.on { display: block; }
+    .loading {
+      position: absolute;
+      inset: 0;
+      background: rgba(11,18,32,0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 20;
+      text-align: center;
+      padding: 16px;
+    }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+
+    .bar {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--panel2);
+    }
+    .bar input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .controls {
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      border-top: 1px solid var(--border);
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.secondary {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.danger { background: var(--red); }
+    button.success { background: var(--green); }
+    button[aria-pressed="true"] {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    .seg {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .seg button {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      font-size: 0.78rem;
+    }
+    .seg button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      outline: none;
+    }
+    .status {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .status.ok { color: var(--green); }
+
+    .side { display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .card h2 {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .metric {
+      background: var(--panel2);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .metric .l { font-size: 0.68rem; color: var(--muted); }
+    .metric .v {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+    label.opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+      cursor: pointer;
+    }
+    label.opt input { width: 18px; height: 18px; accent-color: var(--accent); }
+    select, input[type=number] {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .footer {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 12px 16px 20px;
+      opacity: 0.75;
+    }
+    .toast {
+      position: fixed;
+      left: 12px; right: 12px;
+      bottom: 16px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 11px 14px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+      z-index: 50;
+      display: none;
+    }
+    .toast.on { display: block; }
+    .empty-hint {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #9aa8c4;
+      text-align: center;
+      padding: 20px;
+      font-size: 0.9rem;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .empty-hint.hide { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Wurfanalyse <span>· Zeitlupe & Winkel</span></h1>
+    <div class="badge">Lokal · Pose · keine Bewertung</div>
+  </header>
+
+  <div class="layout">
+    <div class="video-panel">
+      <div class="video-wrap" id="wrap">
+        <video id="video" playsinline muted></video>
+        <canvas id="canvas"></canvas>
+        <div class="overlay" id="overlay">Bereit</div>
+        <div class="rec-badge" id="recBadge">● REC</div>
+        <div class="empty-hint" id="emptyHint">Kamera starten oder Video wählen</div>
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <div id="loadText">Lade Pose-Modell…</div>
+          <div style="font-size:0.75rem;color:var(--muted)">~9 MB, einmalig</div>
+        </div>
+      </div>
+      <div class="bar">
+        <input type="range" id="seek" min="0" max="1000" value="0" disabled />
+        <div class="time-row">
+          <span id="clock">0:00.00</span>
+          <span id="dur">/ 0:00.00</span>
+        </div>
+      </div>
+      <div class="controls">
+        <button type="button" id="btnCam" class="secondary">Kamera</button>
+        <button type="button" id="btnFlip" class="secondary" disabled>Wechseln</button>
+        <button type="button" id="btnRec" class="danger" disabled>Aufnahme</button>
+        <button type="button" id="btnUpload" class="secondary">Video laden</button>
+        <input type="file" id="fileIn" accept="video/*" hidden />
+        <button type="button" id="btnPlay" class="secondary" disabled>Abspielen</button>
+        <button type="button" id="btnPose" class="success" disabled>Skelett an</button>
+        <span class="status" id="status">Modell lädt…</span>
+      </div>
+      <div class="controls" style="padding-top:0">
+        <span style="font-size:0.75rem;color:var(--muted)">Tempo</span>
+        <div class="seg" id="speeds">
+          <button type="button" data-s="0.1">0,1×</button>
+          <button type="button" data-s="0.25" aria-pressed="true">0,25×</button>
+          <button type="button" data-s="0.5">0,5×</button>
+          <button type="button" data-s="1">1×</button>
+        </div>
+        <span style="font-size:0.75rem;color:var(--muted);margin-left:6px">Bild</span>
+        <button type="button" id="btnBack" class="secondary" disabled>◀</button>
+        <button type="button" id="btnFwd" class="secondary" disabled>▶</button>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>Winkel & Maße (live)</h2>
+        <div class="metrics">
+          <div class="metric"><div class="l">Ellbogen</div><div class="v" id="mElbow">—</div></div>
+          <div class="metric"><div class="l">Knie</div><div class="v" id="mKnee">—</div></div>
+          <div class="metric"><div class="l">Körperneigung</div><div class="v" id="mLean">—</div></div>
+          <div class="metric"><div class="l">Hand über Schulter</div><div class="v" id="mHand">—</div></div>
+          <div class="metric"><div class="l">Hüft-Tiefe (Dip)</div><div class="v" id="mDip">—</div></div>
+          <div class="metric"><div class="l">Phase</div><div class="v" id="mPhase">—</div></div>
+        </div>
+        <div class="row">
+          <label style="font-size:0.78rem;color:var(--muted)">Wurfhand
+            <select id="handSel">
+              <option value="auto">auto</option>
+              <option value="R">rechts</option>
+              <option value="L">links</option>
+            </select>
+          </label>
+        </div>
+        <label class="opt"><input type="checkbox" id="angOn" checked /> Winkel am Skelett anzeigen</label>
+        <div class="hint">2D-Schätzung aus einer Kamera – keine Zielwerte. Gleiche Kameraposition zum Vergleichen nutzen.</div>
+      </div>
+
+      <div class="card">
+        <h2>Markierungen (nur Navigation)</h2>
+        <div class="seg" id="markBtns">
+          <button type="button" data-l="Start">Start</button>
+          <button type="button" data-l="Tiefpunkt">Tiefpunkt</button>
+          <button type="button" data-l="Release">Release</button>
+          <button type="button" data-l="Landung">Landung</button>
+        </div>
+        <ul id="marks" style="list-style:none;margin-top:8px;font-size:0.82rem"></ul>
+        <div class="row">
+          <button type="button" id="btnClrMarks" class="secondary">Marker löschen</button>
+        </div>
+        <div class="hint">Bild anhalten, Marker setzen, tippen zum Springen. Keine Bewertung.</div>
+      </div>
+
+      <div class="card">
+        <h2>Speichern</h2>
+        <div class="row">
+          <button type="button" id="btnSaveVid" class="secondary" disabled>Video speichern</button>
+          <button type="button" id="btnShot" class="secondary" disabled>Standbild</button>
+        </div>
+        <div class="hint">Browser-Aufnahmen liegen nur im Speicher – vor dem Schließen sichern.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Aufnahme oder Upload · Zeitlupe · Pose-Winkel. Alles lokal im Browser, kein Upload. Kein Bewertungsbogen.
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const overlay = document.getElementById("overlay");
+    const loading = document.getElementById("loading");
+    const statusEl = document.getElementById("status");
+    const seek = document.getElementById("seek");
+    const emptyHint = document.getElementById("emptyHint");
+    const recBadge = document.getElementById("recBadge");
+
+    let PoseLandmarker, FilesetResolver, DrawingUtils;
+    let poseLandmarker = null;
+    let drawingUtils = null;
+    let poseOn = false;
+    let camStream = null;
+    let facing = "environment";
+    let recorder = null;
+    let recChunks = [];
+    let recordedBlob = null;
+    let lastVideoTime = -1;
+    let rafId = 0;
+    let seeking = false;
+    let markers = [];
+    let frameStep = 1 / 30;
+
+    const LM = {
+      NOSE: 0,
+      L_SHOULDER: 11, R_SHOULDER: 12,
+      L_ELBOW: 13, R_ELBOW: 14,
+      L_WRIST: 15, R_WRIST: 16,
+      L_HIP: 23, R_HIP: 24,
+      L_KNEE: 25, R_KNEE: 26,
+      L_ANKLE: 27, R_ANKLE: 28
+    };
+
+    // Phase-Hilfen
+    let phase = "—";
+    let maxWristY = 0;
+    let minWristY = 1;
+    let baselineHipY = null;
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("on");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.remove("on"), 2400);
+    }
+
+    function fmt(s) {
+      if (!isFinite(s) || s < 0) s = 0;
+      const m = Math.floor(s / 60);
+      const sec = s - m * 60;
+      return m + ":" + sec.toFixed(2).padStart(5, "0");
+    }
+
+    function updateClock() {
+      document.getElementById("clock").textContent = fmt(video.currentTime || 0);
+      if (video.duration && isFinite(video.duration)) {
+        document.getElementById("dur").textContent = "/ " + fmt(video.duration);
+        if (!seeking) {
+          seek.value = Math.round((video.currentTime / video.duration) * 1000);
+        }
+      } else {
+        document.getElementById("dur").textContent = "/ —";
+      }
+    }
+
+    function hasMedia() {
+      return !!(video.srcObject || (video.src && video.readyState >= 1));
+    }
+
+    function setMediaUI(on) {
+      document.getElementById("btnPlay").disabled = !on;
+      document.getElementById("btnPose").disabled = !on || !poseLandmarker;
+      document.getElementById("btnBack").disabled = !on;
+      document.getElementById("btnFwd").disabled = !on;
+      document.getElementById("btnSaveVid").disabled = !on && !recordedBlob;
+      document.getElementById("btnShot").disabled = !on;
+      seek.disabled = !on || !!video.srcObject;
+      emptyHint.classList.toggle("hide", on);
+    }
+
+    // ---------- MediaPipe ----------
+    async function loadPose() {
+      try {
+        document.getElementById("loadText").textContent = "Lade MediaPipe…";
+        const vision = await import(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"
+        );
+        PoseLandmarker = vision.PoseLandmarker;
+        FilesetResolver = vision.FilesetResolver;
+        DrawingUtils = vision.DrawingUtils;
+
+        document.getElementById("loadText").textContent = "Lade Pose Full (~9 MB)…";
+        const fileset = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+        poseLandmarker = await PoseLandmarker.createFromOptions(fileset, {
+          baseOptions: {
+            modelAssetPath:
+              "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numPoses: 1,
+          minPoseDetectionConfidence: 0.5,
+          minPosePresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        });
+        drawingUtils = new DrawingUtils(ctx);
+        loading.classList.add("hidden");
+        statusEl.textContent = "Modell bereit";
+        statusEl.className = "status ok";
+        if (hasMedia()) document.getElementById("btnPose").disabled = false;
+      } catch (err) {
+        console.error(err);
+        document.getElementById("loadText").innerHTML =
+          "Modell-Fehler.<br><small>" + (err.message || err) +
+          "</small><br>Über lokalen Server öffnen (npx serve).";
+        statusEl.textContent = "Fehler";
+      }
+    }
+
+    function angleDeg(a, b, c) {
+      const ab = { x: a.x - b.x, y: a.y - b.y };
+      const cb = { x: c.x - b.x, y: c.y - b.y };
+      const dot = ab.x * cb.x + ab.y * cb.y;
+      const cross = ab.x * cb.y - ab.y * cb.x;
+      return Math.abs((Math.atan2(cross, dot) * 180) / Math.PI);
+    }
+
+    function leanDeg(lS, rS, lH, rH) {
+      const ms = { x: (lS.x + rS.x) / 2, y: (lS.y + rS.y) / 2 };
+      const mh = { x: (lH.x + rH.x) / 2, y: (lH.y + rH.y) / 2 };
+      return (Math.atan2(ms.x - mh.x, -(ms.y - mh.y)) * 180) / Math.PI;
+    }
+
+    function pickHand(lm) {
+      const mode = document.getElementById("handSel").value;
+      const R = {
+        side: "R",
+        shoulder: lm[LM.R_SHOULDER],
+        elbow: lm[LM.R_ELBOW],
+        wrist: lm[LM.R_WRIST],
+        hip: lm[LM.R_HIP],
+        knee: lm[LM.R_KNEE],
+        ankle: lm[LM.R_ANKLE]
+      };
+      const L = {
+        side: "L",
+        shoulder: lm[LM.L_SHOULDER],
+        elbow: lm[LM.L_ELBOW],
+        wrist: lm[LM.L_WRIST],
+        hip: lm[LM.L_HIP],
+        knee: lm[LM.L_KNEE],
+        ankle: lm[LM.L_ANKLE]
+      };
+      if (mode === "R") return R;
+      if (mode === "L") return L;
+      if (R.wrist.visibility > 0.4 && L.wrist.visibility > 0.4) {
+        return R.wrist.y < L.wrist.y ? R : L;
+      }
+      return R.wrist.visibility > L.wrist.visibility ? R : L;
+    }
+
+    function drawAngleArc(ctx, b, a, c, r, color) {
+      const angA = Math.atan2(a.y - b.y, a.x - b.x);
+      const angC = Math.atan2(c.y - b.y, c.x - b.x);
+      let start = angA;
+      let end = angC;
+      let delta = end - start;
+      while (delta <= -Math.PI) delta += 2 * Math.PI;
+      while (delta > Math.PI) delta -= 2 * Math.PI;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, r, start, start + delta, delta < 0);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function onPose(result) {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+      if (video.readyState >= 2) ctx.drawImage(video, 0, 0, w, h);
+
+      if (!result || !result.landmarks || !result.landmarks.length) {
+        overlay.textContent = "Keine Pose";
+        ctx.restore();
+        return;
+      }
+      const lm = result.landmarks[0];
+      if (drawingUtils && PoseLandmarker) {
+        drawingUtils.drawConnectors(lm, PoseLandmarker.POSE_CONNECTIONS, {
+          color: "#22c55e",
+          lineWidth: 3
+        });
+        drawingUtils.drawLandmarks(lm, {
+          color: "#3b82f6",
+          fillColor: "#22c55e",
+          radius: 3.5,
+          lineWidth: 1
+        });
+      }
+
+      const hand = pickHand(lm);
+      const elbowA = angleDeg(hand.shoulder, hand.elbow, hand.wrist);
+      const kneeA = angleDeg(hand.hip, hand.knee, hand.ankle);
+      const lean = leanDeg(
+        lm[LM.L_SHOULDER], lm[LM.R_SHOULDER],
+        lm[LM.L_HIP], lm[LM.R_HIP]
+      );
+
+      // Hand über Schulter (positiv = Hand höher als Schulter)
+      const handOver = (hand.shoulder.y - hand.wrist.y) * h;
+      // Dip: relative Hüftbewegung
+      const hipY = (lm[LM.L_HIP].y + lm[LM.R_HIP].y) / 2;
+      if (baselineHipY == null) baselineHipY = hipY;
+      const dipPx = Math.max(0, (hipY - baselineHipY) * h);
+
+      // einfache Phase
+      const wy = hand.wrist.y;
+      if (wy > maxWristY) maxWristY = wy;
+      if (wy < minWristY) minWristY = wy;
+      if (wy > 0.55 && hand.wrist.visibility > 0.4) phase = "Dip";
+      else if (hand.wrist.y < hand.shoulder.y - 0.02) phase = "Release / oben";
+      else if (hand.wrist.y < 0.5) phase = "Rise";
+      else phase = "Bereit";
+
+      document.getElementById("mElbow").textContent = elbowA.toFixed(0) + "°";
+      document.getElementById("mKnee").textContent = kneeA.toFixed(0) + "°";
+      document.getElementById("mLean").textContent = lean.toFixed(0) + "°";
+      document.getElementById("mHand").textContent =
+        handOver > 0 ? "+" + handOver.toFixed(0) + " px" : handOver.toFixed(0) + " px";
+      document.getElementById("mDip").textContent = dipPx.toFixed(0) + " px";
+      document.getElementById("mPhase").textContent = phase;
+
+      // Winkel am Bild
+      if (document.getElementById("angOn").checked) {
+        const toP = (p) => ({ x: p.x * w, y: p.y * h });
+        const sh = toP(hand.shoulder);
+        const el = toP(hand.elbow);
+        const wr = toP(hand.wrist);
+        const hp = toP(hand.hip);
+        const kn = toP(hand.knee);
+        const an = toP(hand.ankle);
+
+        drawAngleArc(ctx, el, sh, wr, 22, "#f97316");
+        drawAngleArc(ctx, kn, hp, an, 22, "#22d3ee");
+
+        ctx.fillStyle = "#f97316";
+        ctx.font = "bold 13px Inter, system-ui";
+        ctx.fillText(elbowA.toFixed(0) + "°", el.x + 14, el.y - 8);
+        ctx.fillStyle = "#22d3ee";
+        ctx.fillText(kneeA.toFixed(0) + "°", kn.x + 14, kn.y - 8);
+
+        // Wurfhand markieren
+        ctx.beginPath();
+        ctx.arc(wr.x, wr.y, 9, 0, Math.PI * 2);
+        ctx.strokeStyle = "#f97316";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      overlay.textContent =
+        "Hand " + hand.side + " · " + phase + " · Ellbogen " + elbowA.toFixed(0) + "°";
+      ctx.restore();
+    }
+
+    function detectLoop() {
+      if (!poseOn || !poseLandmarker) return;
+      const now = performance.now();
+      if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+        lastVideoTime = video.currentTime;
+        try {
+          const res = poseLandmarker.detectForVideo(video, now);
+          onPose(res);
+        } catch (e) {
+          console.warn(e);
+        }
+      } else if (video.paused && poseOn) {
+        // still draw last frame pose if paused after seek
+        try {
+          const res = poseLandmarker.detectForVideo(video, now);
+          onPose(res);
+        } catch (e) {}
+      }
+      updateClock();
+      rafId = requestAnimationFrame(detectLoop);
+    }
+
+    function startPose() {
+      if (!poseLandmarker || !hasMedia()) return;
+      poseOn = true;
+      document.getElementById("btnPose").textContent = "Skelett aus";
+      lastVideoTime = -1;
+      baselineHipY = null;
+      maxWristY = 0;
+      minWristY = 1;
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(detectLoop);
+    }
+
+    function stopPose() {
+      poseOn = false;
+      document.getElementById("btnPose").textContent = "Skelett an";
+      cancelAnimationFrame(rafId);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // ---------- Kamera / Aufnahme ----------
+    async function startCam() {
+      stopRec();
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: facing,
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        });
+        video.srcObject = camStream;
+        video.src = "";
+        await video.play();
+        canvas.width = video.videoWidth || 1280;
+        canvas.height = video.videoHeight || 720;
+        document.getElementById("btnFlip").disabled = false;
+        document.getElementById("btnRec").disabled = false;
+        document.getElementById("btnRec").textContent = "Aufnahme";
+        setMediaUI(true);
+        statusEl.textContent = "Kamera aktiv";
+        statusEl.className = "status ok";
+        if (poseOn) startPose();
+        toast("Kamera gestartet");
+      } catch (err) {
+        toast("Kamera: " + (err.message || err));
+      }
+    }
+
+    function stopCam() {
+      stopRec();
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+      }
+      video.srcObject = null;
+      document.getElementById("btnFlip").disabled = true;
+      document.getElementById("btnRec").disabled = true;
+    }
+
+    function stopRec() {
+      if (recorder && recorder.state !== "inactive") {
+        try { recorder.stop(); } catch (e) {}
+      }
+      recorder = null;
+      recBadge.classList.remove("on");
+    }
+
+    function startRec() {
+      if (!camStream) return toast("Zuerst Kamera starten");
+      recChunks = [];
+      recordedBlob = null;
+      try {
+        const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+          ? "video/webm;codecs=vp9"
+          : MediaRecorder.isTypeSupported("video/webm")
+            ? "video/webm"
+            : "";
+        recorder = new MediaRecorder(camStream, mime ? { mimeType: mime } : undefined);
+      } catch (e) {
+        try { recorder = new MediaRecorder(camStream); }
+        catch (e2) { return toast("Aufnahme nicht möglich"); }
+      }
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size) recChunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        recBadge.classList.remove("on");
+        document.getElementById("btnRec").textContent = "Aufnahme";
+        if (!recChunks.length) return;
+        recordedBlob = new Blob(recChunks, { type: recChunks[0].type || "video/webm" });
+        const url = URL.createObjectURL(recordedBlob);
+        // Umschalten von Live auf Aufnahme
+        if (camStream) {
+          camStream.getTracks().forEach((t) => t.stop());
+          camStream = null;
+        }
+        video.srcObject = null;
+        video.src = url;
+        video.onloadedmetadata = () => {
+          canvas.width = video.videoWidth || 640;
+          canvas.height = video.videoHeight || 360;
+          video.currentTime = 0;
+          setMediaUI(true);
+          document.getElementById("btnSaveVid").disabled = false;
+          document.getElementById("btnFlip").disabled = true;
+          document.getElementById("btnRec").disabled = true;
+          toast("Aufnahme bereit – Zeitlupe nutzen");
+        };
+      };
+      recorder.start(200);
+      recBadge.classList.add("on");
+      document.getElementById("btnRec").textContent = "Stopp";
+      toast("Aufnahme läuft");
+    }
+
+    // ---------- Marker ----------
+    function renderMarks() {
+      const ul = document.getElementById("marks");
+      if (!markers.length) {
+        ul.innerHTML = '<li style="color:var(--muted);padding:4px 0">Noch keine Marker</li>';
+        return;
+      }
+      ul.innerHTML = markers
+        .map(
+          (m, i) =>
+            '<li style="display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--border)">' +
+            '<button type="button" data-i="' + i + '" class="go" style="flex:1;text-align:left;background:none;border:0;color:var(--text);cursor:pointer;padding:6px 0;font:inherit">' +
+            m.l + ' <span style="color:var(--muted)">' + fmt(m.t) + "</span></button>" +
+            '<button type="button" data-del="' + i + '" style="background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;min-width:36px">×</button></li>'
+        )
+        .join("");
+      ul.querySelectorAll(".go").forEach((b) => {
+        b.onclick = () => {
+          const m = markers[+b.dataset.i];
+          if (!m || !video.duration) return;
+          video.pause();
+          video.currentTime = m.t;
+          updateClock();
+          if (poseOn) {
+            lastVideoTime = -1;
+          }
+        };
+      });
+      ul.querySelectorAll("[data-del]").forEach((b) => {
+        b.onclick = () => {
+          markers.splice(+b.dataset.del, 1);
+          renderMarks();
+        };
+      });
+    }
+
+    // ---------- Events ----------
+    document.getElementById("btnCam").onclick = async () => {
+      if (camStream) {
+        stopCam();
+        setMediaUI(false);
+        document.getElementById("btnCam").textContent = "Kamera";
+        statusEl.textContent = "Kamera aus";
+        stopPose();
+      } else {
+        await startCam();
+        document.getElementById("btnCam").textContent = "Kamera aus";
+      }
+    };
+
+    document.getElementById("btnFlip").onclick = async () => {
+      facing = facing === "environment" ? "user" : "environment";
+      await startCam();
+    };
+
+    document.getElementById("btnRec").onclick = () => {
+      if (recorder && recorder.state === "recording") {
+        recorder.stop();
+      } else {
+        startRec();
+      }
+    };
+
+    document.getElementById("btnUpload").onclick = () => {
+      document.getElementById("fileIn").value = "";
+      document.getElementById("fileIn").click();
+    };
+
+    document.getElementById("fileIn").onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      stopCam();
+      stopPose();
+      document.getElementById("btnCam").textContent = "Kamera";
+      const url = URL.createObjectURL(f);
+      video.srcObject = null;
+      video.src = url;
+      video.onloadedmetadata = () => {
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 360;
+        video.currentTime = 0;
+        recordedBlob = null;
+        setMediaUI(true);
+        statusEl.textContent = "Video geladen";
+        statusEl.className = "status ok";
+        toast("Video geladen");
+      };
+      video.onerror = () => toast("Video konnte nicht geladen werden");
+    };
+
+    document.getElementById("btnPlay").onclick = () => {
+      if (!hasMedia()) return;
+      if (video.paused) {
+        video.play();
+        document.getElementById("btnPlay").textContent = "Pause";
+        if (poseOn) {
+          lastVideoTime = -1;
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(detectLoop);
+        }
+      } else {
+        video.pause();
+        document.getElementById("btnPlay").textContent = "Abspielen";
+      }
+    };
+
+    document.getElementById("btnPose").onclick = () => {
+      if (poseOn) stopPose();
+      else startPose();
+    };
+
+    document.getElementById("speeds").onclick = (e) => {
+      const b = e.target.closest("button[data-s]");
+      if (!b) return;
+      video.playbackRate = +b.dataset.s;
+      document.querySelectorAll("#speeds button").forEach((x) =>
+        x.setAttribute("aria-pressed", String(x === b))
+      );
+    };
+
+    document.getElementById("btnBack").onclick = () => {
+      if (!hasMedia()) return;
+      video.pause();
+      video.currentTime = Math.max(0, video.currentTime - frameStep);
+      updateClock();
+      if (poseOn) lastVideoTime = -1;
+    };
+    document.getElementById("btnFwd").onclick = () => {
+      if (!hasMedia()) return;
+      video.pause();
+      const d = video.duration || 1e9;
+      video.currentTime = Math.min(d, video.currentTime + frameStep);
+      updateClock();
+      if (poseOn) lastVideoTime = -1;
+    };
+
+    seek.oninput = () => {
+      if (!video.duration) return;
+      seeking = true;
+      video.currentTime = (+seek.value / 1000) * video.duration;
+      updateClock();
+    };
+    seek.onchange = () => {
+      seeking = false;
+      if (poseOn) lastVideoTime = -1;
+    };
+
+    document.getElementById("markBtns").onclick = (e) => {
+      const b = e.target.closest("button[data-l]");
+      if (!b || !hasMedia()) return;
+      markers.push({ l: b.dataset.l, t: video.currentTime || 0 });
+      markers.sort((a, c) => a.t - c.t);
+      renderMarks();
+      toast(b.dataset.l + " bei " + fmt(video.currentTime));
+    };
+    document.getElementById("btnClrMarks").onclick = () => {
+      markers = [];
+      renderMarks();
+    };
+
+    document.getElementById("btnSaveVid").onclick = () => {
+      const blob = recordedBlob;
+      if (!blob && video.src && video.src.startsWith("blob:")) {
+        // uploaded – user already has file
+        return toast("Hochgeladenes Video liegt bereits auf dem Gerät");
+      }
+      if (!blob) return toast("Keine Aufnahme zum Speichern");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "wurf_" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".webm";
+      a.click();
+      toast("Download gestartet");
+    };
+
+    document.getElementById("btnShot").onclick = () => {
+      if (!hasMedia()) return;
+      const c = document.createElement("canvas");
+      c.width = video.videoWidth || canvas.width;
+      c.height = video.videoHeight || canvas.height;
+      const x = c.getContext("2d");
+      x.drawImage(video, 0, 0, c.width, c.height);
+      if (poseOn && canvas.width) {
+        x.drawImage(canvas, 0, 0, c.width, c.height);
+      }
+      c.toBlob((b) => {
+        if (!b) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(b);
+        a.download = "wurf_frame.png";
+        a.click();
+      }, "image/png");
+    };
+
+    video.addEventListener("timeupdate", updateClock);
+    video.addEventListener("seeked", () => {
+      updateClock();
+      if (poseOn) lastVideoTime = -1;
+    });
+    video.addEventListener("ended", () => {
+      document.getElementById("btnPlay").textContent = "Abspielen";
+    });
+    video.addEventListener("loadedmetadata", () => {
+      if (video.videoWidth) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+      }
+      // fps-Schätzung für Bildschritt
+      frameStep = 1 / 30;
+      updateClock();
+    });
+
+    renderMarks();
+    loadPose();
+  </script>
+</body>
+</html>
