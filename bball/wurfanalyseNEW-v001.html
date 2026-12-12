@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basketball Wurfanalyse · MediaPipe Pose Heavy</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121a2b;
+      --panel2: #1a2438;
+      --border: #2a3650;
+      --text: #e8eefc;
+      --muted: #8b9bb8;
+      --accent: #3b82f6;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #eab308;
+      --orange: #f97316;
+      --cyan: #22d3ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.4;
+    }
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #0f172a 0%, var(--bg) 100%);
+    }
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header h1 span { color: var(--accent); }
+    .badge {
+      font-size: 0.7rem;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--muted);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .video-panel {
+      background: var(--panel);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+    .video-wrap {
+      position: relative;
+      background: #000;
+      aspect-ratio: 16/10;
+      max-height: 70vh;
+    }
+    #inputVideo, #outputCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    #outputCanvas { pointer-events: none; }
+    .controls {
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      background: var(--panel2);
+    }
+    button, .btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    button:hover { opacity: 0.9; }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.secondary {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.danger { background: var(--red); }
+    button.success { background: var(--green); }
+    input[type="file"] { display: none; }
+    .status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .status.ready { color: var(--green); }
+    .status.loading { color: var(--yellow); }
+
+    /* Right panel */
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .card h2 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .score-big {
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .score-big .of { font-size: 1.2rem; color: var(--muted); font-weight: 500; }
+    .score-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Metrics list */
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(42,54,80,0.5);
+    }
+    .metric-row:last-child { border-bottom: none; }
+    .metric-label { color: var(--muted); font-size: 0.85rem; }
+    .metric-value {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+    }
+    .metric-value.good { color: var(--green); }
+    .metric-value.warn { color: var(--yellow); }
+    .metric-value.bad { color: var(--red); }
+
+    /* Shot list */
+    .shot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .shot-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--panel2);
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: border-color 0.15s;
+    }
+    .shot-item:hover, .shot-item.active { border-color: var(--accent); }
+    .shot-num {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700;
+      background: var(--border);
+    }
+    .shot-num.in { background: var(--green); color: #052e16; }
+    .shot-num.out { background: var(--red); color: #450a0a; }
+    .shot-meta { flex: 1; font-size: 0.8rem; color: var(--muted); }
+    .shot-result { font-weight: 700; font-size: 0.85rem; }
+
+    /* Consistency bars */
+    .spread-row {
+      margin-bottom: 12px;
+    }
+    .spread-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+    .spread-bar {
+      height: 8px;
+      background: var(--panel2);
+      border-radius: 4px;
+      position: relative;
+      overflow: visible;
+    }
+    .spread-range {
+      position: absolute;
+      height: 100%;
+      background: rgba(59,130,246,0.25);
+      border-radius: 4px;
+    }
+    .spread-dot {
+      position: absolute;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.3);
+    }
+    .spread-dot.in { background: var(--green); }
+    .spread-dot.out { background: var(--red); }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .legend span::before {
+      content: '';
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+    .legend .in::before { background: var(--green); }
+    .legend .out::before { background: var(--red); }
+
+    .phase-bar {
+      display: flex;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .phase {
+      flex: 1;
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--panel2);
+      color: var(--muted);
+    }
+    .phase.active { background: var(--accent); color: #fff; }
+
+    .live-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .live-item {
+      background: var(--panel2);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .live-item .label { font-size: 0.7rem; color: var(--muted); }
+    .live-item .val { font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+    .footer-note {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 12px;
+      opacity: 0.7;
+    }
+    .overlay-info {
+      position: absolute;
+      top: 12px; left: 12px;
+      background: rgba(11,18,32,0.75);
+      backdrop-filter: blur(6px);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11,18,32,0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      gap: 12px;
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏀 Wurfanalyse <span>· Pose Heavy</span></h1>
+    <div class="badge">MediaPipe Pose Landmarker Heavy · lokal nach Laden</div>
+  </header>
+
+  <div class="layout">
+    <!-- VIDEO -->
+    <div class="video-panel">
+      <div class="video-wrap" id="videoWrap">
+        <video id="inputVideo" playsinline muted></video>
+        <canvas id="outputCanvas"></canvas>
+        <div class="overlay-info" id="overlayInfo">Bereit</div>
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="spinner"></div>
+          <div id="loadingText">Lade MediaPipe Pose Landmarker Heavy…</div>
+          <div style="font-size:0.75rem;color:var(--muted)">~30 MB Modell (einmalig)</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="btnWebcam" class="secondary">Webcam starten</button>
+        <label class="btn secondary" style="cursor:pointer">
+          Video laden
+          <input type="file" id="fileInput" accept="video/*" />
+        </label>
+        <button id="btnAnalyze" disabled>Analyse starten</button>
+        <button id="btnMarkIn" class="success" disabled title="Aktuellen Frame als Treffer markieren">● Treffer</button>
+        <button id="btnMarkOut" class="danger" disabled title="Aktuellen Frame als Fehlwurf markieren">● Fehlwurf</button>
+        <button id="btnReset" class="secondary">Reset</button>
+        <span class="status loading" id="statusText">Modell wird geladen…</span>
+      </div>
+    </div>
+
+    <!-- SIDE PANEL -->
+    <div class="side">
+      <!-- Score -->
+      <div class="card">
+        <h2>Serie</h2>
+        <div class="score-big" id="scoreBig">0 <span class="of">OF 0</span></div>
+        <div class="score-note" id="scoreNote">Noch keine Würfe erfasst</div>
+        <div class="phase-bar" id="phaseBar">
+          <div class="phase" data-p="dip">Dip</div>
+          <div class="phase" data-p="rise">Rise</div>
+          <div class="phase" data-p="hold">Hold</div>
+          <div class="phase" data-p="release">Release</div>
+          <div class="phase" data-p="follow">Follow</div>
+        </div>
+      </div>
+
+      <!-- Live metrics -->
+      <div class="card">
+        <h2>Live-Metriken (aktueller Wurf)</h2>
+        <div class="live-metrics" id="liveMetrics">
+          <div class="live-item"><div class="label">Release über Kopf</div><div class="val" id="mRelease">—</div></div>
+          <div class="live-item"><div class="label">Dip-Tiefe</div><div class="val" id="mDip">—</div></div>
+          <div class="live-item"><div class="label">Dip → Release</div><div class="val" id="mDipToRel">—</div></div>
+          <div class="live-item"><div class="label">Peak Hand-Speed</div><div class="val" id="mSpeed">—</div></div>
+          <div class="live-item"><div class="label">Ellbogen-Winkel</div><div class="val" id="mElbow">—</div></div>
+          <div class="live-item"><div class="label">Körperneigung</div><div class="val" id="mLean">—</div></div>
+        </div>
+        <div class="hint">Werte werden aus Pose-Landmarks berechnet (rechte Hand = Wurfhand angenommen). Kalibrierung über Körpergröße möglich.</div>
+      </div>
+
+      <!-- Shot history -->
+      <div class="card">
+        <h2>Würfe</h2>
+        <div class="shot-list" id="shotList">
+          <div style="color:var(--muted);font-size:0.85rem;padding:8px 0">Noch keine Würfe. Analysiere und markiere Treffer/Fehlwurf.</div>
+        </div>
+      </div>
+
+      <!-- Consistency -->
+      <div class="card">
+        <h2>Konsistenz (Spread = Std.Abw.)</h2>
+        <div id="consistencyPanel">
+          <div style="color:var(--muted);font-size:0.85rem">Mindestens 2 Würfe nötig</div>
+        </div>
+        <div class="legend">
+          <span class="in">Treffer</span>
+          <span class="out">Fehlwurf</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    MediaPipe Pose Landmarker Heavy · OpenCV.js (optional) · Alles läuft nach dem initialen Laden lokal im Browser.
+    Arc & Release-Winkel benötigen eine Seitenansicht.
+  </div>
+
+  <script type="module">
+    // ============================================================
+    // MediaPipe Pose Landmarker Heavy + Basketball Shot Analysis
+    // ============================================================
+    import {
+      PoseLandmarker,
+      FilesetResolver,
+      DrawingUtils
+    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+    // Optional: OpenCV.js for extra image processing (loaded on demand)
+    let cv = null;
+    async function loadOpenCV() {
+      if (cv) return cv;
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://docs.opencv.org/4.9.0/opencv.js";
+        s.async = true;
+        s.onload = () => {
+          // wait for cv ready
+          const check = () => {
+            if (typeof window.cv !== "undefined" && window.cv.Mat) {
+              cv = window.cv;
+              resolve(cv);
+            } else setTimeout(check, 50);
+          };
+          check();
+        };
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    // ---------- DOM ----------
+    const video = document.getElementById("inputVideo");
+    const canvas = document.getElementById("outputCanvas");
+    const ctx = canvas.getContext("2d");
+    const loadingOverlay = document.getElementById("loadingOverlay");
+    const loadingText = document.getElementById("loadingText");
+    const statusText = document.getElementById("statusText");
+    const overlayInfo = document.getElementById("overlayInfo");
+    const btnWebcam = document.getElementById("btnWebcam");
+    const btnAnalyze = document.getElementById("btnAnalyze");
+    const btnMarkIn = document.getElementById("btnMarkIn");
+    const btnMarkOut = document.getElementById("btnMarkOut");
+    const btnReset = document.getElementById("btnReset");
+    const fileInput = document.getElementById("fileInput");
+
+    // ---------- State ----------
+    let poseLandmarker = null;
+    let runningMode = "VIDEO";
+    let webcamRunning = false;
+    let analyzing = false;
+    let lastVideoTime = -1;
+    let drawingUtils = null;
+
+    // Landmark indices (MediaPipe Pose 33)
+    const LM = {
+      NOSE: 0,
+      L_SHOULDER: 11, R_SHOULDER: 12,
+      L_ELBOW: 13, R_ELBOW: 14,
+      L_WRIST: 15, R_WRIST: 16,
+      L_HIP: 23, R_HIP: 24,
+      L_KNEE: 25, R_KNEE: 26,
+      L_ANKLE: 27, R_ANKLE: 28,
+      L_INDEX: 19, R_INDEX: 20
+    };
+
+    // Shot analysis state
+    const shots = [];           // finished shots
+    let currentTrace = [];      // {t, landmarks, handY, handSpeed, ...}
+    let currentPhase = "idle";
+    let dipStart = null;
+    let releaseDetected = false;
+    let peakHandSpeed = 0;
+    let minHandY = 1;           // normalized (lower y = higher in image)
+    let maxHandY = 0;
+    let dipTime = null;
+    let releaseTime = null;
+    let releaseHeightCm = null;
+    let dipDepthCm = null;
+    let bodyHeightPx = null;    // for crude cm conversion
+
+    // Calibration: assume average person height ~175 cm for rough estimates
+    // Better: user can set real height later
+    const ASSUMED_HEIGHT_CM = 175;
+
+    // ---------- Init MediaPipe ----------
+    async function initPose() {
+      try {
+        loadingText.textContent = "Lade WASM & Pose Landmarker Heavy…";
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+        poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath:
+              "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numPoses: 1,
+          minPoseDetectionConfidence: 0.5,
+          minPosePresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        });
+        drawingUtils = new DrawingUtils(ctx);
+        loadingOverlay.classList.add("hidden");
+        statusText.textContent = "Modell bereit · Video oder Webcam wählen";
+        statusText.className = "status ready";
+        btnAnalyze.disabled = false;
+        // optionally warm OpenCV in background
+        loadOpenCV().catch(() => {});
+      } catch (err) {
+        console.error(err);
+        loadingText.textContent = "Fehler beim Laden: " + err.message;
+        statusText.textContent = "Fehler";
+        statusText.className = "status";
+      }
+    }
+
+    // ---------- Helpers ----------
+    function dist(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+    function angle(a, b, c) {
+      // angle at b (degrees)
+      const ab = { x: a.x - b.x, y: a.y - b.y };
+      const cb = { x: c.x - b.x, y: c.y - b.y };
+      const dot = ab.x * cb.x + ab.y * cb.y;
+      const cross = ab.x * cb.y - ab.y * cb.x;
+      return Math.abs(Math.atan2(cross, dot) * 180 / Math.PI);
+    }
+    function leanAngle(lShoulder, rShoulder, lHip, rHip) {
+      const midS = { x: (lShoulder.x + rShoulder.x)/2, y: (lShoulder.y + rShoulder.y)/2 };
+      const midH = { x: (lHip.x + rHip.x)/2, y: (lHip.y + rHip.y)/2 };
+      const dx = midS.x - midH.x;
+      const dy = midS.y - midH.y;
+      return Math.atan2(dx, -dy) * 180 / Math.PI; // 0 = upright
+    }
+
+    function getShootingHand(landmarks) {
+      // Prefer right hand if both visible, else the higher one
+      const rw = landmarks[LM.R_WRIST];
+      const lw = landmarks[LM.L_WRIST];
+      if (rw.visibility > 0.5 && lw.visibility > 0.5) {
+        return rw.y < lw.y ? { side: "R", wrist: rw, elbow: landmarks[LM.R_ELBOW], shoulder: landmarks[LM.R_SHOULDER], index: landmarks[LM.R_INDEX] }
+                           : { side: "L", wrist: lw, elbow: landmarks[LM.L_ELBOW], shoulder: landmarks[LM.L_SHOULDER], index: landmarks[LM.L_INDEX] };
+      }
+      if (rw.visibility > 0.5) return { side: "R", wrist: rw, elbow: landmarks[LM.R_ELBOW], shoulder: landmarks[LM.R_SHOULDER], index: landmarks[LM.R_INDEX] };
+      return { side: "L", wrist: lw, elbow: landmarks[LM.L_ELBOW], shoulder: landmarks[LM.L_SHOULDER], index: landmarks[LM.L_INDEX] };
+    }
+
+    function estimateBodyHeightPx(landmarks, videoH) {
+      // nose to ankle average
+      const nose = landmarks[LM.NOSE];
+      const ankle = landmarks[LM.R_ANKLE].visibility > landmarks[LM.L_ANKLE].visibility
+        ? landmarks[LM.R_ANKLE] : landmarks[LM.L_ANKLE];
+      return Math.abs(ankle.y - nose.y) * videoH;
+    }
+
+    function pxToCm(px, bodyHpx) {
+      if (!bodyHpx || bodyHpx < 10) return null;
+      return (px / bodyHpx) * ASSUMED_HEIGHT_CM;
+    }
+
+    // ---------- Phase detection (simplified state machine) ----------
+    function updatePhase(handY, handSpeed, t) {
+      // handY: normalized 0-1 (smaller = higher in frame)
+      // We look for: dip (hand goes down), then rise, then peak, then release (hand starts falling after high speed)
+      if (currentPhase === "idle" || currentPhase === "follow") {
+        if (handSpeed > 0.4 && handY > 0.35) { // starting dip / gathering
+          currentPhase = "dip";
+          dipStart = t;
+          minHandY = handY;
+          maxHandY = handY;
+          peakHandSpeed = handSpeed;
+          releaseDetected = false;
+          dipTime = null;
+          releaseTime = null;
+        }
+      } else if (currentPhase === "dip") {
+        if (handY > maxHandY) maxHandY = handY; // deeper
+        if (handY < maxHandY - 0.03 && handSpeed > 0.3) {
+          currentPhase = "rise";
+          dipTime = t;
+        }
+      } else if (currentPhase === "rise") {
+        if (handY < minHandY) minHandY = handY;
+        if (handSpeed > peakHandSpeed) peakHandSpeed = handSpeed;
+        // hold / set point roughly when speed drops near top
+        if (handSpeed < 0.25 && handY < 0.45) {
+          currentPhase = "hold";
+        }
+      } else if (currentPhase === "hold") {
+        if (handSpeed > 0.5) {
+          currentPhase = "release";
+          releaseTime = t;
+          releaseDetected = true;
+        }
+      } else if (currentPhase === "release") {
+        if (handY > minHandY + 0.08 || handSpeed < 0.15) {
+          currentPhase = "follow";
+        }
+      }
+      // update UI phase bar
+      document.querySelectorAll(".phase").forEach(el => {
+        el.classList.toggle("active", el.dataset.p === currentPhase);
+      });
+    }
+
+    // ---------- Main detection loop ----------
+    function onResults(result, timestamp) {
+      if (!result.landmarks || result.landmarks.length === 0) {
+        overlayInfo.textContent = "Keine Pose erkannt";
+        return;
+      }
+      const landmarks = result.landmarks[0];
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Draw video frame
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(video, 0, 0, w, h);
+
+      // Skeleton
+      drawingUtils.drawConnectors(landmarks, PoseLandmarker.POSE_CONNECTIONS, {
+        color: "#22c55e",
+        lineWidth: 3
+      });
+      drawingUtils.drawLandmarks(landmarks, {
+        color: "#3b82f6",
+        fillColor: "#22c55e",
+        radius: 4,
+        lineWidth: 1
+      });
+
+      // Highlight shooting arm
+      const hand = getShootingHand(landmarks);
+      if (hand.wrist.visibility > 0.4) {
+        ctx.beginPath();
+        ctx.arc(hand.wrist.x * w, hand.wrist.y * h, 10, 0, Math.PI * 2);
+        ctx.strokeStyle = "#f97316";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      // Shoulder line
+      const ls = landmarks[LM.L_SHOULDER];
+      const rs = landmarks[LM.R_SHOULDER];
+      if (ls.visibility > 0.5 && rs.visibility > 0.5) {
+        ctx.beginPath();
+        ctx.moveTo(ls.x * w, ls.y * h);
+        ctx.lineTo(rs.x * w, rs.y * h);
+        ctx.strokeStyle = "rgba(255,255,255,0.6)";
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Metrics
+      bodyHeightPx = estimateBodyHeightPx(landmarks, h) || bodyHeightPx;
+      const elbowAng = angle(hand.shoulder, hand.elbow, hand.wrist);
+      const lean = leanAngle(ls, rs, landmarks[LM.L_HIP], landmarks[LM.R_HIP]);
+
+      // Hand speed (simple previous comparison)
+      let handSpeed = 0;
+      if (currentTrace.length > 0) {
+        const prev = currentTrace[currentTrace.length - 1];
+        const dt = (timestamp - prev.t) / 1000;
+        if (dt > 0.001) {
+          const dx = (hand.wrist.x - prev.hand.x) * w;
+          const dy = (hand.wrist.y - prev.hand.y) * h;
+          handSpeed = Math.hypot(dx, dy) / dt / (bodyHeightPx || h); // normalized
+        }
+      }
+
+      const noseY = landmarks[LM.NOSE].y;
+      const releaseAboveHeadPx = (noseY - hand.wrist.y) * h; // positive if hand above nose
+      const releaseAboveHeadCm = pxToCm(releaseAboveHeadPx, bodyHeightPx);
+
+      updatePhase(hand.wrist.y, handSpeed, timestamp);
+
+      // Track extremes
+      if (currentPhase !== "idle" && currentPhase !== "follow") {
+        if (hand.wrist.y < minHandY) minHandY = hand.wrist.y;
+        if (hand.wrist.y > maxHandY) maxHandY = hand.wrist.y;
+        if (handSpeed > peakHandSpeed) peakHandSpeed = handSpeed;
+      }
+
+      // Dip depth ≈ maxHandY - standing (approx shoulder)
+      const shoulderY = (ls.y + rs.y) / 2;
+      const dipDepthPx = (maxHandY - Math.min(shoulderY, minHandY)) * h;
+      const dipDepthCmVal = pxToCm(Math.abs((maxHandY - minHandY) * h), bodyHeightPx);
+
+      // Update live UI
+      document.getElementById("mRelease").textContent =
+        releaseAboveHeadCm != null ? releaseAboveHeadCm.toFixed(0) + " cm" : "—";
+      document.getElementById("mDip").textContent =
+        dipDepthCmVal != null ? dipDepthCmVal.toFixed(0) + " cm" : "—";
+      document.getElementById("mDipToRel").textContent =
+        dipTime && releaseTime ? ((releaseTime - dipTime) / 1000).toFixed(2) + " s" : "—";
+      document.getElementById("mSpeed").textContent =
+        peakHandSpeed > 0 ? (peakHandSpeed * 1.8).toFixed(2) + " m/s*" : "—";
+      document.getElementById("mElbow").textContent = elbowAng.toFixed(0) + "°";
+      document.getElementById("mLean").textContent = lean.toFixed(0) + "°";
+
+      overlayInfo.textContent = `Phase: ${currentPhase.toUpperCase()} · Speed ${(handSpeed*1.8).toFixed(2)}`;
+
+      // Store trace sample
+      currentTrace.push({
+        t: timestamp,
+        hand: { x: hand.wrist.x, y: hand.wrist.y },
+        elbowAng,
+        lean,
+        handSpeed,
+        releaseAboveHeadCm,
+        phase: currentPhase
+      });
+      // keep last ~4 seconds
+      if (currentTrace.length > 240) currentTrace.shift();
+
+      ctx.restore();
+    }
+
+    async function predictWebcam() {
+      if (!webcamRunning || !poseLandmarker) return;
+      const now = performance.now();
+      if (video.currentTime !== lastVideoTime) {
+        lastVideoTime = video.currentTime;
+        const result = poseLandmarker.detectForVideo(video, now);
+        onResults(result, now);
+      }
+      if (webcamRunning) requestAnimationFrame(predictWebcam);
+    }
+
+    async function predictVideo() {
+      if (!analyzing || video.paused || video.ended) {
+        analyzing = false;
+        btnAnalyze.textContent = "Analyse starten";
+        return;
+      }
+      const now = performance.now();
+      if (video.currentTime !== lastVideoTime) {
+        lastVideoTime = video.currentTime;
+        const result = poseLandmarker.detectForVideo(video, now);
+        onResults(result, now);
+      }
+      requestAnimationFrame(predictVideo);
+    }
+
+    // ---------- Shot management ----------
+    function finalizeShot(result) {
+      if (currentTrace.length < 10) return;
+      const dipToRel = (dipTime && releaseTime) ? (releaseTime - dipTime) / 1000 : null;
+      const releaseCm = currentTrace.reduce((best, s) =>
+        (s.releaseAboveHeadCm != null && (best == null || s.releaseAboveHeadCm > best)) ? s.releaseAboveHeadCm : best, null);
+      const dipCm = dipDepthCmValFromTrace();
+      const peak = peakHandSpeed * 1.8; // rough scale
+
+      const shot = {
+        id: shots.length + 1,
+        result, // "in" | "out"
+        releaseCm: releaseCm != null ? +releaseCm.toFixed(1) : null,
+        dipCm: dipCm != null ? +dipCm.toFixed(1) : null,
+        dipToRel: dipToRel != null ? +dipToRel.toFixed(2) : null,
+        peakSpeed: +peak.toFixed(2),
+        elbow: currentTrace[currentTrace.length-1]?.elbowAng?.toFixed(0),
+        lean: currentTrace[currentTrace.length-1]?.lean?.toFixed(0),
+        trace: [...currentTrace]
+      };
+      shots.push(shot);
+      updateShotList();
+      updateScore();
+      updateConsistency();
+      // reset current
+      currentTrace = [];
+      currentPhase = "idle";
+      peakHandSpeed = 0;
+      minHandY = 1;
+      maxHandY = 0;
+      dipTime = releaseTime = null;
+      releaseDetected = false;
+    }
+
+    function dipDepthCmValFromTrace() {
+      if (!currentTrace.length || !bodyHeightPx) return null;
+      const ys = currentTrace.map(s => s.hand.y);
+      const depthPx = (Math.max(...ys) - Math.min(...ys)) * canvas.height;
+      return pxToCm(depthPx, bodyHeightPx);
+    }
+
+    function updateScore() {
+      const ins = shots.filter(s => s.result === "in").length;
+      document.getElementById("scoreBig").innerHTML = `${ins} <span class="of">OF ${shots.length}</span>`;
+      if (shots.length === 0) {
+        document.getElementById("scoreNote").textContent = "Noch keine Würfe erfasst";
+      } else {
+        const last = shots[shots.length - 1];
+        document.getElementById("scoreNote").textContent =
+          `Letzter Wurf #${last.id}: Release ${last.releaseCm ?? "—"} cm · Dip ${last.dipCm ?? "—"} cm · ${last.dipToRel ?? "—"} s`;
+      }
+    }
+
+    function updateShotList() {
+      const list = document.getElementById("shotList");
+      if (shots.length === 0) {
+        list.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;padding:8px 0">Noch keine Würfe.</div>`;
+        return;
+      }
+      list.innerHTML = shots.map(s => `
+        <div class="shot-item" data-id="${s.id}">
+          <div class="shot-num ${s.result}">${s.id}</div>
+          <div class="shot-meta">
+            Rel ${s.releaseCm ?? "—"} cm · Dip ${s.dipCm ?? "—"} cm · ${s.dipToRel ?? "—"} s
+          </div>
+          <div class="shot-result" style="color:${s.result==='in'?'var(--green)':'var(--red)'}">
+            ${s.result === "in" ? "IN" : "OUT"}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateConsistency() {
+      const panel = document.getElementById("consistencyPanel");
+      if (shots.length < 2) {
+        panel.innerHTML = `<div style="color:var(--muted);font-size:0.85rem">Mindestens 2 Würfe nötig</div>`;
+        return;
+      }
+      const metrics = [
+        { key: "releaseCm", label: "Release über Kopf", unit: "cm", digits: 0 },
+        { key: "dipCm", label: "Dip-Tiefe", unit: "cm", digits: 0 },
+        { key: "dipToRel", label: "Dip → Release", unit: "s", digits: 2 },
+        { key: "peakSpeed", label: "Peak Hand-Speed", unit: "m/s", digits: 2 }
+      ];
+      let html = "";
+      for (const m of metrics) {
+        const vals = shots.map(s => s[m.key]).filter(v => v != null);
+        if (vals.length < 2) continue;
+        const mean = vals.reduce((a,b)=>a+b,0) / vals.length;
+        const std = Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0) / vals.length);
+        const min = Math.min(...vals);
+        const max = Math.max(...vals);
+        const range = max - min || 1;
+        html += `
+          <div class="spread-row">
+            <div class="spread-label">
+              <span>${m.label}</span>
+              <span>spread ±${std.toFixed(m.digits)} ${m.unit}</span>
+            </div>
+            <div class="spread-bar">
+              <div class="spread-range" style="left:${((mean-std-min)/range*100)}%;width:${(2*std/range*100)}%"></div>
+              ${shots.map(s => {
+                if (s[m.key] == null) return "";
+                const pct = ((s[m.key] - min) / range) * 100;
+                return `<div class="spread-dot ${s.result}" style="left:${pct}%" title="#${s.id}: ${s[m.key]}"></div>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+      // steadiness note
+      const stds = metrics.map(m => {
+        const vals = shots.map(s => s[m.key]).filter(v => v != null);
+        if (vals.length < 2) return null;
+        const mean = vals.reduce((a,b)=>a+b,0)/vals.length;
+        return { label: m.label, std: Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/vals.length) };
+      }).filter(Boolean);
+      if (stds.length) {
+        stds.sort((a,b) => a.std - b.std);
+        html += `<div class="hint" style="margin-top:10px">
+          <span style="color:var(--cyan)">Stabilste:</span> ${stds[0].label}<br>
+          <span style="color:var(--orange)">Am variabelsten:</span> ${stds[stds.length-1].label}
+        </div>`;
+      }
+      panel.innerHTML = html;
+    }
+
+    // ---------- Event handlers ----------
+    btnWebcam.addEventListener("click", async () => {
+      if (webcamRunning) {
+        webcamRunning = false;
+        video.srcObject?.getTracks().forEach(t => t.stop());
+        video.srcObject = null;
+        btnWebcam.textContent = "Webcam starten";
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        video.srcObject = stream;
+        video.play();
+        webcamRunning = true;
+        btnWebcam.textContent = "Webcam stoppen";
+        canvas.width = video.videoWidth || 1280;
+        canvas.height = video.videoHeight || 720;
+        // wait for metadata
+        video.onloadedmetadata = () => {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+        };
+        lastVideoTime = -1;
+        requestAnimationFrame(predictWebcam);
+        btnMarkIn.disabled = false;
+        btnMarkOut.disabled = false;
+      } catch (e) {
+        alert("Webcam-Zugriff verweigert oder nicht verfügbar.");
+      }
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (webcamRunning) {
+        webcamRunning = false;
+        video.srcObject?.getTracks().forEach(t => t.stop());
+        btnWebcam.textContent = "Webcam starten";
+      }
+      const url = URL.createObjectURL(file);
+      video.src = url;
+      video.onloadedmetadata = () => {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        video.currentTime = 0;
+        statusText.textContent = "Video geladen · Analyse starten";
+        statusText.className = "status ready";
+        btnMarkIn.disabled = false;
+        btnMarkOut.disabled = false;
+      };
+    });
+
+    btnAnalyze.addEventListener("click", () => {
+      if (!poseLandmarker) return;
+      if (analyzing) {
+        video.pause();
+        analyzing = false;
+        btnAnalyze.textContent = "Analyse starten";
+        return;
+      }
+      if (video.srcObject) {
+        // already running via webcam loop
+        return;
+      }
+      if (!video.src) {
+        alert("Bitte zuerst ein Video laden oder die Webcam starten.");
+        return;
+      }
+      analyzing = true;
+      btnAnalyze.textContent = "Pause";
+      video.play();
+      lastVideoTime = -1;
+      requestAnimationFrame(predictVideo);
+    });
+
+    btnMarkIn.addEventListener("click", () => finalizeShot("in"));
+    btnMarkOut.addEventListener("click", () => finalizeShot("out"));
+
+    btnReset.addEventListener("click", () => {
+      shots.length = 0;
+      currentTrace = [];
+      currentPhase = "idle";
+      peakHandSpeed = 0;
+      minHandY = 1; maxHandY = 0;
+      dipTime = releaseTime = null;
+      updateShotList();
+      updateScore();
+      updateConsistency();
+      document.querySelectorAll(".phase").forEach(el => el.classList.remove("active"));
+    });
+
+    // Resize canvas when video size known
+    video.addEventListener("loadeddata", () => {
+      if (video.videoWidth) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+      }
+    });
+
+    // Start
+    initPose();
+  </script>
+</body>
+</html>
