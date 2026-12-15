@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ballhandling-Trainer v40 abgespeckt+ (schwache Hand)</title>
+<meta name="theme-color" content="#e8590c">
+<style>
+:root{--bg:#f4f6fb;--fg:#14213d;--card:#fff;--line:#d5dbea;--ac:#e8590c}
+@media(prefers-color-scheme:dark){:root{--bg:#10162a;--fg:#f1f3f9;--card:#1b2340;--line:#35406a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:18px system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+h1{font-size:1.3rem;margin:4px 0 10px;text-align:center}
+#stage{position:relative;height:46vh;min-height:280px;border-radius:22px;overflow:hidden;background:#222;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center}
+.half{position:absolute;top:0;bottom:0;width:50%;opacity:.25;transition:opacity .2s}
+#hl{left:0;background:#1c6dd0}#hr{right:0;background:#d62828}
+#txt{position:relative;padding:10px;text-shadow:0 2px 8px #000}
+#big{font-size:5.5rem;line-height:1.1}#ttl{font-size:2rem;font-weight:800}#sub{font-size:1.3rem;margin-top:6px}
+#cm{font-size:1.15rem;margin-top:10px;min-height:1.4em;color:#ffd43b;font-weight:700;white-space:pre-line}
+#st{text-align:center;margin:8px 0;font-size:.95rem;opacity:.8}
+.row{display:flex;gap:10px;margin:8px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:16px;cursor:pointer;flex:1;background:var(--card);color:var(--fg);border:2px solid var(--line)}
+#go{background:#2b9348;color:#fff;border:0;font-size:1.6rem;padding:22px}
+#go.run{background:#c1121f}
+#pz{display:none}
+.card{background:var(--card);border-radius:18px;padding:12px 14px;margin:12px 0;border:1px solid var(--line)}
+.card h2{font-size:1rem;margin:0 0 8px}
+.seg button{padding:12px 6px;font-size:1rem}
+.seg[data-k=lvl]{flex-wrap:wrap}.seg[data-k=lvl] button{flex:1 1 30%}
+.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+input[type=text],select{font:inherit;width:100%;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+input[type=range]{width:100%}
+small{opacity:.78;display:block;margin-top:4px}
+.lvbox{display:flex;align-items:center;gap:12px}
+#lvav{font-size:2.6rem;line-height:1}
+.barwrap{background:#8883;border-radius:8px;height:10px;margin:6px 0;overflow:hidden}
+#lvbar{height:100%;width:0;background:var(--ac);transition:width .25s}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+@media(max-width:460px){.g3{grid-template-columns:1fr}}
+label.sl{font-size:.82rem;opacity:.85;display:block;margin-bottom:4px}
+</style></head><body>
+<h1><span id="hav">🐣</span> Ballhandling-Trainer</h1>
+<div id="stage"><div class="half" id="hl"></div><div class="half" id="hr"></div>
+<div id="txt"><div id="big">🏀</div><div id="ttl">Bereit?</div><div id="sub">Tippe auf Start</div><div id="cm"></div></div></div>
+<div id="st">&nbsp;</div>
+<div class="row"><button id="go">▶ START</button></div>
+<div class="row"><button id="pz">⏸ Pause</button></div>
+
+<div class="card">
+  <h2>🏅 Dein Level &amp; Belohnungen</h2>
+  <div class="lvbox">
+    <div id="lvav">🐣</div>
+    <div style="flex:1">
+      <div id="lvtxt" style="font-weight:800"></div>
+      <div class="barwrap"><div id="lvbar"></div></div>
+      <small id="lvnext"></small>
+    </div>
+  </div>
+  <div class="g3">
+    <div><label class="sl" for="pcol">Farbe</label><select id="pcol"></select></div>
+    <div><label class="sl" for="pton">Start-Ton</label><select id="pton"></select></div>
+    <div><label class="sl" for="pvoi">Stimme (Tonhöhe)</label><select id="pvoi"></select></div>
+  </div>
+  <small>Jedes abgeschlossene Training (mind. 5 Signale) bringt 1 Erfahrungspunkt. Höhere Level schalten Avatare, Farben, Töne und Stimmen frei.</small>
+</div>
+
+<div class="card"><h2>Wie gut bist du?</h2><div class="row seg" data-k="lvl">
+<button data-v="0">🐣 Anfänger</button><button data-v="1">🦊 Fortgeschritten</button><button data-v="2">🐺 Erfahren</button><button data-v="3">🐉 Profi</button><button data-v="4">🦄 Meister</button></div></div>
+
+<div class="card"><h2>Mit welcher Hand startest du?</h2><div class="row seg" data-k="dom">
+<button data-v="L">Links</button><button data-v="R">Rechts</button></div></div>
+
+<div class="card"><h2>Schwache Hand bevorzugen</h2><div class="row seg" data-k="weak">
+<button data-v="0">Aus</button><button data-v="1">⭐ An</button></div>
+<small>Der Ball bleibt länger in der schwachen Hand (Gegenhand zur Starthand), starke Hand wechselt öfter. Die schwache Hand wird gelb markiert.</small></div>
+
+<div class="card"><h2>Tempo</h2><div class="row seg" data-k="tempo">
+<button data-v="s">🐢 Langsam</button><button data-v="n">🙂 Normal</button><button data-v="f">🐇 Schnell</button></div></div>
+
+<div class="card"><h2>Wie lang?</h2><div class="row seg" data-k="sets">
+<button data-v="2">Kurz</button><button data-v="4">Mittel</button><button data-v="6">Lang</button></div>
+<small>Jeder Satz dauert 40 Sekunden, dann 15 Sekunden Pause.</small></div>
+
+<div class="card"><h2>Platz</h2><div class="row seg" data-k="spot">
+<button data-v="1">🏠 Auf der Stelle</button><button data-v="0">🏃 Mit Laufen</button></div></div>
+
+<div class="card"><h2>Witzige Kommentare</h2><div class="row seg" data-k="fun">
+<button data-v="0">Aus</button><button data-v="12">Selten</button><button data-v="20">Normal</button><button data-v="30">Oft</button></div>
+<small>Lockeres Lob und lustige Ball-Sprüche während des Trainings, in Pausen und am Ende.</small></div>
+
+<div class="card"><h2>Ton</h2><div class="row seg" data-k="voice">
+<button data-v="1">🗣️ Sprache</button><button data-v="0">🔔 Nur Pieptöne</button></div>
+<input type="range" id="vol" min="0" max="100" step="5" aria-label="Lautstärke">
+<div class="row"><button id="tt">🔊 Ton testen</button></div></div>
+
+<div class="card"><h2>Dein Name (kann leer bleiben)</h2><input type="text" id="nm" maxlength="20" placeholder="Name"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY="bb_slim_v40";
+const PK="bb_slim_prof_v40";
+const S={lvl:"0",dom:"R",tempo:"n",sets:"4",spot:"1",weak:"0",fun:"20",voice:"1",vol:100,name:""};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+$("vol").value=S.vol;$("nm").value=S.name;
+$("vol").oninput=()=>{S.vol=+$("vol").value;save()};
+$("vol").onchange=()=>{unlock();tone(660,.12,.2)};
+$("nm").oninput=()=>{S.name=$("nm").value.trim().slice(0,20);save()};
+
+/* ---------- Level, Avatare, Farben, Töne, Stimmen ---------- */
+const TH=[0,1,3,6,10,15,21,28,36,45];
+const AV=["🐣","🐥","🦊","🐯","🦁","🐉","🦄","🚀","🏆","👑"];
+const LVN=["Ball-Anfänger","Dribbel-Lehrling","Ballflüsterer","Handwechsel-Held","Tempo-Talent","Korb-Kapitän","Dribbel-Profi","Ball-Zauberer","Court-Legende","Dribbel-König"];
+const COL=[
+  {id:"or",n:"Orange",c:"#e8590c",lv:1},
+  {id:"bl",n:"Blau",c:"#1c7ed6",lv:2},
+  {id:"gr",n:"Grün",c:"#2f9e44",lv:4},
+  {id:"pk",n:"Pink",c:"#d6336c",lv:6},
+  {id:"go",n:"Gold",c:"#c99700",lv:9}
+];
+const TON=[
+  {id:"cl",n:"Klassisch",lv:1,f:[520,660,880],w:"sine"},
+  {id:"ar",n:"Arcade",lv:3,f:[440,660,880,1320],w:"square"},
+  {id:"gl",n:"Glocke",lv:7,f:[880,1175,1568],w:"triangle"}
+];
+const VOI=[
+  {id:"no",n:"Normal",lv:1,p:1},
+  {id:"hi",n:"Eichhörnchen (hoch)",lv:5,p:1.6},
+  {id:"lo",n:"Bär (tief)",lv:8,p:.6}
+];
+const prof={t:0,col:"or",ton:"cl",voi:"no"};
+try{Object.assign(prof,JSON.parse(localStorage.getItem(PK)||"{}"))}catch(e){}
+const saveProf=()=>{try{localStorage.setItem(PK,JSON.stringify(prof))}catch(e){}};
+function lvlOf(t){let l=1;TH.forEach((x,i)=>{if(t>=x)l=i+1});return l}
+const curL=()=>lvlOf(prof.t);
+const sel=(a,id)=>a.find(x=>x.id==id&&x.lv<=curL())||a[0];
+const curPitch=()=>sel(VOI,prof.voi).p;
+function fillSel(id,a,cur){
+  $(id).innerHTML=a.map(x=>{
+    const lk=x.lv>curL();
+    return `<option value="${x.id}"${lk?" disabled":""}>${lk?"🔒 ":""}${x.n}${lk?" (ab Lv "+x.lv+")":""}</option>`;
+  }).join("");
+  $(id).value=sel(a,cur).id;
+}
+function unlockText(l){
+  const u=["Avatar "+AV[l-1]];
+  [[COL,"Farbe"],[TON,"Ton"],[VOI,"Stimme"]].forEach(([a,w])=>{
+    a.filter(x=>x.lv==l).forEach(x=>u.push(w+" "+x.n));
+  });
+  return u.join(", ");
+}
+function renderProf(){
+  const L=curL(),t=prof.t,nx=TH[L],av=AV[L-1];
+  $("hav").textContent=av;$("lvav").textContent=av;
+  $("lvtxt").textContent="Level "+L+" · "+LVN[L-1];
+  if(nx===undefined){
+    $("lvbar").style.width="100%";
+    $("lvnext").textContent=t+" Trainings · Höchstes Level erreicht 🎉";
+  }else{
+    $("lvbar").style.width=Math.round((t-TH[L-1])/(nx-TH[L-1])*100)+"%";
+    $("lvnext").textContent=t+" Trainings · noch "+(nx-t)+" bis Level "+(L+1)+" (neu: "+unlockText(L+1)+")";
+  }
+  fillSel("pcol",COL,prof.col);
+  fillSel("pton",TON,prof.ton);
+  fillSel("pvoi",VOI,prof.voi);
+  document.documentElement.style.setProperty("--ac",sel(COL,prof.col).c);
+}
+[["pcol","col"],["pton","ton"],["pvoi","voi"]].forEach(([id,k])=>{
+  $(id).addEventListener("change",()=>{prof[k]=$(id).value;saveProf();renderProf()});
+});
+
+function paint(){
+  document.querySelectorAll(".seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",String(S[g.dataset.k])===b.dataset.v)));
+  renderProf();
+}
+document.querySelectorAll(".seg").forEach(g=>g.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  S[g.dataset.k]=b.dataset.v;save();paint();
+}));
+paint();
+
+/* ---------- Töne ---------- */
+let AC;
+function unlock(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=="running")AC.resume()}catch(e){}}
+function tone(f,d,v,delay,ty){setTimeout(()=>{try{unlock();const o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.value=(v||.2)*(S.vol==0?0:.5+S.vol/100);o.start();o.stop(AC.currentTime+d)}catch(e){}},delay||0)}
+function jingle(){const T=sel(TON,prof.ton);T.f.forEach((f,i)=>tone(f,i==T.f.length-1?.25:.14,.22,i*160,T.w))}
+function beepFor(m){if(m.sw||m.fk)tone(900,.1,.24);else{tone(560,.07,.24);tone(560,.07,.24,120)}}
+
+/* ---------- Sprache: laufende Ansagen werden nie abgeschnitten ---------- */
+let sp=0,spT=0,spEnd=0,spOK=false;const keep=[];
+function speak(t){
+  if(S.voice!=="1"||!("speechSynthesis"in window))return;
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang="de-DE";u.rate=.95;u.pitch=curPitch();u.volume=S.vol/100;
+  u.onstart=()=>{spOK=true};keep.push(u);if(keep.length>8)keep.shift();
+  sp++;spT=Math.max(spT,Date.now())+t.length*80+1500;
+  const done=()=>{if(sp>0)sp--;if(!sp)spEnd=Date.now()};
+  u.onend=u.onerror=done;try{speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u);
+}
+function busy(){if(sp&&Date.now()>spT){sp=0;spEnd=Date.now()}return sp>0}
+function hush(){sp=0;spT=0;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}}
+$("tt").onclick=()=>{unlock();jingle();setTimeout(()=>{hush();S.voice==="1"?speak("Hallo! Hörst du mich?"):beepFor({sw:1})},700)};
+
+/* ---------- Witzige Kommentare ---------- */
+const COMP=["Mega!","Wie ein Profi!","Stark!","Der Ball klebt an deiner Hand!","Das sieht richtig gut aus!","Weiter so!","Wow, was für ein Dribbling!","Genau so!","Sauber gemacht!","Das war klasse!","Du bist ein Ballkünstler!","Richtig stark, weiter!","Das war ein Traum-Move!","Perfekt, so geht das!","Du hast den Ball im Griff!","Boah, ist das schnell!","Hammer!","Das ist Weltklasse!","Voll konzentriert, super!","Jetzt bist du im Flow!"];
+const COMJ=["Dein Ball will tanzen!","Der Ball sagt: Bitte nicht so schnell!","Bist du ein Zauberer?","Der Korb wartet schon ungeduldig!","Der Ball hat gerade applaudiert!","Gleich qualmt der Hallenboden!","Der Ball fragt, ob er mal Pause machen darf.","Der Ball hat Schwindel, aber er liebt es!","Dein Ball hat einen Fanclub gegründet!","Der Hallenboden bittet um ein Autogramm!","Der Ball flüstert: Das kitzelt!","Achtung, der Ball bekommt gleich Flügel!","Deine Hand ist heute aus Gummi!","Der Ball ruft: Nochmal, nochmal!","Gleich klatschen die Hallenlichter mit!","Der Ball hat Muskelkater vor Freude!","Dein Ball ist heute besonders gut gelaunt!","Der Korb macht schon Platz für dich!","Der Ball schwört: Ich laufe nicht weg!","Die Wand fragt, ob sie mitspielen darf!"];
+let lastCmTxt="",lastCm=-1e9;
+function comment(praiseOnly){
+  const pn=S.name?[S.name+", du bist ein Star!","Weiter so, "+S.name+"!","Mega, "+S.name+"!","Das war cool, "+S.name+"!"]:[];
+  const p=COMP.concat(pn);
+  const pool=praiseOnly?p:(Math.random()<.4?p:COMJ);
+  let c,tries=0;
+  do{c=pool[Math.floor(Math.random()*pool.length)]}while(c===lastCmTxt&&pool.length>1&&++tries<12);
+  lastCmTxt=c;return c;
+}
+function maybeCm(){
+  const chance=+S.fun||0;
+  if(!chance||act-lastCm<15000||Math.random()*100>=chance)return"";
+  lastCm=act;return comment(false);
+}
+
+/* ---------- Moves ---------- */
+const MV=[
+{t:"Handwechsel",i:"🔁",lv:0,sw:1,w:3},
+{t:"Durch die Beine",i:"🦵",lv:2,sw:1,w:2},
+{t:"Täuschung",i:"🎭",lv:1,fk:1,w:1},
+{t:"Hinter dem Rücken",i:"🎒",lv:3,sw:1,w:2},
+{t:"Körper-Täuschung",i:"🕺",lv:3,fk:1,w:1},
+{t:"Tief dribbeln",i:"🔽",lv:0,st:1,w:2},
+{t:"Hoch dribbeln",i:"🔼",lv:0,st:1,w:2},
+{t:"Kopf hoch",i:"👀",lv:0,st:1,w:1,sub:"Blick nach oben, nicht auf den Ball"},
+{t:"Schutzhand",i:"🛡️",lv:1,st:1,w:1,sub:"Freie Hand schützt den Ball"},
+{t:"Zahl rufen",i:"📣",lv:1,st:1,w:1,call:1},
+{t:"Zahl zeigen",i:"🖐️",lv:1,st:1,w:1,show:1},
+{t:"Lauf nach links",i:"⬅️",lv:0,dir:1,w:1},{t:"Lauf nach rechts",i:"➡️",lv:0,dir:1,w:1},
+{t:"Lauf vorwärts",i:"⬆️",lv:0,dir:1,w:1},{t:"Lauf rückwärts",i:"⬇️",lv:0,dir:1,w:1}];
+const PSW=[.6,.7,.75,.8,.85];
+let last="";
+function pick(){
+  let c=MV.filter(m=>m.lv<=+S.lvl&&!(S.spot==="1"&&m.dir));
+  const a=c.filter(m=>m.sw||m.fk),b=c.filter(m=>!(m.sw||m.fk));
+  let p=PSW[+S.lvl]||.6;
+  if(S.weak==="1")p=ball===weakH()?p*.35:Math.min(.97,p*1.7);
+  c=(Math.random()<p?a:b);if(!c.length)c=a.length?a:b;
+  if(c.length>1)c=c.filter(m=>m.t!==last);
+  let r=Math.random()*c.reduce((x,m)=>x+m.w,0);
+  for(const m of c){r-=m.w;if(r<=0)return m}
+  return c[c.length-1];
+}
+const hn=h=>h=="L"?"links":"rechts";
+const weakH=()=>S.dom=="R"?"L":"R";
+const wkTag=()=>S.weak==="1"&&ball===weakH()?" ✱ schwache Hand":"";
+
+/* ---------- Anzeige ---------- */
+function show(big,ttl,sub,hand,cm){
+  $("sub").style.color="";$("big").textContent=big;$("ttl").textContent=ttl;$("sub").textContent=sub||"";
+  $("cm").textContent=cm?"💬 "+cm:"";
+  $("hl").style.opacity=hand=="L"?1:.25;$("hr").style.opacity=hand=="R"?1:.25;
+  $("stage").style.background=hand?"#222":"#1f2a44";
+}
+const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
+
+/* ---------- Ablauf ---------- */
+const WORK=40,REST=15,GAP={s:3500,n:2500,f:1800};
+let iv=null,ph="idle",phEnd=0,nextSig=0,gapPend=false,gap=0,sigT=0,setNo=0,ball="R",n=0,lastT=0,act=0;
+let paused=false,pAt=0,endArm=false,endT=0,wake=null,restCm="",shownR=-1;
+async function wl(on){try{if(on&&navigator.wakeLock)wake=await navigator.wakeLock.request("screen");else if(wake){wake.release();wake=null}}catch(e){}}
+
+function startSet(){
+  setNo++;ph="work";phEnd=Date.now()+WORK*1000;ball=S.dom;jingle();
+  const nm=S.name?", "+S.name:"";
+  show("GO","Satz "+setNo+" von "+S.sets,"Dribbling "+hn(ball)+wkTag(),ball,"");
+  $("sub").style.color=wkTag()?"#ffd43b":"";
+  speak("Satz "+setNo+", los"+nm+". Dribbling "+hn(ball));
+  gap=600;gapPend=true;sigT=Date.now();nextSig=Infinity;
+}
+function signal(){
+  const m=pick();last=m.t;n++;
+  if(m.sw)ball=ball=="R"?"L":"R";
+  if(S.voice!=="1"||!spOK)beepFor(m);
+  let T=m.t,say=null,subX=m.sub;
+  if(m.call){const x=1+Math.floor(Math.random()*10);T="Ruf die Zahl "+x;subX="laut aussprechen"}
+  if(m.show){const x=1+Math.floor(Math.random()*5),o=ball=="L"?"R":"L";T="Zeig die Zahl "+x;subX="mit der "+(o=="L"?"linken":"rechten")+" Hand";say=T+" mit der "+(o=="L"?"linken":"rechten")+" Hand"}
+  const sub=subX?subX:m.sw?"jetzt in "+(ball=="L"?"der linken":"der rechten")+" Hand":m.fk?"Ball bleibt in der "+(ball=="L"?"linken":"der rechten")+" Hand":"mit "+hn(ball);
+  const cm=maybeCm();
+  show(m.i,T,sub+wkTag(),ball,cm);
+  $("sub").style.color=wkTag()?"#ffd43b":"";
+  let spTxt=say?say:(m.call||m.sub)?T:m.sw?m.t+", jetzt "+hn(ball):m.fk?m.t:m.t+", mit "+hn(ball);
+  if(cm)spTxt+=". "+cm;
+  speak(spTxt);
+  gap=GAP[S.tempo]||2500;gapPend=true;sigT=Date.now();nextSig=Infinity;
+}
+function endSet(){
+  tone(220,.6,.25);
+  if(setNo>=+S.sets){finish();return}
+  ph="rest";phEnd=Date.now()+REST*1000;shownR=-1;
+  restCm=+S.fun>0?comment(true):"";
+  speak("Pause"+(S.name?", "+S.name:"")+(restCm?". "+restCm:"")+(S.spot==="1"?"":" Zurück zum Startpunkt."));
+}
+function awardTrain(){
+  const oldL=curL();
+  prof.t++;saveProf();renderProf();
+  const newL=curL(),up=newL>oldL;
+  if(up)jingle();
+  return{up,newL};
+}
+function finish(){
+  const el=mmss(act/1000);ph="idle";clearInterval(iv);iv=null;wl(false);reset();
+  const endCm=+S.fun>0?comment(true):"";
+  let extra="";
+  if(n>=5){
+    const r=awardTrain();
+    extra="⭐ +1 XP · Level "+r.newL+(r.up?" · 🎉 Level-Up: "+unlockText(r.newL):"");
+  }
+  const cmText=[endCm?comment(true):"",extra].filter(Boolean).join("\n");
+  show("🏆","Fertig"+(S.name?", "+S.name:"")+"!",n+" Signale in "+el,"",cmText);
+  jingle();
+  speak("Training beendet. Gut gemacht"+(S.name?", "+S.name:"")+"!"+(endCm?" "+endCm:""));
+}
+function tick(){
+  const now=Date.now();let dt=now-lastT;lastT=now;if(dt>2000)dt=0;
+  if(paused)return;
+  if(ph=="work"){
+    act+=dt;
+    $("st").textContent="Satz "+setNo+"/"+S.sets+" · Zeit "+mmss(act/1000)+" · Signale "+n;
+    if(gapPend&&!busy()){nextSig=Math.max(sigT,S.voice==="1"?spEnd:0)+gap;gapPend=false}
+    if(now>=phEnd)endSet();else if(now>=nextSig&&phEnd-now>1200)signal();
+  }else if(ph=="rest"){
+    const r=Math.ceil((phEnd-now)/1000);
+    if(r!==shownR){
+      shownR=r;
+      show(String(r),setNo==0?"Mach dich bereit":"Pause",(setNo>0&&S.spot!=="1"?"Zurück zum Startpunkt · ":"")+"gleich Satz "+(setNo+1),null,setNo>0?restCm:"");
+      if(r<=3&&r>0)tone(600,.1,.2);
+    }
+    if(now>=phEnd)startSet();
+  }
+}
+function reset(){endArm=false;clearTimeout(endT);$("go").textContent="▶ START";$("go").classList.remove("run");$("pz").style.display="none";paused=false;$("pz").textContent="⏸ Pause"}
+function start(){
+  unlock();
+  n=0;act=0;setNo=0;last="";restCm="";lastCm=-1e9;lastT=Date.now();
+  $("go").textContent="■ Stopp";$("go").classList.add("run");$("pz").style.display="block";
+  wl(true);show("3","Mach dich bereit","","");jingle();
+  speak("Mach dich bereit"+(S.name?", "+S.name:""));
+  ph="rest";phEnd=Date.now()+3000;shownR=-1;setNo=0;
+  iv=setInterval(tick,100);
+}
+function stop(){
+  clearInterval(iv);iv=null;ph="idle";hush();wl(false);reset();
+  show("🏀","Gestoppt",n+" Signale · "+mmss(act/1000));
+}
+$("go").onclick=()=>{
+  if(!iv){start();return}
+  if(!endArm){endArm=true;$("go").textContent="Wirklich stoppen? Nochmal tippen";endT=setTimeout(()=>{endArm=false;if(iv)$("go").textContent="■ Stopp"},3000)}
+  else stop();
+};
+function doPause(){if(!iv||paused)return;paused=true;pAt=Date.now();hush();$("pz").textContent="▶ Weiter";show("⏸","Pause","Die Zeit steht. Tippe auf Weiter.")}
+function doResume(){if(!paused)return;paused=false;const d=Date.now()-pAt;phEnd+=d;lastT=Date.now();shownR=-1;$("pz").textContent="⏸ Pause";
+  if(ph=="work"){show("▶","Weiter!","",ball);gap=1500;gapPend=true;sigT=Date.now();nextSig=Infinity}unlock()}
+$("pz").onclick=()=>paused?doResume():doPause();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")doPause();else if(iv)wl(true)});
+</script></body></html>
