@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8590c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Intervall-Timer v7.1</title>
+<style>
+:root{
+  --bg:#fff;--fg:#1a1a1a;--card:#f1eeea;--ac:#e8590c;--mut:#6b6b6b;
+  --ok:#2f9e44;--warn:#f0a400;--info:#1c6dd0;--danger:#c92a2a;
+  box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141414;--fg:#f2f2f2;--card:#232323;--ac:#ff8a3d;--mut:#9a9a9a}}
+:root[data-theme="dark"]{--bg:#141414;--fg:#f2f2f2;--card:#232323;--ac:#ff8a3d;--mut:#9a9a9a}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;padding:16px;max-width:760px;transition:background .15s}
+body.flash-work{animation:flashGreen .45s ease-out}
+body.flash-rest{animation:flashAmber .45s ease-out}
+body.flash-end{animation:flashOrange .6s ease-out 2}
+@keyframes flashGreen{0%{background:rgba(47,158,68,.55)}100%{background:var(--bg)}}
+@keyframes flashAmber{0%{background:rgba(240,164,0,.55)}100%{background:var(--bg)}}
+@keyframes flashOrange{0%{background:rgba(232,89,12,.6)}100%{background:var(--bg)}}
+
+h1{font-size:1.35rem;margin:0}
+button,input,select{font:inherit;color:var(--fg)}
+button{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:600;cursor:pointer;transition:transform .05s,opacity .15s;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.s{background:var(--card);color:var(--fg);border:1px solid #8883}
+button.active-preset{border:2px solid var(--ac)}
+button[aria-pressed="true"]{outline:2px solid var(--ac);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.danger-arm{background:var(--danger)!important;color:#fff!important}
+
+input,select{background:var(--card);border:1px solid #8884;border-radius:8px;padding:9px 8px;width:100%}
+input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{font-size:.8rem;color:var(--mut);display:block;margin-bottom:2px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.head-tools button{padding:8px 10px;font-size:.82rem}
+
+#disp{transition:background .18s;padding:24px 14px;position:relative}
+#t{font-size:min(24vw,6.4rem);font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.08}
+#ph{text-align:center;font-size:1.5rem;font-weight:800;letter-spacing:.1em}
+#rd{text-align:center;color:var(--mut);margin-top:4px;font-weight:600}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;margin-bottom:12px}
+.presets button{padding:9px 6px;font-size:.78rem;overflow:hidden;text-overflow:ellipsis}
+.hint{font-size:.82rem;color:var(--mut);min-height:1.2em;margin-top:6px;text-align:center}
+.progress{height:8px;background:#0002;border-radius:4px;overflow:hidden;margin-top:12px}
+.progress>div{height:100%;width:0;background:var(--ac);transition:width .1s linear,background .2s}
+
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.controls>button{flex:1 1 auto;min-width:86px;padding:15px 14px;font-size:1rem}
+.controls>#go{flex:2 1 140px;font-size:1.15rem}
+
+.gym-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid #8883;justify-content:space-between;align-items:center}
+.gym-bar button{padding:7px 10px;font-size:.78rem}
+
+.camp-tools{display:none;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #8883;font-size:.8rem}
+.camp-tools.show{display:flex;flex-wrap:wrap}
+.camp-tools button{padding:6px 10px;font-size:.78rem}
+
+details{margin-top:12px}
+details summary{cursor:pointer;color:var(--mut);font-size:.85rem;padding:4px 0}
+#history{font-size:.8rem;color:var(--mut);padding:8px 0;max-height:220px;overflow-y:auto}
+#history div{padding:4px 0;border-bottom:1px solid #8881}
+#history div:last-child{border-bottom:0}
+
+.fs-active{max-width:100%;padding:20px;display:flex;flex-direction:column;justify-content:center;min-height:100dvh}
+.fs-active #t{font-size:min(30vw,12rem)}
+.fs-active #ph{font-size:2.2rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+@media(max-width:520px){.g{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="head">
+  <h1>🏀 Intervall-Timer <small style="font-size:.65em;color:var(--mut);font-weight:500">v7.1</small></h1>
+  <div class="row head-tools">
+    <button type="button" class="s" id="muteBtn" aria-pressed="false" aria-label="Ton umschalten">🔊 Ton</button>
+    <button type="button" class="s" id="toneModeBtn" aria-pressed="false" aria-label="Signalart umschalten">📢 Pfiff</button>
+    <button type="button" class="s" id="voiceBtn" aria-pressed="false" aria-label="Sprachansagen umschalten">🤐 Stimme</button>
+    <button type="button" class="s" id="fsBtn" aria-pressed="false" aria-label="Vollbild umschalten">⛶</button>
+  </div>
+</div>
+
+<div class="presets" id="presetBar" role="group" aria-label="Vorlagen">
+  <button type="button" class="s active-preset" id="campPresetBtn" data-mode="camp" data-w="16" data-r="2" data-n="4">🏕️ Camp<br><small>16m / 2m × 4</small></button>
+  <button type="button" class="s" data-mode="std"  data-w="45" data-r="15" data-n="8">🎯 Wurf-Drill<br><small>45s / 15s × 8</small></button>
+  <button type="button" class="s" data-mode="std"  data-w="20" data-r="10" data-n="8">🔥 Tabata<br><small>20s / 10s × 8</small></button>
+  <button type="button" class="s" data-mode="std"  data-w="30" data-r="30" data-n="6">🏃 Suicides<br><small>30s / 30s × 6</small></button>
+</div>
+
+<div class="card" id="disp">
+  <div id="ph" role="status" aria-live="polite" aria-atomic="true">BEREIT</div>
+  <div id="t" role="timer" aria-live="off">00:45</div>
+  <div id="rd">Runde 0 / 8</div>
+  <div class="progress" aria-hidden="true"><div id="progBar"></div></div>
+  <div class="hint" id="meta">Gesamtdauer: 08:00</div>
+</div>
+
+<div class="card" id="configCard">
+  <div class="g">
+    <div><label id="lblW" for="w">Arbeit (Sek.)</label><input id="w" type="number" inputmode="decimal" step="any" value="45" min="1" max="3600"></div>
+    <div><label id="lblR" for="r">Pause (Sek.)</label><input id="r" type="number" inputmode="decimal" step="any" value="15" min="0" max="3600"></div>
+    <div><label id="lblN" for="n">Runden</label><input id="n" type="number" inputmode="numeric" step="1" value="8" min="1" max="99"></div>
+    <div><label for="pre">Vorlauf</label>
+      <select id="pre">
+        <option value="0">0 Sek.</option>
+        <option value="5" selected>5 Sek.</option>
+        <option value="10">10 Sek.</option>
+        <option value="15">15 Sek.</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="gym-bar">
+    <div class="row">
+      <button type="button" class="s" id="flashBtn" aria-pressed="true" aria-label="Bildschirm-Blitz bei Phasenwechsel">⚡ Blitz</button>
+      <button type="button" class="s" id="vibeBtn" aria-pressed="true" aria-label="Vibration bei Phasenwechsel">📳 Vibration</button>
+      <button type="button" class="s" id="lockResetBtn" aria-pressed="true" aria-label="Reset-Schutz während des Trainings">🔒 Reset-Schutz</button>
+      <button type="button" class="s" id="voiceCdBtn" aria-pressed="false" aria-label="Stimmen-Countdown 3-2-1">🗣 3-2-1</button>
+    </div>
+    <button type="button" class="s" id="testVoiceBtn" aria-label="Stimme testen">🗣 Test</button>
+  </div>
+
+  <div class="camp-tools" id="campTools">
+    <span style="color:var(--mut)">🔔 Signale: Halbzeit &amp; 3 Min. vor Ende (Gong) · Ende (Alarm)</span>
+    <div class="row">
+      <button type="button" class="s" id="testGongBtn">🔔 Gong</button>
+      <button type="button" class="s" id="testAlarmBtn">🚨 Alarm</button>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="go" type="button" aria-label="Timer starten">▶ Start</button>
+  <button class="s" id="skip" type="button" aria-label="Aktuelle Phase überspringen" disabled>⏭ Skip</button>
+  <button class="s" id="rs" type="button" aria-label="Timer zurücksetzen">↺ Reset</button>
+  <button class="s" id="savePreset" type="button" aria-label="Aktuelle Einstellungen als Vorlage speichern">💾 Speichern</button>
+</div>
+
+<div class="hint" id="statusHint">Tipp: Leertaste startet/pausiert · Esc setzt zurück.</div>
+
+<details>
+  <summary>📜 Verlauf (letzte 20 Workouts)</summary>
+  <div id="history">Noch keine Workouts absolviert.</div>
+</details>
+
+<div id="srAnnounce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================== 1. Helpers & Storage ==================== */
+const $ = id => document.getElementById(id);
+const KEYS = { settings:'ivt_settings_v7', presets:'customPresets', history:'ivt_history' };
+const MAX_PRESETS = 6, MAX_HISTORY = 20;
+
+const DEFAULTS = {
+  mode: 'camp',
+  std:  { work: 45, rest: 15, rounds: 8, pre: 5 },
+  camp: { work: 16, rest: 2,  rounds: 4, pre: 5 },
+  muted: false,
+  softTone: false,
+  voice: false,
+  voiceCountdown: false,
+  flash: true,
+  vibe: true,
+  lockReset: true
+};
+
+const Storage = {
+  load(key, fb){
+    try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fb; }
+    catch { return fb; }
+  },
+  save(key, val){
+    try { localStorage.setItem(key, JSON.stringify(val)); }
+    catch(e){ console.debug('save fail', e); }
+  }
+};
+
+function clampNum(v, min, max, fb){
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fb;
+  return Math.min(max, Math.max(min, n));
+}
+function clampInt(v, min, max, fb){
+  return Math.round(clampNum(v, min, max, fb));
+}
+function fmt(s){
+  const x = Math.max(0, Math.round(s));
+  return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
+}
+
+/* ==================== 2. Persisted Settings ==================== */
+const rawSaved = Storage.load(KEYS.settings, {});
+const settings = {
+  mode: rawSaved.mode === 'std' ? 'std' : (rawSaved.mode === 'camp' ? 'camp' : DEFAULTS.mode),
+  std:  Object.assign({}, DEFAULTS.std,  rawSaved.std  || {}),
+  camp: Object.assign({}, DEFAULTS.camp, rawSaved.camp || {}),
+  muted: !!rawSaved.muted,
+  softTone: !!rawSaved.softTone,
+  voice: !!rawSaved.voice,
+  voiceCountdown: !!rawSaved.voiceCountdown,
+  flash: rawSaved.flash !== undefined ? !!rawSaved.flash : true,
+  vibe:  rawSaved.vibe  !== undefined ? !!rawSaved.vibe  : true,
+  lockReset: rawSaved.lockReset !== undefined ? !!rawSaved.lockReset : true
+};
+
+let customPresets = Storage.load(KEYS.presets, []);
+if (!Array.isArray(customPresets)) customPresets = [];
+customPresets = customPresets.filter(p => p && typeof p === 'object');
+
+let historyList = Storage.load(KEYS.history, []);
+if (!Array.isArray(historyList)) historyList = [];
+historyList = historyList.filter(h => h && typeof h.date === 'number' && typeof h.duration === 'number');
+
+/* ==================== 3. AudioEngine (Lookahead-Scheduler) ==================== */
+const AudioEngine = {
+  ctx: null,
+  activeNodes: new Set(),
+
+  ensure(){
+    try {
+      if (!this.ctx || this.ctx.state === 'closed'){
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch(e){ console.debug('AC init fail', e); }
+    return this.ctx;
+  },
+
+  cancelAll(){
+    for (const n of this.activeNodes){
+      try { if (n.stop) n.stop(0); } catch {}
+    }
+    this.activeNodes.clear();
+  },
+
+  _track(o, g){
+    this.activeNodes.add(o);
+    o.onended = () => { this.activeNodes.delete(o); try { o.disconnect(); g.disconnect(); } catch {} };
+  },
+
+  tone(freq, dur, vol, when, type){
+    if (!this.ctx || settings.muted) return;
+    try {
+      const t = Math.max(when, this.ctx.currentTime + 0.01);
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = type || (settings.softTone ? 'sine' : 'triangle');
+      o.frequency.value = freq;
+      o.connect(g); g.connect(this.ctx.destination);
+      const v = Math.max(0.001, vol);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + 0.01);
+      g.gain.setValueAtTime(v, t + Math.max(0.04, dur - 0.02));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.start(t); o.stop(t + dur + 0.05);
+      this._track(o, g);
+    } catch(e){ console.debug('tone fail', e); }
+  },
+
+  bell(freq, dur, vol, when, type){
+    if (!this.ctx || settings.muted) return;
+    try {
+      const t = Math.max(when, this.ctx.currentTime + 0.01);
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = type || 'triangle';
+      o.frequency.value = freq;
+      o.connect(g); g.connect(this.ctx.destination);
+      const v = Math.max(0.001, vol);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(v, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      o.start(t); o.stop(t + dur + 0.05);
+      this._track(o, g);
+    } catch(e){ console.debug('bell fail', e); }
+  },
+
+  beep(freq, dur, vol, when){
+    this.tone(freq, dur, vol, when, settings.softTone ? 'sine' : 'triangle');
+  },
+
+  whistle(when){
+    if (settings.softTone){
+      this.tone(587, 0.22, 0.22, when, 'sine');
+      this.tone(784, 0.28, 0.22, when + 0.22, 'sine');
+    } else {
+      this.tone(2600, 0.16, 0.28, when, 'triangle');
+      this.tone(2850, 0.28, 0.28, when + 0.19, 'triangle');
+    }
+  },
+
+  gong(when, count = 1){
+    const strikes = count > 1 ? [when, when + 0.65] : [when];
+    for (const t of strikes){
+      [196, 293.66, 392, 587.33].forEach((f, i) => {
+        this.bell(f, 2.4, [0.42, 0.22, 0.14, 0.08][i], t, i === 0 ? 'sine' : 'triangle');
+      });
+    }
+  },
+
+  campAlarm(when){
+    [880, 659.25, 880, 659.25, 1046.5].forEach((f, i) => {
+      this.beep(f, 0.28, 0.42, when + i * 0.26);
+    });
+  },
+
+  endSignal(when, mode){
+    if (mode === 'camp'){ this.campAlarm(when); return; }
+    if (settings.softTone){
+      this.tone(523, 0.25, 0.22, when, 'sine');
+      this.tone(659, 0.35, 0.22, when + 0.26, 'sine');
+    } else {
+      this.tone(2600, 0.16, 0.28, when, 'triangle');
+      this.tone(2850, 0.28, 0.28, when + 0.19, 'triangle');
+      this.tone(2600, 0.16, 0.28, when + 0.55, 'triangle');
+      this.tone(2850, 0.28, 0.28, when + 0.74, 'triangle');
+    }
+  }
+};
+
+/* ==================== 4. VoiceEngine (Queued Cues) ==================== */
+const VoiceEngine = {
+  preferredVoice: null,
+
+  init(){
+    if (typeof speechSynthesis === 'undefined') return;
+    const pick = () => {
+      const voices = speechSynthesis.getVoices() || [];
+      this.preferredVoice =
+        voices.find(v => v.lang && v.lang.toLowerCase() === 'de-de') ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('de')) ||
+        null;
+    };
+    pick();
+    try { speechSynthesis.onvoiceschanged = pick; } catch {}
+  },
+
+  speak(text, { interrupt = false } = {}){
+    if (!settings.voice || typeof speechSynthesis === 'undefined') return;
+    try {
+      if (interrupt) speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'de-DE';
+      if (this.preferredVoice) u.voice = this.preferredVoice;
+      u.rate = 1.15;
+      u.volume = 0.92;
+      speechSynthesis.speak(u);
+    } catch(e){ console.debug('speak fail', e); }
+  },
+
+  test(){
+    const was = settings.voice;
+    settings.voice = true;
+    this.speak('Sprachausgabe bereit. Drei, zwei, eins, los!', { interrupt: true });
+    settings.voice = was;
+  }
+};
+
+/* ==================== 5. Feedback (Flash / Vibe / WakeLock) ==================== */
+let wakeLock = null;
+async function setWakeLock(on){
+  try {
+    if (on && 'wakeLock' in navigator && !wakeLock){
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } else if (!on && wakeLock){
+      await wakeLock.release();
+      wakeLock = null;
+    }
+  } catch(e){ console.debug('wake lock', e); }
+}
+
+function triggerFlash(kind){
+  if (!settings.flash) return;
+  document.body.classList.remove('flash-work', 'flash-rest', 'flash-end');
+  void document.body.offsetWidth;
+  document.body.classList.add(kind);
+}
+
+function triggerVibe(pattern){
+  if (!settings.vibe || !navigator.vibrate) return;
+  try { navigator.vibrate(pattern); } catch {}
+}
+
+function announceSR(msg){
+  const el = $('srAnnounce');
+  el.textContent = '';
+  setTimeout(() => { el.textContent = msg; }, 20);
+}
+
+/* ==================== 6. Schedule Builder ==================== */
+function getModeVals(mode = settings.mode){
+  const bucket = settings[mode];
+  const isCamp = mode === 'camp';
+  const mult = isCamp ? 60 : 1;
+  const rawW = clampNum(bucket.work, isCamp ? 0.5 : 1, 3600, isCamp ? 16 : 45);
+  const rawR = clampNum(bucket.rest, 0, 3600, isCamp ? 2 : 15);
+  const N    = clampInt(bucket.rounds, 1, 99, isCamp ? 4 : 8);
+  const P    = clampInt(bucket.pre, 0, 60, 5);
+  return {
+    W: Math.max(1, Math.round(rawW * mult)),
+    R: Math.max(0, Math.round(rawR * mult)),
+    N, P, rawW, rawR
+  };
+}
+
+function buildSchedule(mode = settings.mode){
+  const { W, R, N, P } = getModeVals(mode);
+  const isCamp = mode === 'camp';
+  const workLabel = isCamp ? 'STATION' : 'ARBEIT';
+  const restLabel = isCamp ? 'WECHSEL' : 'PAUSE';
+  const seq = [];
+  if (P > 0) seq.push({ phase: 'VORLAUF', kind: 'pre', dur: P, round: 0, totalRounds: N, mode });
+  for (let i = 1; i <= N; i++){
+    seq.push({ phase: workLabel, kind: 'work', dur: W, round: i, totalRounds: N, mode });
+    if (i < N && R > 0) seq.push({ phase: restLabel, kind: 'rest', dur: R, round: i, totalRounds: N, mode });
+  }
+  return seq;
+}
+
+function totalDur(seq){ return seq.reduce((s, p) => s + p.dur, 0); }
+
+function buildEvents(seq){
+  const ev = [];
+  let cum = 0;
+  for (const p of seq){
+    const start = cum;
+    const end = cum + p.dur;
+    cum = end;
+    const isCamp = p.mode === 'camp';
+
+    if (p.kind === 'work' && start > 0){
+      ev.push({ at: start, type: isCamp ? 'gong1' : 'whistle' });
+    } else if (p.kind === 'rest' && start > 0){
+      ev.push({ at: start, type: isCamp ? 'alarm' : 'restBeep' });
+    }
+    if (isCamp && p.kind === 'work'){
+      if (p.dur >= 120) ev.push({ at: start + p.dur / 2, type: 'gong1', tag: 'half' });
+      if (p.dur > 240)  ev.push({ at: end - 180, type: 'gong2', tag: '3min' });
+    }
+    if (p.kind !== 'pre'){
+      for (let c = 3; c >= 1; c--){
+        if (end - c > start + 0.1) ev.push({ at: end - c, type: 'cd', val: c });
+      }
+    }
+  }
+  if (seq.length){
+    ev.push({ at: cum, type: 'end', mode: seq[seq.length - 1].mode });
+  }
+  return ev.sort((a, b) => a.at - b.at);
+}
+
+function seqName(seq){
+  const work  = seq.find(p => p.kind === 'work');
+  const pause = seq.find(p => p.kind === 'rest');
+  const n     = seq.filter(p => p.kind === 'work').length;
+  if (!work) return 'Workout';
+  const isCamp = work.mode === 'camp';
+  const u = isCamp ? 'm' : 's';
+  const w = isCamp ? +(work.dur / 60).toFixed(1) : work.dur;
+  const r = isCamp ? +((pause ? pause.dur : 0) / 60).toFixed(1) : (pause ? pause.dur : 0);
+  return `${w}${u}/${r}${u}×${n}`;
+}
+
+/* ==================== 7. State Machine ==================== */
+const State = {
+  status: 'idle',
+  seq: [],
+  events: [],
+  scheduledKeys: new Set(),
+  firedVoiceKeys: new Set(),
+  elapsedAtStart: 0,
+  monoStart: 0,
+  lastPhaseIdx: -1,
+  customMeta: '',
+  customMetaUntil: 0,
+  name: '',
+  resetArmedUntil: 0,
+  tickTimer: null,
+
+  elapsed(){
+    if (this.status === 'idle') return 0;
+    if (this.status === 'running') return this.elapsedAtStart + (performance.now() - this.monoStart) / 1000;
+    return this.elapsedAtStart;
+  },
+
+  findPhase(el){
+    let cum = 0;
+    for (let i = 0; i < this.seq.length; i++){
+      const p = this.seq[i];
+      if (el < cum + p.dur){
+        return { index: i, phase: p, phaseElapsed: el - cum, phaseRemaining: cum + p.dur - el };
+      }
+      cum += p.dur;
+    }
+    return null;
+  },
+
+  resetScheduledAudio(){
+    AudioEngine.cancelAll();
+    this.scheduledKeys.clear();
+  },
+
+  scheduleLookahead(){
+    if (this.status !== 'running' || settings.muted) return;
+    const ac = AudioEngine.ensure();
+    if (!ac) return;
+    const el = this.elapsed();
+    const horizon = el + 2.5;
+    const nowAC = ac.currentTime;
+
+    for (let i = 0; i < this.events.length; i++){
+      const e = this.events[i];
+      if (e.at < el - 0.05) continue;
+      if (e.at > horizon) break;
+      if (this.scheduledKeys.has(i)) continue;
+      this.scheduledKeys.add(i);
+
+      const when = nowAC + Math.max(0.01, e.at - el);
+      switch (e.type){
+        case 'whistle':  AudioEngine.whistle(when); break;
+        case 'restBeep': AudioEngine.beep(settings.softTone ? 392 : 440, 0.4, 0.28, when); break;
+        case 'gong1':    AudioEngine.gong(when, 1); break;
+        case 'gong2':    AudioEngine.gong(when, 2); break;
+        case 'alarm':    AudioEngine.campAlarm(when); break;
+        case 'cd':       AudioEngine.beep(settings.softTone ? 523 : 660, 0.12, 0.2, when); break;
+        case 'end':      AudioEngine.endSignal(when, e.mode); break;
+      }
+    }
+  },
+
+  start(){
+    AudioEngine.ensure();
+    this.seq = buildSchedule(settings.mode);
+    if (!this.seq.length) return;
+    this.events = buildEvents(this.seq);
+    this.name = seqName(this.seq);
+    this.elapsedAtStart = 0;
+    this.monoStart = performance.now();
+    this.lastPhaseIdx = -1;
+    this.customMeta = '';
+    this.customMetaUntil = 0;
+    this.resetArmedUntil = 0;
+    this.firedVoiceKeys.clear();
+    this.resetScheduledAudio();
+    this.status = 'running';
+
+    setWakeLock(true);
+    this.scheduleLookahead();
+    this.tickTimer = setInterval(() => this.tick(), 80);
+    UI.syncControls();
+    UI.render();
+  },
+
+  pause(){
+    if (this.status !== 'running') return;
+    this.elapsedAtStart = this.elapsed();
+    this.status = 'paused';
+    clearInterval(this.tickTimer); this.tickTimer = null;
+    this.resetScheduledAudio();
+    setWakeLock(false);
+    VoiceEngine.speak('Pause', { interrupt: true });
+    UI.syncControls();
+    UI.render();
+  },
+
+  resume(){
+    if (this.status !== 'paused') return;
+    AudioEngine.ensure();
+    this.monoStart = performance.now();
+    this.status = 'running';
+    setWakeLock(true);
+    this.scheduleLookahead();
+    this.tickTimer = setInterval(() => this.tick(), 80);
+    VoiceEngine.speak('Weiter', { interrupt: true });
+    UI.syncControls();
+    UI.render();
+  },
+
+  toggle(){
+    if (this.status === 'idle' || this.status === 'finished') this.start();
+    else if (this.status === 'running') this.pause();
+    else this.resume();
+  },
+
+  skip(){
+    if (this.status !== 'running' && this.status !== 'paused') return;
+    const cur = this.findPhase(this.elapsed());
+    if (!cur) return;
+    this.elapsedAtStart = this.elapsed() + cur.phaseRemaining + 0.01;
+    this.monoStart = performance.now();
+    this.resetScheduledAudio();
+    if (this.elapsedAtStart >= totalDur(this.seq)){ this.finish(); return; }
+    if (this.status === 'running') this.scheduleLookahead();
+    UI.render();
+  },
+
+  finish(){
+    if (this.status === 'finished') return;
+    clearInterval(this.tickTimer); this.tickTimer = null;
+    const total = totalDur(this.seq);
+    addHistory(this.name, total, this.seq);
+    this.status = 'finished';
+    this.elapsedAtStart = total;
+    setWakeLock(false);
+    triggerFlash('flash-end');
+    triggerVibe([180, 80, 180, 80, 300]);
+    VoiceEngine.speak('Workout beendet. Gut gemacht!', { interrupt: true });
+    announceSR('Workout beendet');
+    UI.syncControls();
+    UI.render();
+  },
+
+  reset(force = false){
+    if (!force && settings.lockReset && (this.status === 'running' || this.status === 'paused')){
+      const now = Date.now();
+      if (now > this.resetArmedUntil){
+        this.resetArmedUntil = now + 3500;
+        $('rs').classList.add('danger-arm');
+        $('rs').textContent = '⚠ Nochmal Reset';
+        $('statusHint').textContent = 'Reset-Schutz aktiv: innerhalb von 3 Sek. bestätigen.';
+        setTimeout(() => {
+          if (Date.now() >= this.resetArmedUntil){
+            $('rs').classList.remove('danger-arm');
+            $('rs').textContent = '↺ Reset';
+          }
+        }, 3600);
+        return;
+      }
+    }
+    this.resetArmedUntil = 0;
+    $('rs').classList.remove('danger-arm');
+    $('rs').textContent = '↺ Reset';
+    clearInterval(this.tickTimer); this.tickTimer = null;
+    this.resetScheduledAudio();
+    this.firedVoiceKeys.clear();
+    this.status = 'idle';
+    this.elapsedAtStart = 0;
+    this.lastPhaseIdx = -1;
+    setWakeLock(false);
+    $('statusHint').textContent = 'Tipp: Leertaste startet/pausiert · Esc setzt zurück.';
+    UI.syncControls();
+    UI.render();
+  },
+
+  tick(){
+    if (this.status !== 'running') return;
+    const el = this.elapsed();
+    if (el >= totalDur(this.seq)){ this.finish(); return; }
+    this.scheduleLookahead();
+    this.checkVoiceCountdown(el);
+    UI.render();
+  },
+
+  checkVoiceCountdown(el){
+    if (!settings.voice || !settings.voiceCountdown) return;
+    const cur = this.findPhase(el);
+    if (!cur || cur.phase.kind === 'pre') return;
+    const rem = Math.ceil(cur.phaseRemaining);
+    if (rem >= 1 && rem <= 3 && cur.phaseRemaining - Math.floor(cur.phaseRemaining) > 0.7){
+      const key = `${cur.index}-${rem}`;
+      if (!this.firedVoiceKeys.has(key)){
+        this.firedVoiceKeys.add(key);
+        VoiceEngine.speak(String(rem));
+      }
+    }
+  }
+};
+
+/* ==================== 8. UI Layer ==================== */
+const UI = {
+  phaseColor(kind){
+    if (kind === 'work') return 'rgba(47,158,68,0.38)';
+    if (kind === 'rest') return 'rgba(240,164,0,0.38)';
+    if (kind === 'pre')  return 'rgba(28,109,208,0.32)';
+    return '';
+  },
+  phaseBarColor(kind){
+    if (kind === 'work') return '#2f9e44';
+    if (kind === 'rest') return '#f0a400';
+    if (kind === 'pre')  return '#1c6dd0';
+    return 'var(--ac)';
+  },
+  phaseMeta(kind, mode){
+    const isCamp = mode === 'camp';
+    if (kind === 'pre')  return isCamp ? 'Aufstellung an den Stationen...' : 'Mach dich bereit...';
+    if (kind === 'work') return isCamp ? 'Stationszeit läuft' : 'Voller Fokus!';
+    return isCamp ? 'Wechsel zur nächsten Station!' : 'Kurz durchatmen';
+  },
+
+  syncInputsLocked(){
+    const locked = State.status === 'running' || State.status === 'paused';
+    ['w', 'r', 'n', 'pre'].forEach(id => { $(id).disabled = locked; });
+  },
+
+  syncControls(){
+    const go = $('go'), skip = $('skip');
+    if (State.status === 'running'){
+      go.textContent = '⏸ Pause';
+      go.setAttribute('aria-label', 'Timer pausieren');
+      skip.disabled = false;
+    } else if (State.status === 'paused'){
+      go.textContent = '▶ Weiter';
+      go.setAttribute('aria-label', 'Timer fortsetzen');
+      skip.disabled = false;
+    } else {
+      go.textContent = '▶ Start';
+      go.setAttribute('aria-label', 'Timer starten');
+      skip.disabled = true;
+    }
+    this.syncInputsLocked();
+  },
+
+  syncToggles(){
+    const set = (id, pressed, txt) => {
+      const b = $(id);
+      b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      b.textContent = txt;
+    };
+    set('muteBtn',      settings.muted,          settings.muted ? '🔇 Aus' : '🔊 Ton');
+    set('toneModeBtn',  settings.softTone,       settings.softTone ? '🎵 Sanft' : '📢 Pfiff');
+    set('voiceBtn',     settings.voice,          settings.voice ? '🗣 Stimme' : '🤐 Stimme');
+    set('flashBtn',     settings.flash,          '⚡ Blitz');
+    set('vibeBtn',      settings.vibe,           '📳 Vibration');
+    set('lockResetBtn', settings.lockReset,      '🔒 Reset-Schutz');
+    set('voiceCdBtn',   settings.voiceCountdown, '🗣 3-2-1');
+  },
+
+  syncModeUI(){
+    const isCamp = settings.mode === 'camp';
+    $('lblW').textContent = isCamp ? 'Station (Min.)' : 'Arbeit (Sek.)';
+    $('lblR').textContent = isCamp ? 'Wechsel (Min.)' : 'Pause (Sek.)';
+    $('lblN').textContent = isCamp ? 'Stationen' : 'Runden';
+    $('w').step = isCamp ? '0.5' : '1';
+    $('r').step = isCamp ? '0.5' : '1';
+    $('campTools').classList.toggle('show', isCamp);
+    this.loadInputsFromSettings();
+    this.updateActivePreset();
+  },
+
+  loadInputsFromSettings(){
+    const v = getModeVals(settings.mode);
+    $('w').value = v.rawW;
+    $('r').value = v.rawR;
+    $('n').value = v.N;
+    const preOpt = $('pre').querySelector(`option[value="${v.P}"]`);
+    $('pre').value = preOpt ? String(v.P) : '5';
+  },
+
+  updateActivePreset(){
+    const cur = getModeVals(settings.mode);
+    document.querySelectorAll('#presetBar button[data-w]').forEach(b => {
+      const m = b.dataset.mode || 'std';
+      const match = m === settings.mode
+        && Number(b.dataset.w) === cur.rawW
+        && Number(b.dataset.r) === cur.rawR
+        && Number(b.dataset.n) === cur.N;
+      b.classList.toggle('active-preset', match);
+    });
+  },
+
+  render(){
+    const isCamp = settings.mode === 'camp';
+    const label = isCamp ? 'Station' : 'Runde';
+
+    if (State.status === 'idle'){
+      const seq = buildSchedule(settings.mode);
+      const total = totalDur(seq);
+      const endStr = new Date(Date.now() + total * 1000).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+      const vals = getModeVals(settings.mode);
+      $('ph').textContent = 'BEREIT';
+      $('t').textContent  = fmt(vals.W);
+      $('rd').textContent = `${label} 0 / ${vals.N}`;
+      $('disp').style.background = '';
+      $('progBar').style.width = '0%';
+      $('progBar').style.background = 'var(--ac)';
+      $('meta').textContent = `Gesamtdauer: ${fmt(total)} · Ende ca. ${endStr}`;
+      return;
+    }
+
+    if (State.status === 'finished'){
+      $('ph').textContent = 'FERTIG ✓';
+      $('t').textContent  = '00:00';
+      $('rd').textContent = 'Workout abgeschlossen';
+      $('disp').style.background = '';
+      $('progBar').style.width = '100%';
+      $('progBar').style.background = 'var(--ok)';
+      $('meta').textContent = 'Gesamtdauer: ' + fmt(totalDur(State.seq));
+      return;
+    }
+
+    const el = State.elapsed();
+    const cur = State.findPhase(el);
+    if (!cur) return;
+    const p = cur.phase;
+
+    if (State.lastPhaseIdx !== cur.index){
+      State.lastPhaseIdx = cur.index;
+      State.customMeta = '';
+      State.customMetaUntil = 0;
+
+      if (State.status === 'running'){
+        if (p.kind === 'work'){
+          triggerFlash('flash-work');
+          triggerVibe([140]);
+          if (p.dur >= 10) VoiceEngine.speak((p.mode === 'camp' ? 'Station ' : 'Runde ') + p.round);
+          announceSR(`${p.phase} ${p.round} von ${p.totalRounds}`);
+        } else if (p.kind === 'rest'){
+          triggerFlash('flash-rest');
+          triggerVibe([80, 60, 80]);
+          if (p.dur >= 5) VoiceEngine.speak(p.mode === 'camp' ? 'Wechsel' : 'Pause');
+          announceSR(`${p.phase}`);
+        } else if (p.kind === 'pre'){
+          VoiceEngine.speak('Bereit');
+          announceSR('Vorlauf');
+        }
+      }
+    }
+
+    if (p.mode === 'camp' && p.kind === 'work' && State.status === 'running'){
+      if (p.dur >= 120 && cur.phaseElapsed >= p.dur / 2 && cur.phaseElapsed < p.dur / 2 + 4){
+        State.customMeta = '🔔 Halbzeit!';
+        State.customMetaUntil = Date.now() + 300;
+      } else if (p.dur > 240 && cur.phaseElapsed >= p.dur - 180 && cur.phaseElapsed < p.dur - 176){
+        State.customMeta = '🔔 Noch 3 Minuten bis zum Wechsel!';
+        State.customMetaUntil = Date.now() + 300;
+      }
+    }
+
+    $('t').textContent  = fmt(Math.ceil(cur.phaseRemaining));
+    $('ph').textContent = p.phase;
+    $('rd').textContent = p.round > 0 ? `${p.mode === 'camp' ? 'Station' : 'Runde'} ${p.round} / ${p.totalRounds}` : 'Bereit...';
+    $('disp').style.background = this.phaseColor(p.kind);
+    $('progBar').style.width = ((cur.phaseElapsed / p.dur) * 100) + '%';
+    $('progBar').style.background = this.phaseBarColor(p.kind);
+
+    if (State.status === 'paused'){
+      $('meta').textContent = `Pausiert · ${fmt(Math.ceil(cur.phaseRemaining))} in dieser Phase`;
+    } else if (State.customMetaUntil > Date.now()){
+      $('meta').textContent = State.customMeta;
+    } else {
+      $('meta').textContent = this.phaseMeta(p.kind, p.mode);
+    }
+  }
+};
+
+/* ==================== 9. History & Presets ==================== */
+function addHistory(name, total, seq){
+  const entry = {
+    date: Date.now(),
+    name: name || 'Workout',
+    duration: total,
+    rounds: seq.filter(x => x.kind === 'work').length,
+    mode: seq[0]?.mode || 'std'
+  };
+  historyList = [entry, ...historyList].slice(0, MAX_HISTORY);
+  Storage.save(KEYS.history, historyList);
+  renderHistory();
+}
+
+function renderHistory(){
+  const el = $('history');
+  el.replaceChildren();
+  if (!historyList.length){ el.textContent = 'Noch keine Workouts absolviert.'; return; }
+  for (const h of historyList){
+    const d = new Date(h.date);
+    const div = document.createElement('div');
+    const time = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+    const icon = h.mode === 'camp' ? '🏕️ ' : '';
+    div.textContent = `${time} · ${icon}${h.name} · ${fmt(h.duration)} · ${h.rounds} ${h.mode === 'camp' ? 'Stationen' : 'Runden'}`;
+    el.appendChild(div);
+  }
+}
+
+function persistSettings(){
+  Storage.save(KEYS.settings, settings);
+}
+
+function applyPreset(w, r, n, mode){
+  settings.mode = mode === 'camp' ? 'camp' : 'std';
+  settings[settings.mode].work = Number(w);
+  settings[settings.mode].rest = Number(r);
+  settings[settings.mode].rounds = clampInt(n, 1, 99, 8);
+  persistSettings();
+  State.reset(true);
+  UI.syncModeUI();
+  UI.render();
+}
+
+function removePreset(preset){
+  customPresets = customPresets.filter(x => x !== preset);
+  Storage.save(KEYS.presets, customPresets);
+  renderPresets();
+}
+
+function renderPresets(){
+  document.querySelectorAll('.custom-preset').forEach(el => el.remove());
+  const bar = $('presetBar');
+  for (const preset of customPresets){
+    const isCamp = preset.mode === 'camp';
+    const w = isCamp ? clampNum(preset.w, 0.5, 3600, 16) : clampInt(preset.w, 1, 3600, 45);
+    const r = isCamp ? clampNum(preset.r, 0, 3600, 2)    : clampInt(preset.r, 0, 3600, 15);
+    const n = clampInt(preset.n, 1, 99, 8);
+    const u = isCamp ? 'm' : 's';
+
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 's custom-preset';
+    b.title = 'Klicken zum Laden, Doppelklick/Long-Press zum Löschen';
+    b.innerHTML = `${isCamp ? '🏕️ ' : '⭐ '}${escapeHtml(preset.name || 'Preset')}<br><small>${w}${u} / ${r}${u} × ${n}</small>`;
+
+    b.addEventListener('click', () => applyPreset(w, r, n, isCamp ? 'camp' : 'std'));
+    b.addEventListener('dblclick', () => removePreset(preset));
+    let touchTimer = null;
+    b.addEventListener('touchstart', () => { touchTimer = setTimeout(() => removePreset(preset), 700); }, { passive: true });
+    const clearT = () => { if (touchTimer){ clearTimeout(touchTimer); touchTimer = null; } };
+    b.addEventListener('touchend', clearT);
+    b.addEventListener('touchmove', clearT);
+    b.addEventListener('touchcancel', clearT);
+    bar.appendChild(b);
+  }
+  UI.updateActivePreset();
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function saveCurrentPreset(){
+  const v = getModeVals(settings.mode);
+  const isCamp = settings.mode === 'camp';
+  const def = isCamp ? `Camp ${v.rawW}m/${v.rawR}m×${v.N}` : `${v.rawW}s/${v.rawR}s×${v.N}`;
+  const raw = prompt('Name für dein Preset:', def);
+  if (raw === null) return;
+  const name = raw.trim();
+  if (!name) return;
+  customPresets = [...customPresets, { name: name.slice(0, 20), w: v.rawW, r: v.rawR, n: v.N, mode: settings.mode }].slice(-MAX_PRESETS);
+  Storage.save(KEYS.presets, customPresets);
+  renderPresets();
+}
+
+/* ==================== 10. Event Bindings ==================== */
+$('go').addEventListener('click', () => State.toggle());
+$('skip').addEventListener('click', () => State.skip());
+$('rs').addEventListener('click', e => State.reset(!!e.shiftKey));
+$('savePreset').addEventListener('click', saveCurrentPreset);
+
+['w', 'r', 'n', 'pre'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    const b = settings[settings.mode];
+    if (id === 'w') b.work   = Number($('w').value) || 1;
+    if (id === 'r') b.rest   = Math.max(0, Number($('r').value) || 0);
+    if (id === 'n') b.rounds = clampInt($('n').value, 1, 99, 1);
+    if (id === 'pre') b.pre  = clampInt($('pre').value, 0, 60, 5);
+    persistSettings();
+    if (State.status === 'idle' || State.status === 'finished'){
+      UI.render();
+      UI.updateActivePreset();
+    }
+  });
+});
+
+$('muteBtn').addEventListener('click', () => {
+  settings.muted = !settings.muted;
+  if (!settings.muted) AudioEngine.ensure();
+  else State.resetScheduledAudio();
+  UI.syncToggles(); persistSettings();
+});
+$('toneModeBtn').addEventListener('click', () => {
+  settings.softTone = !settings.softTone;
+  UI.syncToggles(); persistSettings();
+  const ac = AudioEngine.ensure();
+  if (ac && !settings.muted) AudioEngine.beep(settings.softTone ? 523 : 2400, 0.12, 0.2, ac.currentTime + 0.01);
+});
+$('voiceBtn').addEventListener('click', () => {
+  settings.voice = !settings.voice;
+  UI.syncToggles(); persistSettings();
+  if (settings.voice) VoiceEngine.speak('Stimme aktiviert', { interrupt: true });
+});
+$('flashBtn').addEventListener('click', () => {
+  settings.flash = !settings.flash;
+  UI.syncToggles(); persistSettings();
+  if (settings.flash) triggerFlash('flash-work');
+});
+$('vibeBtn').addEventListener('click', () => {
+  settings.vibe = !settings.vibe;
+  UI.syncToggles(); persistSettings();
+  if (settings.vibe) triggerVibe([60]);
+});
+$('lockResetBtn').addEventListener('click', () => {
+  settings.lockReset = !settings.lockReset;
+  UI.syncToggles(); persistSettings();
+});
+$('voiceCdBtn').addEventListener('click', () => {
+  settings.voiceCountdown = !settings.voiceCountdown;
+  UI.syncToggles(); persistSettings();
+});
+$('testVoiceBtn').addEventListener('click', () => VoiceEngine.test());
+
+$('fsBtn').addEventListener('click', async () => {
+  try {
+    if (!document.fullscreenElement){
+      await document.documentElement.requestFullscreen();
+      document.body.classList.add('fs-active');
+      $('fsBtn').setAttribute('aria-pressed', 'true');
+    } else {
+      await document.exitFullscreen();
+      document.body.classList.remove('fs-active');
+      $('fsBtn').setAttribute('aria-pressed', 'false');
+    }
+  } catch(e){ console.debug('fullscreen fail', e); }
+});
+document.addEventListener('fullscreenchange', () => {
+  const on = !!document.fullscreenElement;
+  document.body.classList.toggle('fs-active', on);
+  $('fsBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+});
+
+$('testGongBtn').addEventListener('click', () => {
+  if (settings.muted) return;
+  const ac = AudioEngine.ensure();
+  if (ac) AudioEngine.gong(ac.currentTime + 0.05, 1);
+});
+$('testAlarmBtn').addEventListener('click', () => {
+  if (settings.muted) return;
+  const ac = AudioEngine.ensure();
+  if (ac) AudioEngine.campAlarm(ac.currentTime + 0.05);
+});
+
+document.querySelectorAll('#presetBar button[data-w]').forEach(b => {
+  b.addEventListener('click', () => {
+    applyPreset(Number(b.dataset.w), Number(b.dataset.r), Number(b.dataset.n), b.dataset.mode || 'std');
+  });
+});
+
+document.addEventListener('keydown', e => {
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(tag)){
+    e.preventDefault();
+    State.toggle();
+  } else if (e.code === 'Escape' && State.status !== 'idle'){
+    State.reset();
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && State.status === 'running'){
+    setWakeLock(true);
+    AudioEngine.ensure();
+    State.scheduleLookahead();
+  }
+});
+
+/* ==================== 11. Inline PWA Manifest & Boot ==================== */
+try {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" fill="#e8590c"/><circle cx="96" cy="104" r="58" fill="#fff"/><rect x="82" y="32" width="28" height="14" rx="4" fill="#fff"/><rect x="90" y="100" width="12" height="40" rx="6" fill="#e8590c"/></svg>';
+  const manifest = {
+    name: 'Intervall-Timer v7.1',
+    short_name: 'Timer',
+    start_url: location.href,
+    scope: location.href,
+    display: 'standalone',
+    orientation: 'portrait',
+    background_color: '#141414',
+    theme_color: '#e8590c',
+    icons: [{ src: 'data:image/svg+xml,' + encodeURIComponent(svg), sizes: '192x192', type: 'image/svg+xml', purpose: 'any' }]
+  };
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+  document.head.appendChild(link);
+} catch(e){ console.debug('manifest fail', e); }
+
+VoiceEngine.init();
+UI.syncModeUI();
+UI.syncToggles();
+UI.syncControls();
+renderPresets();
+renderHistory();
+UI.render();
+
+})();
+</script>
+</body>
+</html>
