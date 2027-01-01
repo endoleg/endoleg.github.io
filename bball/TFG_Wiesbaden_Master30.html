@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talentfördergruppe TFG Wiesbaden (TSP3 (U10-Alter - 4. Klasse)) - Masterplan</title>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var theme = 'light';
+      try {
+        var stored = localStorage.getItem('theme');
+        if (stored === 'dark' || stored === 'light') {
+          theme = stored;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+      } catch (e) {}
+      html.setAttribute('data-theme', theme);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --accent: #0f172a;
+      --accent2: #2563eb;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --glass: rgba(255,255,255,0.7);
+      --summary-bg: linear-gradient(180deg, #fff, #fbfdff);
+      --summary-hover: #f8fafc;
+      --box-bg: #f8fafc;
+      --ksu-bg: #ecfdf5;
+      --note-bg: #eff6ff;
+      --warning-bg: #fff7ed;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1020;
+      --card: #071028;
+      --text: #e6eef8;
+      --muted: #9fb4d0;
+      --line: rgba(255,255,255,0.08);
+      --accent: #e6f0ff;
+      --accent2: #7fb3ff;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --shadow: 0 2px 14px rgba(0,0,0,0.6);
+      --glass: rgba(5,10,20,0.6);
+      --summary-bg: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      --summary-hover: rgba(255,255,255,0.04);
+      --box-bg: rgba(255,255,255,0.03);
+      --ksu-bg: rgba(16,50,30,0.25);
+      --note-bg: rgba(30,60,90,0.18);
+      --warning-bg: rgba(90,40,0,0.18);
+    }
+
+    * { box-sizing: border-box; }
+    html { color-scheme: light dark; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      text-align: center;
+      color: var(--accent);
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      padding-top: 24px;
+    }
+
+    .intro {
+      max-width: 900px;
+      margin: 0 auto 20px;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      color: var(--muted);
+    }
+
+    .controls-panel {
+      max-width: 1100px;
+      margin: 0 auto 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1 1 280px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--box-bg);
+      color: var(--text);
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 4px 6px;
+      display: none;
+    }
+
+    .clear-search.visible { display: inline-block; }
+
+    .bulk-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: var(--box-bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, transform 100ms ease;
+    }
+
+    .action-btn:hover {
+      background: var(--summary-hover);
+      border-color: var(--accent2);
+    }
+
+    .action-btn:active { transform: scale(0.98); }
+
+    .tag-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .filter-btn {
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--box-bg);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent2);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--accent2);
+      color: #ffffff;
+      border-color: var(--accent2);
+    }
+
+    html[data-theme="dark"] .filter-btn.active { color: #071028; }
+
+    .status-bar {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .no-results {
+      display: none;
+      text-align: center;
+      padding: 28px 18px;
+      background: var(--card);
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    details {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    details.hidden-by-filter { display: none; }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--accent);
+      background: var(--summary-bg);
+    }
+
+    summary::-webkit-details-marker { display: none; }
+    summary:hover { background: var(--summary-hover); }
+
+    .tag-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .tag {
+      font-size: 0.76rem;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid #cbd5e1;
+      font-weight: 600;
+    }
+
+    html[data-theme="dark"] .tag {
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      border-color: rgba(255,255,255,0.08);
+    }
+
+    .badge-archive {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 0.75rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      font-weight: 600;
+    }
+
+    .content {
+      border-top: 1px solid var(--line);
+      padding: 18px 20px 20px;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .content p {
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+
+    ul, ol {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      color: var(--text);
+    }
+
+    li { margin-bottom: 8px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .box {
+      border: 1px solid var(--line);
+      background: var(--box-bg);
+      border-radius: 12px;
+      padding: 14px;
+      color: var(--text);
+    }
+
+    .ksu-box {
+      background: var(--ksu-bg);
+      border-left: 4px solid var(--green);
+      padding: 14px 14px 14px 16px;
+      border-radius: 0 12px 12px 0;
+      margin-top: 14px;
+      color: var(--text);
+    }
+
+    .small {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .highlight {
+      color: var(--accent2);
+      font-weight: 700;
+    }
+
+    .note {
+      background: var(--note-bg);
+      border: 1px solid rgba(99, 102, 241, 0.15);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      color: var(--text);
+    }
+
+    .warning {
+      background: var(--warning-bg);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      color: var(--text);
+    }
+
+    .tableWrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: var(--text);
+    }
+
+    th {
+      background: var(--box-bg);
+      color: var(--accent);
+    }
+
+    .sectionTitle {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin: 14px 0 6px;
+      color: var(--accent);
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 8px 12px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: background 160ms ease, color 160ms ease, transform 120ms ease;
+      font-size: 0.95rem;
+    }
+
+    .theme-toggle:active { transform: scale(0.98); }
+    .theme-icon { font-size: 1.05rem; line-height: 1; }
+
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      summary { padding: 16px; flex-direction: column; align-items: flex-start; }
+      .tag-group { justify-content: flex-start; }
+      .content { padding: 16px; }
+      .theme-toggle { top: 12px; right: 12px; padding: 8px; }
+      h1 { padding-top: 34px; }
+    }
+
+    /* 8. Print- & Handout-Stylesheet */
+    @media print {
+      @page {
+        size: A4;
+        margin: 14mm 12mm;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        font-size: 10.5pt;
+        line-height: 1.4;
+      }
+
+      .theme-toggle,
+      .controls-panel,
+      .no-results,
+      .clear-search {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+      }
+
+      h1 {
+        padding-top: 0 !important;
+        font-size: 16pt;
+        color: #000000 !important;
+        text-align: left;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+      }
+
+      .intro, details, .box, .note, .warning, .ksu-box {
+        background: #ffffff !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+      }
+
+      details.hidden-by-filter {
+        display: none !important;
+      }
+
+      details {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        margin-bottom: 10px;
+        break-inside: auto;
+      }
+
+      summary {
+        background: #f8fafc !important;
+        color: #000000 !important;
+        padding: 8px 12px;
+        border-bottom: 1px solid #cbd5e1;
+        break-after: avoid;
+      }
+
+      .content {
+        display: block !important;
+        padding: 10px 12px;
+        border-top: none;
+      }
+
+      .box, .ksu-box, .note, .warning, tr {
+        break-inside: avoid;
+      }
+
+      .tag {
+        background: #f1f5f9 !important;
+        color: #1e293b !important;
+        border: 1px solid #94a3b8 !important;
+      }
+
+      a {
+        color: #000000 !important;
+        text-decoration: underline;
+      }
+
+      table {
+        min-width: 0 !important;
+        font-size: 9.5pt;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Dark mode umschalten" title="Design wechseln">
+    <span id="themeIcon" class="theme-icon">🌙</span>
+    <span id="themeLabel">Dark</span>
+  </button>
+
+  <div class="container">
+    <h1>Talentfördergruppe (TFG) Wiesbaden (TSP3 – U10-Alter / 4. Klasse) – Masterplan</h1>
+
+    <div class="intro">
+      <p>
+        Inhalte für 10 reguläre TFG-Trainingseinheiten sowie 2–3 Sichtungseinheiten, Regelprinzipien und Zusatzübungen.
+      </p>
+
+      <p>
+        <strong>Zweck der TFG:</strong>
+        Als Aufbaustufe auf die TAG (sportartübergreifende Förderung) ist die TFG eine sportartspezifische Förderung mit Schwerpunkt auf Grundlagentraining als Ergänzung zum Vereinstraining. Wenn ein Vereinstraining gleichzeitig stattfindet, ist das Vereinstraining zu bevorzugen.
+      </p>
+
+      <p>
+        <strong>Zielgruppe:</strong>
+        Schüler/innen der 4. Klassen (primär älterer U10-Jahrgang), egal ob bereits im Verein oder nicht, aufbauend auf TalentAufbauGruppen (sportartübergreifende Förderung der 2. und 3. Klasse). Auch benachbarte Vereine wie TG Hochheim, TG Naurod, SSV Geisenheim, Bad Schwalbach, TG Rüsselsheim und Taunusstein können Kinder senden.
+      </p>
+
+      <p>
+        <strong>Standorte:</strong>
+        Schulsportzentren (SSZ) und Schulsportnebenzentren (SNZ) mit festgelegter Schwerpunktsportart Basketball.
+      </p>
+
+      <p>
+        <strong>Trainingsumfang:</strong>
+        90 Minuten pro Woche, aufgeteilt in zwei direkt aufeinanderfolgende, zusammenhängende 45-Minuten-Einheiten (2 Wochenstunden).
+      </p>
+
+      <p>
+        <strong>Trainingsort und -zeit:</strong>
+        Sporthalle am 2. Ring, Konrad-Adenauer-Ring 55, freitags.
+      </p>
+
+      <p>
+        <strong>Gruppengröße:</strong>
+        8–20 Kinder, abhängig von Trainingsbedingungen; Jungen und Mädchen können gemeinsam trainieren. Bei uns: maximal 16–18 Kinder, getrennt voneinander.
+      </p>
+
+      <p>
+        <strong>Selektion:</strong>
+        Offenes System: Nicht-Nominierung ist kein Ausschluss! Nachsichtungen und Quereinstieg sind jederzeit möglich.
+        Dennoch muss es Kriterien zur Sichtung geben.
+        Bei der Beurteilung eines Kindes werden mindestens drei Perspektiven getrennt betrachtet: 1. aktueller technischer und spielerischer Leistungsstand; 2. aktueller körperlicher und biologischer Entwicklungsstand; 3. Entwicklungspotenzial und Lernfähigkeit.
+        Zusätzlich werden Motivation, Trainingsverhalten, Mut, Teamfähigkeit und regelmäßige Teilnahme berücksichtigt. Eine momentane körperliche Überlegenheit oder ein einzelner besonders guter Test entscheidet nicht allein über die Aufnahme.
+      </p>
+    </div>
+
+    <div class="controls-panel" role="region" aria-label="Suche, Filter und Ansicht">
+      <div class="controls-top">
+        <div class="search-wrapper">
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Übung, Begriff oder Abschnitt durchsuchen (z. B. Funino, Korbleger, Sichtung, PISTE)…"
+            aria-label="Inhalte durchsuchen"
+          />
+          <button type="button" id="clearSearchBtn" class="clear-search" title="Suche zurücksetzen" aria-label="Suche löschen">✕</button>
+        </div>
+        <div class="bulk-actions">
+          <button type="button" id="expandAllBtn" class="action-btn">Alle öffnen</button>
+          <button type="button" id="collapseAllBtn" class="action-btn">Alle schließen</button>
+          <button type="button" id="printCurrentBtn" class="action-btn">Drucken / PDF</button>
+          <button type="button" id="printHandoutBtn" class="action-btn">Handout (Eltern/Sichtung)</button>
+        </div>
+      </div>
+
+      <div class="tag-filters" id="tagFilters" role="group" aria-label="Nach Kategorie filtern">
+        <button type="button" class="filter-btn active" data-tag="ALLE">Alle</button>
+      </div>
+
+      <div class="status-bar">
+        <span id="filterStatus">Alle Abschnitte sichtbar</span>
+        <span class="small">Version: Master30 (Taxonomie, Print &amp; Audit aktualisiert)</span>
+      </div>
+    </div>
+
+    <div id="noResultsBox" class="no-results">
+      <p><strong>Keine passenden Abschnitte gefunden.</strong></p>
+      <p class="small">Versuche einen anderen Suchbegriff oder setze den Tag-Filter auf „Alle“ zurück.</p>
+      <button type="button" id="resetFiltersBtn" class="action-btn">Suche &amp; Filter zurücksetzen</button>
+    </div>
+
+    <div id="accordionContainer">
+      <details data-tags="Sichtung,Organisation">
+        <summary>Try Out 1 <span class="tag-group"><span class="tag">Sichtung</span><span class="tag">Organisation</span></span></summary>
+        <div class="content">
+          <p>Am besten trägt jeder Spieler ein Stück Kreppband als Namensschild auf dem T-Shirt. Im 1. Try-out ist erfahrungsgemäß die erste Hälfte der angemeldeten Kinder anwesend. Es sollten 2 Felder verfügbar sein, in Absprache mit den anderen Trainern in der Halle. Stationstraining ist sinnvoll, die Kinder rotieren nach 5 Minuten, und die Trainer notieren auffällige Leistungen.</p>
+          <div class="sectionTitle">Material</div>
+          <p>Hütchen/Markierungsmatten, Bälle, Markierungshemdchen, Kreppband, Edding, Teilnehmerliste mit Geburtsdatum und Kommentarfeld (sortiert nach Vorname), Kugelschreiber, Pfeife.</p>
+          <p>Teilnehmer- und Beobachtungslisten werden nur im erforderlichen Umfang geführt, vertraulich behandelt und ausschließlich für Organisation, Sichtung und TFG-Entwicklung verwendet.</p>
+          <div class="sectionTitle">Kurz vor dem Training</div>
+          <p>Eltern dürfen nach vorheriger Absprache kurz zuschauen, sofern dies den Ablauf, die Konzentration der Kinder und die geltenden Datenschutz- und Schutzregeln nicht beeinträchtigt. Schuhe ausziehen. Kinder ziehen sich in der Kabine um und lassen ihre Taschen in der Kabine, nur Getränk an die Treppe stellen.</p>
+          <div class="sectionTitle">Begrüßung</div>
+          <p>Vorstellung der Sichter und des TFG-Trainers; Regeln für Halle (Umkleide, Getränke, Hausmeister); Regeln fürs Training (Bälle festhalten, schnell zusammenkommen); heute sind Kinder hier, die Basketball ausprobieren, lernen und sich weiterentwickeln möchten. Wir beobachten, was sie schon können und wie sie lernen – nicht alle können genommen werden, alle sind gut. Probiert mutig aus, hört zu, helft euch gegenseitig und zeigt, was ihr schon könnt und lernen möchtet! Info per E-Mail folgt.</p>
+          <div class="sectionTitle">Ideen für Inhalte des Try-outs (so viel wie möglich beobachten, so wenig wie nötig messen)</div>
+          <ul>
+            <li>Laufschule mit und ohne Ball, Koordinationsaufgaben ohne Ball, Hopserläufe, Armkreisen, Skippings, Standwaage.</li>
+            <li>Dribbling: Eine Slalomstrecke wird dribbelnd mit Handwechseln zurückgelegt. Die Zeit kann gestoppt werden.</li>
+            <li>Dribbling: rechts/links vorwärts und rückwärts, Dribbelspiel mit Ball wegschlagen (Auf- und Abstieg / Dribbelkönig).</li>
+            <li>Passen: 1-Minute-Partnerübung – Pässe werden gezählt.</li>
+            <li>Wurfspiel und Korblegertechnik (dribbeln, 1-2-hoch): Ballgefühl, Wurfkoordination und einhändiger Abschluss.</li>
+            <li>1 Minute Positionswurf auf den Korb aus 3 Metern Entfernung. Die Treffer werden gezählt.</li>
+            <li>Jeweils 2 Schüler sprinten gegeneinander eine kurze Strecke. Sprintleistungen werden bevorzugt über kurze Strecken mit Reaktionssignal, Richtungswechsel, Abbremsen und erneutem Antritt beobachtet.</li>
+            <li>Staffellauf-Sprint-Spiele (Länge: ca. Volleyballfeld).</li>
+            <li>Parteiball ohne Dribbling oder mit 1–2 Dribblings.</li>
+            <li>Überzahlspiele 2 gegen 1.</li>
+            <li>Spielfähigkeit ohne Ball testen: 2 gegen 2 oder 3 gegen 3 auf 1 Korb, mit und ohne Dribbling.</li>
+            <li>Springen: 5er-Hopp – jeweils mit dem linken und rechten Bein wird aus dem Stand 5 Mal hintereinander gesprungen. Die Sprungaufgabe dient ausschließlich der ergänzenden Bewegungsbeobachtung. Die Weite ist kein isoliertes Auswahlkriterium; entscheidend sind sichere, koordinierte und beidseitig möglichst kontrollierte Bewegungen.</li>
+            <li>Allgemeine Bewegung und Koordination: kurze Gleichgewichts- und Reaktionsaufgaben ohne Leistungsdruck, zum Beispiel Standweitpass oder Brustpass aus einer festgelegten Linie. Einfache Stütz- und Körperstabilisationsaufgaben werden nur zur Beobachtung von Bewegungsqualität und Körperspannung eingesetzt; die maximale Wiederholungszahl ist kein Auswahlkriterium.</li>
+            <li>Wichtig ist, die aktuelle Leistung und das Entwicklungspotenzial getrennt zu bewerten!</li>
+            <li>Beobachtet werden sollte: Freilaufen ohne Ball; Anbieten und Orientieren; freie Räume erkennen; Ballbesitz sichern; mutige Korbattacke; Passentscheidung bei Hilfe; Verteidigung des eigenen Gegenspielers; Umschalten nach Ballgewinn und Ballverlust; Kommunikation; Umgang mit Fehlern.</li>
+            <li>Hinweise auf Entwicklungspotenzial: Kind setzt Korrekturen schnell um; probiert neue Bewegungen mutig aus; bleibt auch nach Fehlern aktiv; kann sich über mehrere Aufgaben hinweg konzentrieren; erkennt zunehmend freie Räume; zeigt Eigeninitiative; fragt nach oder beobachtet aufmerksam; verbessert sich innerhalb des Sichtungstags; unterstützt andere Kinder; zeigt Freude und regelmäßiges Engagement.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Sichtung,Organisation">
+        <summary>Try Out 2 <span class="tag-group"><span class="tag">Sichtung</span><span class="tag">Organisation</span></span></summary>
+        <div class="content">
+          <p>Der Ablauf ist identisch zu Try Out 1, aber für die zweite Hälfte der Teilnehmer. Ziel ist es, die Kinder vergleichbar zu beobachten und eine erste Liste zu erstellen, um Kinder zu identifizieren, die aktuell oder perspektivisch besonders von der zusätzlichen Förderung profitieren könnten.</p>
+          <div class="sectionTitle">Fokus</div>
+          <ul>
+            <li>Erstellung der Liste mit Jahrgang, Infos zum körperlichen Entwicklungsstand, Ballgeschicklichkeit, Spielverständnis, Technik und Verhalten.</li>
+            <li>Nach der zweiten Sichtung erstellt das Sichtungsteam eine vorläufige Beobachtungsliste mit maximal 25 Kindern. Bei einer größeren Teilnehmerzahl kann die Trainingsgruppe schrittweise verkleinert werden. Eine Nichtberücksichtigung in dieser Phase ist keine endgültige Talentbewertung; unauffällige oder verhinderte Kinder können zu einer Nachsichtung eingeladen werden. Bekanntgabe der Teilnehmer nach der Sichtung.</li>
+            <li>Kinder, bei denen die Eignung für dieses Förderangebot aktuell noch nicht ausreichend erkennbar ist, erhalten eine wertschätzende und transparente Rückmeldung. Wenn es sinnvoll ist, werden sie zu einer Nachsichtung oder späteren erneuten Bewerbung eingeladen.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Sichtung">
+        <summary>Nachsichtung <span class="tag-group"><span class="tag">Sichtung</span></span></summary>
+        <div class="content">
+          <p>Bei Bedarf kann noch eine Nachsichtung durchgeführt werden.</p>
+          <div class="sectionTitle">Fokus</div>
+          <ul>
+            <li>Die Trainingsgruppe wird schrittweise auf etwa 15–18 Kinder reduziert, falls noch nicht geschehen.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Kommunikation,Organisation">
+        <summary>Kommunikation mit Eltern und Kindern <span class="tag-group"><span class="tag">Kommunikation</span><span class="tag">Organisation</span></span></summary>
+        <div class="content">
+          <p>Kommunikationskonzept</p>
+          <ul>
+            <li>Erstellung des Informationsschreibens vor der Sichtung und Versand an Benjamin C.</li>
+            <li>Verteilung des Informationsschreibens vor der Sichtung durch Benjamin C. an die Schulen.</li>
+            <li>Verteilung des Informationsschreibens vor der Sichtung durch den Mini-Koordinator an die Nachbarvereine.</li>
+            <li>Wertschätzende und transparente Rückmeldung: Alle Kinder und Eltern erhalten nach der Sichtung eine Rückmeldung innerhalb eines vorher angekündigten Zeitraums. Die Rückmeldung enthält bei Bedarf den nächsten Schritt: Aufnahme, weitere Beobachtung, Empfehlung für Vereinstraining, erneute Sichtung oder derzeit keine Aufnahme. Wir haben nur 18 Plätze; die Sichter müssen sich für und gegen einige Kinder entscheiden.</li>
+            <li>Feedbackangebot für nicht ausgewählte Kinder in der E-Mail.</li>
+            <li>Erwartungen an Eltern und Kinder: Anwesenheit und Verbindlichkeit, Kleidung, Verpflegung, Material, Pünktlichkeit.</li>
+            <li>Datenschutz und Umgang mit Teilnehmerlisten.</li>
+            <li>Ansprechpartner bei Fragen oder Beschwerden.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Konzeption,Organisation">
+        <summary>Idee zur Standardstruktur einer Einheit <span class="tag-group"><span class="tag">Konzeption</span><span class="tag">Organisation</span></span></summary>
+        <div class="content">
+          <ul>
+            <li>Die folgende Struktur bezieht sich auf eine zusammenhängende 90-Minuten-Einheit.</li>
+            <li>10 Minuten: Begrüßung, Bewegungsspiel und Ballgewöhnung.</li>
+            <li>15 Minuten: Technikschwerpunkt mit vielen parallelen Ballkontakten.</li>
+            <li>15 Minuten: Technik in einer einfachen Entscheidungssituation.</li>
+            <li>20 Minuten: 1-gegen-1, 2-gegen-1 oder 2-gegen-2.</li>
+            <li>25 Minuten: 3-gegen-3 oder 4-gegen-4 als Zielspiel.</li>
+            <li>5 Minuten: Feedback, kurze Reflexion und Verabschiedung.</li>
+            <li>Bei vielen Kindern sollte die Organisation besonders viele Körbe, Bälle und parallele Aufgaben vorsehen.</li>
+            <li>Ziel: Spielorientierter Entwicklungsplan, der Techniken spielerisch vermittelt – 3 Säulen (Taktik / Koordination / Technik) immer wieder einstreuen.</li>
+            <li>Wichtig: Verteidigung wird von Beginn an spielerisch und altersgerecht vermittelt. Zunächst stehen Gegnerzuordnung, Grundposition, Druck am Ball, Ball-Korb-Linie, Rebound und Umschalten im Vordergrund. Komplexere defensive Gruppenprinzipien werden erst bei ausreichender technischer und taktischer Sicherheit ergänzt.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Technik,Spielform">
+        <summary>1. Einheit: Selbstvorlage, 1- oder 2-Kontaktstopp, Sternschritt <span class="tag-group"><span class="tag">Technik</span><span class="tag">Spielform</span></span></summary>
+        <div class="content">
+          <ul>
+            <li>Ballhandling zum Warm-up.</li>
+            <li>Selbstvorlage, 1- oder 2-Kontaktstopp, Sternschritt (z. B. mit dem Spiel „Balltausch“).</li>
+            <li>Überzahlspiel 2-gegen-1, 3-gegen-2, jeweils etwa 10 Minuten (siehe Bereich „Spielfähigkeit“).</li>
+            <li>Funino/Brettball auf 2–3 Körbe mit mehreren Bällen (siehe Bereich „Funino Spezial“).</li>
+            <li>Spiel 2-gegen-2, 3-gegen-3 oder 4-gegen-4, ca. 15 Minuten.</li>
+            <li>Bei der Verteidigung sollte direkt auf Gegnerzuordnung und Druck am Ball geachtet werden.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Technik,Athletik">
+        <summary>2. Einheit: Beinarbeit, Ballhandling (Handwechsel) und Korbleger <span class="tag-group"><span class="tag">Technik</span><span class="tag">Athletik</span></span></summary>
+        <div class="content">
+          <ul>
+            <li>Selbstvorlage, 1- oder 2-Kontaktstopp, Sternschritt, Facing, Sweep, Dribbelbeginn.</li>
+            <li>Ballhandling: Handwechsel vor dem Körper als Grundform; Handwechsel durch die Beine nur als optionale Zusatzaufgabe für fortgeschrittene Kinder.</li>
+            <li>Korbleger.</li>
+            <li>Überzahlspiel 2-gegen-1, 3-gegen-2, jeweils etwa 10 Minuten (siehe Bereich „Spielfähigkeit“).</li>
+            <li>Spiel 2-gegen-2, 3-gegen-3 oder 4-gegen-4, ca. 15 Minuten.</li>
+          </ul>
+          <div class="ksu-box">
+            <strong>Athletik-Übungen:</strong> Hampelmann, Unterarmstütz, Seitstütz rechts/links, Rückstütz, Käferliegestütz, Kniehebelauf, Mountain-Climber, Quivern.
+          </div>
+        </div>
+      </details>
+
+      <details data-tags="Technik,Offense">
+        <summary>3. Einheit: Beinarbeit, Wurf, 1-gegen-1 <span class="tag-group"><span class="tag">Technik</span><span class="tag">Offense</span></span></summary>
+        <div class="content">
+          <ul>
+            <li>Warm-up: Korbleger nach Handwechsel.</li>
+            <li>Technik: Wurf.</li>
+            <li>1-gegen-1 gegen stehenden und bewegten Verteidiger.</li>
+            <li>Überzahlspiel 2-gegen-1, 3-gegen-2, jeweils etwa 10 Minuten (siehe Bereich „Spielfähigkeit“).</li>
+            <li>Spiel 2-gegen-2, 3-gegen-3 oder 4-gegen-4, ca. 15 Minuten.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Technik,Offense">
+        <summary>4. Einheit: Passen, Fangen und Wurf <span class="tag-group"><span class="tag">Technik</span><span class="tag">Offense</span></span></summary>
+        <div class="content">
+          <ul>
+            <li>Passtechnik und Wurftechnik.</li>
+            <li>Handhaltung, Beinarbeit, Follow-through.</li>
+            <li>Freilaufen durch Wegstarten, Richtungswechsel und Anbieten mit den Händen (Lösen vom Verteidiger).</li>
+            <li>L- und V-Cut nur als einfache Formen des Freilaufens verwenden. Danach „Facing“.</li>
+            <li>Überzahlspiel 2-gegen-1, 3-gegen-2, jeweils etwa 10 Minuten (siehe Bereich „Spielfähigkeit“).</li>
+            <li>Spiel 2-gegen-2, 3-gegen-3 oder 4-gegen-4, ca. 15 Minuten.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Taktik,Offense">
+        <summary>5. Einheit: Give and Go (Passen aus dem Lauf) und Überzahlverhalten <span class="tag-group"><span class="tag">Taktik</span><span class="tag">Offense</span></span></summary>
+        <div class="content">
+          <ul>
+            <li>Passen in der Bewegung, mit Gegnerdruck oder variablen Reizen.</li>
+            <li>2-gegen-0, 2-gegen-1, 2-gegen-2, Give and Go, Doppelpass.</li>
+            <li>Optional: Fastbreak mit Spuren.</li>
+            <li>Überzahlspiel 2-gegen-1, 3-gegen-2, jeweils etwa 10 Minuten (siehe Bereich „Spielfähigkeit“).</li>
+            <li>Spiel 2-gegen-2, 3-gegen-3 oder 4-gegen-4, ca. 15 Minuten.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Technik,Taktik">
+        <summary>6. Einheit: Freilaufbewegungen und Passen <span class="tag-group"><span class="tag">Technik</span><span class="tag">Taktik</span></span></summary>
+        <div class="content">
+          <ul>
+            <li>Cuts: L-Cut, V-Cut, Backdoor-Cut mit Anschlussbewegungen.</li>
+            <li>Passen aus dem Dribbling mit und ohne Gegner.</li>
+            <li>Überzahlspiel 2-gegen-1, 3-gegen-2, jeweils etwa 10 Minuten (siehe Bereich „Spielfähigkeit“).</li>
+            <li>Spiel 2-gegen-2, 3-gegen-3 oder 4-gegen-4, ca. 15 Minuten.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Defense,Technik">
+        <summary>7. Einheit: Verteidigung <span class="tag-group"><span class="tag">Defense</span><span class="tag">Technik</span></span></summary>
+        <div class="content">
+          <ul>
+            <li>Grundposition, Abstand und seitliches Verteidigen am Ball.</li>
+            <li>Ball und eigenen Gegenspieler im Blick behalten.</li>
+            <li>Zwischen Gegner und Korb bleiben.</li>
+            <li>Einfache Hilfe, wenn der Ballführer zum Korb durchbricht.</li>
+            <li>Laut kommunizieren und nach dem Wurf zum Ball gehen.</li>
+            <li>Push-Step, Distanz zum Gegner, Foulregeln, Kommunikation.</li>
+            <li>Defensivrebound: Ball sichern, mit zwei Händen fangen, stabil landen und anschließend den Outlet-Pass vorbereiten.</li>
+            <li>Nach dem Wurf sofort zum Ball gehen und den eigenen Korb schützen.</li>
+            <li>Überzahlspiel 2-gegen-1, 3-gegen-2, jeweils etwa 10 Minuten (siehe Bereich „Spielfähigkeit“).</li>
+            <li>Spiel 2-gegen-2, 3-gegen-3 oder 4-gegen-4, ca. 15 Minuten.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Offense,Technik">
+        <summary>8. Einheit: Korbabschlüsse <span class="tag-group"><span class="tag">Offense</span><span class="tag">Technik</span></span></summary>
+        <div class="content">
+          <ul>
+            <li>Varianten des Korblegers.</li>
+            <li>Ziel: In der Nähe des Korbes scoren, im No-Charge-Kreis abschließen.</li>
+            <li>Überzahlspiel 2-gegen-1, 3-gegen-2, jeweils etwa 10 Minuten (siehe Bereich „Spielfähigkeit“).</li>
+            <li>Spiel 2-gegen-2, 3-gegen-3 oder 4-gegen-4, ca. 15 Minuten.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Technik,Offense">
+        <summary>9. Einheit: Täuschungen <span class="tag-group"><span class="tag">Technik</span><span class="tag">Offense</span></span></summary>
+        <div class="content">
+          <ul>
+            <li>Wurftäuschung.</li>
+            <li>Dribbeltäuschung.</li>
+            <li>Überzahlspiel 2-gegen-1, 3-gegen-2, jeweils etwa 10 Minuten (siehe Bereich „Spielfähigkeit“).</li>
+            <li>Spiel 2-gegen-2, 3-gegen-3 oder 4-gegen-4, ca. 15 Minuten.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Technik,Taktik,Spielform">
+        <summary>10. Einheit: Wiederholungen <span class="tag-group"><span class="tag">Technik</span><span class="tag">Taktik</span><span class="tag">Spielform</span></span></summary>
+        <div class="content">
+          <ul>
+            <li>Vertiefung aller bisher erlernten Techniken und Taktiken.</li>
+            <li>Überzahlspiel 2-gegen-1, 3-gegen-2, jeweils etwa 10 Minuten (siehe Bereich „Spielfähigkeit“).</li>
+            <li>Spiel 2-gegen-2, 3-gegen-3 oder 4-gegen-4, ca. 15 Minuten.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Technik,Offense,Defense,Athletik">
+        <summary>Themen-Topf <span class="tag-group"><span class="tag">Technik</span><span class="tag">Offense</span><span class="tag">Defense</span><span class="tag">Athletik</span></span></summary>
+        <div class="content">
+          <p>Aus diesem Themenpool kann je nach Gruppe und Bedarf zusätzlich geschöpft werden.</p>
+          <div class="grid">
+            <div class="box">
+              <strong>Ballhandling</strong>
+              <p>Täuschungen aus dem Dribbling, beidhändiger Druckpass, Bodenpass, Überkopfpass, einhändige Pässe aus dem Dribbling.</p>
+            </div>
+            <div class="box">
+              <strong>Fangen</strong>
+              <p>Fangen in Bewegung, unter Druck, mit unterschiedlichen Passhöhen.</p>
+            </div>
+            <div class="box">
+              <strong>Offensive Beinarbeit</strong>
+              <p>Sternschritt vorwärts und rückwärts.</p>
+            </div>
+            <div class="box">
+              <strong>Täuschungen</strong>
+              <p>Wurftäuschung, Schrittfinte, Passfinte, Finte mit und ohne Ball, Dribbelfinte.</p>
+            </div>
+            <div class="box">
+              <strong>Scoring / Abschluss</strong>
+              <p>Korbleger, Druckwurfkorbleger, Eurostep, Reverse, Unterhandkorbleger, Cross-Step, Floater, Spin Move, Powermove, Positionswurf.</p>
+            </div>
+            <div class="box">
+              <strong>Verteidigung</strong>
+              <p>Defensiv-Grundbewegung, Close-out, Verteidigung am Spieler mit und ohne Ball, Deny, Passweg, Absinken, Help, Defensivrebound, Ausblocken.</p>
+            </div>
+            <div class="box">
+              <strong>Regeln</strong>
+              <p>Spielfeld, Fouls, Schiedsrichterzeichen, Mann-Mann-Kriterien, Regelübertretungen, Zeitregeln, Wurffouls, Aufstellung bei Freiwürfen.</p>
+            </div>
+            <div class="box">
+              <strong>Athletik</strong>
+              <p>Hampelmann, Jumping Jack, Unterarmstütz, Side Plank, Reverse Plank, Bicycle Crunch, Kniehebelauf, Mountain-Climber, Quivern.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details data-tags="Offense,Taktik,Konzeption">
+        <summary>Motion-Offense (Phasen) – Perspektive für die Weiterentwicklung <span class="tag-group"><span class="tag">Offense</span><span class="tag">Taktik</span><span class="tag">Konzeption</span></span></summary>
+        <div class="content">
+          <p>Die Read and React Offense ist eine Motion-Offense. Ziel ist nicht ein starres System, sondern ein gemeinsames taktisches Grundverständnis mit viel Raum, klaren Freiheiten und sinnvollen Ausstiegsmöglichkeiten.</p>
+          <p>Im Positionsangriff sollen alle Spieler alle Positionen spielen können. Jeder Spieler startet in einem der 4 Home-Spots, Pässe gehen idealerweise nur zu benachbarten Home-Spots, und lange Seitenwechsel bleiben die Ausnahme.</p>
+          <div class="note">
+            Motion ist kein Offense-System. Die Anforderungen sind für eine U10 insgesamt zu hoch; trotzdem soll der TFG-Trainer wissen, wie eine Offensive zukünftig aussehen könnte.
+          </div>
+          <div class="warning">
+            <strong>Langfristige Trainerperspektive:</strong>
+            Die folgenden Motion-Phasen sind keine verbindlichen Lernziele der TFG/U10, sondern zeigen mögliche nächste Entwicklungsschritte.
+          </div>
+
+          <div class="sectionTitle">Phase 1: Frontcut-Drill</div>
+          <p>Passer oben-Spot passt zu Empfänger neben-Spot, Empfänger gibt Pass zurück, Passer macht geradlinigen Frontcut vor dem Hütchen-Verteidiger bis zum No-Charge-Kreis, Layup, eigener Rebound, alle rotieren. Tempo hoch, Kinder rufen „Doppelpass“.</p>
+
+          <div class="sectionTitle">Phase 2: Backdoor-Drill</div>
+          <p>Wie Phase 1, aber der Passer macht einen Backdoor-Cut hinter dem Hütchen-Verteidiger bis zum No-Charge-Kreis. Fokus: Cutten hinten lang, ohne Täuschung, Hände zeigen, Rear-Cut hinter dem Verteidiger entlang.</p>
+
+          <div class="sectionTitle">Phase 3: Dribble-At mit Backdoor</div>
+          <p>Zwei Stationen, Coach oder Kind dribbelt auf Kind zu (Dribble-At), Zielkind macht Backdoor-Cut zum Korb, andere füllen den Spot auf. Ballträger wechseln, Abstände halten.</p>
+
+          <div class="sectionTitle">Phase 4: Auffüllen nach Cutten</div>
+          <p>4-gegen-0 Pass-Cut-Fill-Drill in Home-Spots. Nach jedem Cut sprintet das nächste Kind zum freien Spot baseline nach oben. Erstes Ziel ist der Pass vom Aufbauspieler zum Flügel, anschließend Cut zum Korb und Weiterrotation.</p>
+
+          <div class="sectionTitle">Regeln im Angriff</div>
+          <ul>
+            <li>Nach jedem Pass zu einem benachbarten Spot schneidest du unter den Korb bis in den No-Charge-Kreis.</li>
+            <li>Der Passgeber versucht nach dem Pass geradlinig vorne am Verteidiger vorbei als Front Cut zu cutten.</li>
+            <li>Wenn der Verteidiger den Weg vorne versperrt, wird Backdoor bzw. Rear-Cut hinter dem Verteidiger gelaufen.</li>
+            <li>Freie Spots werden nach oben hin bzw. Richtung Ball aufgefüllt.</li>
+            <li>Niemand bekommt den Ball im Stehen.</li>
+            <li>Wenn der ballführende Spieler auf mich zudribbelt, cutte ich backdoor und mache Platz.</li>
+          </ul>
+
+          <div class="sectionTitle">4out Basic Cut-and-Fill-Drill</div>
+          <p>4 Spieler stellen sich in den 4 Home-Spots auf, also außen herum. Je zwei Spieler in den Ecken und auf den beiden Flügeln sowie ein Aufbauspieler mit Ball oben in der Mitte. Grundprinzip: passen, schneiden, auffüllen.</p>
+          <ul>
+            <li>Der Passgeber macht nach jedem Pass einen Cut bis unter den Korb in den No-Charge-Kreis.</li>
+            <li>Auffüllen zum Ball, Hände zeigen, Korb bedrohen, Raumaufteilung einhalten.</li>
+            <li>Spots einhalten außerhalb der Dreierlinie.</li>
+            <li>Nach dem Cut unter den Korb immer auf der Seite raus, auf der kein Ball ist.</li>
+          </ul>
+          <div class="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Stufe</th>
+                  <th>Organisation</th>
+                  <th>Inhalt</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td>4out ohne Verteidigung</td>
+                  <td>Außen herum von Ecke zu Ecke passen, ohne Dribbling, inklusive Cuts und Fills. Ballbesitzer macht Sweep für Ballschutz. Keine Korbabschlüsse, nur außen passen. Anspiele zum Layup erlaubt.</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>4out mit Verteidigung</td>
+                  <td>Gleiche Struktur, aber mit Verteidigung. Ziel: Raumgefühl und Entscheidungsfindung verbessern.</td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td>4out mit Dribble-At</td>
+                  <td>Außen herum passen, zusätzlich Dribblings nutzen. Kein Abschluss außer Layup-Anspiel.</td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td>4out als Drill-Offense</td>
+                  <td>Offense erhält Punkte für Cuts, Defense zwei Punkte für Ballberührungen.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details data-tags="Offense,Taktik">
+        <summary>Motion-Offense – Kurzfassung <span class="tag-group"><span class="tag">Offense</span><span class="tag">Taktik</span></span></summary>
+        <div class="content">
+          <ul>
+            <li>Für die TFG/U10 reichen zunächst drei Motion-Regeln:</li>
+            <li>Nach dem Pass nicht stehen bleiben.</li>
+            <li>Zum Korb oder in einen freien Raum laufen.</li>
+            <li>Abstand halten und den Korb bedrohen.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Athletik,Koordination">
+        <summary>Movement Prep und Basic <span class="tag-group"><span class="tag">Athletik</span><span class="tag">Koordination</span></span></summary>
+        <div class="content">
+          <div class="grid">
+            <div class="box">
+              <strong>Movement Prep U12 und jünger</strong>
+              <p>Tiger-Krabbeln, Armkreisen, Arme nach hinten und vorne kreisen, Klositz, Kniebeugen, Flugzeug, Zappel-Philipp, Soldat, Frosch-Sprung, Skippings, Kniehebelauf.</p>
+            </div>
+            <div class="box">
+              <strong>Basic-Übungen</strong>
+              <p>Unterarmstütz, Seitstütz, Rückstütz, Liegestütz, Glute Bridge, Einbeinstand, Sprünge mit Stick Landing, Sumo Squat Stretch, Rückenstrecker, Split Squats, Squat Jumps.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details data-tags="Taktik,Offense">
+        <summary>Schnellangriffe und Überzahlspiel <span class="tag-group"><span class="tag">Taktik</span><span class="tag">Offense</span></span></summary>
+        <div class="content">
+          <p>
+            Ziel des Schnellangriffs (Fastbreak) ist es, einen Korb in Überzahl gegen eine noch nicht organisierte Verteidigung zu erzielen. Der Schnellangriff besteht aus drei zeitlich aufeinanderfolgenden Phasen:
+          </p>
+          <ol>
+            <li><strong>Ballsicherung:</strong> Defensivrebound oder Steal; anschließend folgt möglichst schnell der Outlet-Pass, also der erste Pass nach vorne.</li>
+            <li><strong>Ballvortrag:</strong> Der Ball wird per Pass oder Dribbling über die Mitte oder über eine Außenseite nach vorne gebracht.</li>
+            <li><strong>Abschluss:</strong> Bevorzugt wird ein Korbleger oder Power-Move, nur selten ein Sprungwurf.</li>
+          </ol>
+
+          <div class="sectionTitle">Raumaufteilung: das Spurenprinzip</div>
+          <p>
+            Nach der Ballsicherung laufen die Angreifer auf schnellstem Weg nach vorne und besetzen unterschiedliche Spuren. Dadurch wird das Spielfeld möglichst breit und lang gemacht, sodass die Verteidigung die gesamte Breite und Länge des Feldes abdecken muss.
+          </p>
+          <ul>
+            <li><strong>Außenspuren:</strong> Die Flügelspieler sprinten seitlich, etwa einen Meter von der Seitenlinie entfernt, nach vorne. Auf Höhe der gegnerischen Freiwurflinie schneiden sie zum Korb oder laufen bis in die tiefe Ecke.</li>
+            <li><strong>Rim-Runner:</strong> Der erste Innenspieler läuft auf der gedachten Korb-Korb-Linie durch die Mitte und sprintet bis unter den Korb.</li>
+            <li><strong>Aufbauspieler:</strong> Der Ball wird kontrolliert durch die Mitte oder frühzeitig auf einen laufenden Mitspieler gespielt. Ab der Mittellinie soll der Ballträger den Korb entschlossen attackieren.</li>
+            <li><strong>Trailer:</strong> Der Rebounder oder Einwerfer läuft als Nachzügler hinter dem Ball her und hält ausreichend Abstand.</li>
+          </ul>
+          <div class="note">
+            <strong>Hinweis für den Trainer:</strong>
+            Die detaillierten Spuren, Rollen und Anschlussbewegungen dienen als langfristige Orientierung. In der U10 werden zunächst nur Breite, Tempo, einfache Laufwege und die Entscheidung zwischen Pass und Abschluss vermittelt.
+          </div>
+
+          <div class="sectionTitle">Situation 2-gegen-1</div>
+          <ul>
+            <li>Die beiden Angreifer besetzen möglichst unterschiedliche Außenspuren.</li>
+            <li>Der Ballführer attackiert ab der Mittellinie den Korb.</li>
+            <li>Greift der Verteidiger nicht an, zieht der Ballführer selbst zum Korb; greift er an, passt der Ballführer zum Mitspieler.</li>
+          </ul>
+          <div class="note">
+            <strong>Einfache Entscheidungsregel:</strong>
+            „Verteidiger bleibt – ich gehe. Verteidiger kommt – ich passe.“
+          </div>
+
+          <div class="ksu-box">
+            <strong>U10-Schwerpunkt:</strong>
+            Schnell nach vorne laufen, das Feld breit machen und die Überzahl gemeinsam erkennen.
+          </div>
+        </div>
+      </details>
+
+      <details data-tags="Defense,Taktik">
+        <summary>Unterzahlverteidigung <span class="tag-group"><span class="tag">Defense</span><span class="tag">Taktik</span></span></summary>
+        <div class="content">
+          <p>Auch die Verteidigung in Unterzahl muss organisiert und kontrolliert sein. Ein wichtiger Spieler ist der Safety, also derjenige, der sich am nächsten zum eigenen Korb befindet und die zurücksprintenden Mitspieler dirigiert.</p>
+          <ul>
+            <li>1 gegen X: schnell in die Zone zurücksprinten, Korbleger verhindern, Ballbesitzer spät attackieren.</li>
+            <li>2 gegen X: Tandem oder parallel – der vordere Verteidiger attackiert den Ball, der hintere deckt den ersten Pass ab.</li>
+            <li>Kommunikation ist besonders wichtig bei Würfen und beim Ausboxen.</li>
+            <li>Priorität: korbnahe Abschlüsse verhindern.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Konzeption,Taktik">
+        <summary>Spielfähigkeit – Allgemeine Infos <span class="tag-group"><span class="tag">Konzeption</span><span class="tag">Taktik</span></span></summary>
+        <div class="content">
+          <p>Spielfähigkeit beschreibt die individuelle Handlungsfähigkeit im Spiel: Spielerinnen und Spieler müssen Spielsituationen lesen, Regeln und Spielidee verstehen sowie unter Zeit- und Gegnerdruck passende Entscheidungen treffen.</p>
+          <ul>
+            <li>Wahrnehmung, Entscheidungsfindung und Handlung: freie Räume erkennen, Mitspieler sehen, Gegner einschätzen und passende Lösungen wählen.</li>
+            <li>Trainer fördern Spielfähigkeit über kleine Spiele mit veränderbaren Bedingungen (Spielfeldgröße, Spielerzahl, Regeln, Zeitdruck, Ballanzahl, Zielmöglichkeiten).</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Spielform,Taktik">
+        <summary>Spielformen zur Entwicklung der Spielfähigkeit <span class="tag-group"><span class="tag">Spielform</span><span class="tag">Taktik</span></span></summary>
+        <div class="content">
+          <h3>Namens-Passen</h3>
+          <ul>
+            <li>6–10 Spieler im Kreis; blauer Ball (feste Reihenfolge, eigener Name), gelber Ball (feste Reihenfolge, Name des Empfängers), weißer Ball (freie Reihenfolge, Name ansagen).</li>
+          </ul>
+          <h3>Farbenchaos</h3>
+          <ul>
+            <li>4–6 Teams à 2–3 Spieler auf engem Raum. Ein Team verteidigt, alle anderen greifen gemeinsam an.</li>
+          </ul>
+          <h3>10er-Passen</h3>
+          <ul>
+            <li>Zehn erfolgreiche Pässe ergeben einen Punkt; danach optionales Umschalten auf ein Ziel oder Korbabschluss.</li>
+          </ul>
+          <h3>2-gegen-1-Wurf-Spiel</h3>
+          <ul>
+            <li>Zwei Angreifer an Wurfspots (~3 m Abstand), ein Verteidiger startet unter dem Korb. Fokus: Abschluss vs. Extra-Pass.</li>
+          </ul>
+          <h3>Transition-Spiel: 2-gegen-2 bis 5-gegen-5</h3>
+          <ul>
+            <li>Coach passt zu einem Spieler; dessen Team greift sofort in Blickrichtung an.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Spielform,Offense">
+        <summary>Spielfähigkeit: Angriffssituationen im Minibasketball lösen (Marius Huth, ALBA Berlin) <span class="tag-group"><span class="tag">Spielform</span><span class="tag">Offense</span></span></summary>
+        <div class="content">
+          <p>Typische Angriffssituationen (U8–U11) werden regelmäßig, spielnah und mit reduzierter Komplexität trainiert: 1-gegen-0 (Ballerhalt/Ballaufnahme), 2-gegen-0, 1-gegen-0 + 1, 1-gegen-1 + 1, 2-gegen-0 nach Rebound, 1-gegen-1 über das ganze Feld, 2-gegen-1 + 1, Einwurfsituationen sowie Offensivrebound im 1-gegen-0/1-gegen-1.</p>
+          <p>Das Ziel ist nicht, feste Abläufe auswendig zu lernen, sondern zu verstehen, <strong>wann</strong> eine Lösung sinnvoll ist und wie sie flexibel angepasst wird.</p>
+        </div>
+      </details>
+
+      <details data-tags="Spielform,Taktik">
+        <summary>Funino Spezial – Basketball mit Anpassungen <span class="tag-group"><span class="tag">Spielform</span><span class="tag">Taktik</span></span></summary>
+        <div class="content">
+          <p>Dynamische Mehrkorb-Spielform (z. B. 4 Körbe, 2–3 Bälle gleichzeitig) auf dem Querfeld ohne Auslinien, 4-gegen-4 bis 7-gegen-7.</p>
+          <ul>
+            <li>Jedes Team hat zwei feste Zielkörbe (ein Stirnseitenkorb, ein Seitenkorb).</li>
+            <li>Maximal zwei Dribblings pro Ballkontakt; danach Pass oder Abschluss.</li>
+            <li>Regelvarianten: Ballanzahl verändern, Seitenkörbe doppelt werten, Assist-Bonus, Passball, Kommunikationsbonus, Raumaufteilung.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Koordination,Konzeption">
+        <summary>Die 7 koordinativen Fähigkeiten (nach Neumaier) im Basketball <span class="tag-group"><span class="tag">Koordination</span><span class="tag">Konzeption</span></span></summary>
+        <div class="content">
+          <ul>
+            <li><strong>Differenzierungsfähigkeit:</strong> Feingefühl beim Ballhandling, Passdruck, Wurf-Touch.</li>
+            <li><strong>Orientierungsfähigkeit:</strong> Raum- und Zeitwahrnehmung, Spacing.</li>
+            <li><strong>Kopplungsfähigkeit:</strong> Verknüpfen von Teilbewegungen (Dribbling-Stopp-Wurf).</li>
+            <li><strong>Rhythmisierungsfähigkeit:</strong> Tempowechsel (Change of Pace).</li>
+            <li><strong>Umstellungsfähigkeit:</strong> Spontane Anpassung an die Verteidigung.</li>
+            <li><strong>Gleichgewichtsfähigkeit:</strong> Körperkontrolle bei Kontakt und Stopps.</li>
+            <li><strong>Reaktionsfähigkeit:</strong> Schnellstart auf Signale/Ballbewegungen.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Ressourcen">
+        <summary>Weiterführende Dokumente <span class="tag-group"><span class="tag">Ressourcen</span></span></summary>
+        <div class="content">
+          <p class="small">Hinweis: Externe Verbands-PDFs regelmäßig auf Aktualität prüfen (letzter Abgleich: Master30).</p>
+          <ul>
+            <li><a href="https://www.nbv-basketball.de/_cache/downloads/6081-d92208629e/cms/Downloads/Leistungssport/Konzept-mannliche-Talentfoerderung-im-NBV.pdf" target="_blank" rel="noopener">Konzept männliche Talentförderung im NBV (PDF)</a></li>
+            <li><a href="https://www.nbv-basketball.de/_cache/downloads/6072-5fe613d593/cms/Downloads/Leistungssport/Konzept-weibliche-Talentfoerderung-im-NBV.pdf" target="_blank" rel="noopener">Konzept weibliche Talentförderung im NBV (PDF)</a></li>
+            <li><a href="https://www.nbv-basketball.de/_cache/downloads/5708-ac793c37d3/cms/Downloads/Leistungssport/DBB_Bundeseinheitliche-Landeskaderkriterien.pdf" target="_blank" rel="noopener">Bundeseinheitliche Landeskaderkriterien des DBB (PDF)</a></li>
+            <li><a href="https://www.bcwiesbaden.de/hp/wp-content/uploads/2024/09/Technik-Spielerisches-Lernen2024-V02.pdf" target="_blank" rel="noopener">Technik-Spielerisches Lernen (PDF)</a></li>
+            <li><a href="https://www.basketball.nrw/images/Schule/Materialien/DBB_Jugend_Minileitfaden_1.pdf" target="_blank" rel="noopener">DBB-Minileitfaden (PDF)</a></li>
+            <li><a href="https://www.basketball.nrw/images/Bildung/2016/Leitfaden-fuer-das-Training-mit-Kindern-und-Jugendlichen.pdf" target="_blank" rel="noopener">Leitfaden Training und Rahmentrainingsplan</a></li>
+            <li><a href="https://www.basketball.nrw/images/Schule/Materialien/Stundenbilder_Be_like_Dirk_Stundenbilder_klein.pdf" target="_blank" rel="noopener">Be like Dirk Stundenbilder (PDF)</a></li>
+            <li><a href="https://familie.hessen.de/sites/familie.hessen.de/files/infodamlocalcopy/2024-02/landesprogramm_talentsuche_-_talentfoederung_pdf_679_kb.pdf" target="_blank" rel="noopener">Talentsuche – Talentförderung – Die Konzeption</a></li>
+            <li><a href="https://www.hbv-basketball.de/wp-content/uploads/2026/09/HBV-TSP-Kader-Standortkonzept-Kopie.pdf" target="_blank" rel="noopener">HBV-Standortkonzept Talentstützpunkt-Kader TSP (E-Kader)</a></li>
+            <li><a href="https://www.bcwiesbaden.de/athletiktraining-mit-minis/" target="_blank" rel="noopener">Athletiktraining (Inhalte, Movement Prep, KSÜ)</a></li>
+            <li><a href="https://www.basketball-bund.de/wp-content/uploads/sites/2/2022/07/DBB_Jugend_Minileitfaden.pdf" target="_blank" rel="noopener">DBB Leitfaden für das Training mit Kindern und Jugendlichen</a></li>
+            <li><a href="https://bvrp.de/wp-content/uploads/2011/10/minibasketball_handout_wbv.pdf" target="_blank" rel="noopener">Minibasketball-Handout WBV</a></li>
+            <li><a href="https://web.archive.org/web/20210301160156/https://www.basketball-bund.de/wp-content/uploads/Skript-Marius-Huth-Spielf%C3%A4higkeit-Modul-2.pdf" target="_blank" rel="noopener">Entwicklung der Spielfähigkeit Modul II (Marius Huth)</a> <span class="badge-archive">Archiv-Link</span></li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Sichtung,Konzeption">
+        <summary>Talentsichtung und PISTE <span class="tag-group"><span class="tag">Sichtung</span><span class="tag">Konzeption</span></span></summary>
+        <div class="content">
+          <p>Nicht die aktuell Besten, sondern die Geeignetsten werden gesucht. Die Prognosevalidität vor der Pubertät ist gering, weshalb Selektionsentscheidungen mit großer Vorsicht getroffen werden sollten.</p>
+          <ul>
+            <li>Statischer vs. dynamischer Talentbegriff.</li>
+            <li>PISTE: psychische, intellektuelle, soziale, technische und ethische Faktoren plus Belastbarkeit.</li>
+            <li>Wichtige Kriterien: Coachability, Lernfähigkeit, Teamfähigkeit und Spielverständnis.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Konzeption,Ressourcen">
+        <summary>Ausblick E-Kader (TSP1 und TSP2): Trainingsinhaltliche Vorgaben <span class="tag-group"><span class="tag">Konzeption</span><span class="tag">Ressourcen</span></span></summary>
+        <div class="content">
+          <p>Orientierung an der Spielkonzeption des DBB zum BJL, ergänzenden Spielkonzeptionen der Landesverbände (HBV), den Minibasketball-Regeln sowie den MM-Kriterien des DBB für die U14.</p>
+          <ul>
+            <li><strong>12-Stationen-KSÜ:</strong> Hampelmann – Unterarmstütz – Seitstütz r – Rückstütz – Seitstütz l – Unterarmstütz – Käferliegestütz – Crossfeet – Kniehebelauf – Mountain-Climber – Vorwärtsrolle – Quivern – Huddle.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details data-tags="Organisation,Kommunikation">
+        <summary>Aufgabenbeschreibung: TFG-Honorar-Trainer <span class="tag-group"><span class="tag">Organisation</span><span class="tag">Kommunikation</span></span></summary>
+        <div class="content">
+          <p>Der TFG-Trainer ist im Landesprogramm <em>„Talentsuche – Talentförderung Hessen“</em> für die sportfachliche Förderung besonders talentierter Schülerinnen und Schüler verantwortlich.</p>
+          <div class="sectionTitle">Fristen &amp; Dokumentation</div>
+          <ul>
+            <li>Statistikblätter: bis zum <strong>30.06.</strong></li>
+            <li>Stundennachweise (inkl. Trainingsinhalt): zum <strong>02.04., 02.07., 02.10. und 15.12.</strong></li>
+            <li>Zeugnisvermerke: bis zum <strong>15.05.</strong></li>
+          </ul>
+          <div class="warning">
+            Für die Abführung von Steuern und für die eigene Versicherung ist der Honorartrainer selbst verantwortlich (§ 3 Nr. 26 EStG Freibetrag beachten).
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeToggle');
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+
+      function applyTheme(theme, persist) {
+        const isDark = theme === 'dark';
+        html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        btn.setAttribute('aria-pressed', String(isDark));
+        icon.textContent = isDark ? '☀️' : '🌙';
+        label.textContent = isDark ? 'Light' : 'Dark';
+        if (persist) {
+          try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        }
+      }
+
+      btn.addEventListener('click', function() {
+        applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+      });
+      applyTheme(html.getAttribute('data-theme') || 'light', false);
+
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const expandAllBtn = document.getElementById('expandAllBtn');
+      const collapseAllBtn = document.getElementById('collapseAllBtn');
+      const printCurrentBtn = document.getElementById('printCurrentBtn');
+      const printHandoutBtn = document.getElementById('printHandoutBtn');
+      const tagFiltersContainer = document.getElementById('tagFilters');
+      const filterStatus = document.getElementById('filterStatus');
+      const noResultsBox = document.getElementById('noResultsBox');
+      const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+      const allDetails = Array.from(document.querySelectorAll('#accordionContainer > details'));
+
+      let activeTag = 'ALLE';
+
+      // 1. Mehrfach-Tags aus data-tags auslesen
+      const uniqueTags = [];
+      allDetails.forEach(function(detail) {
+        const raw = detail.getAttribute('data-tags') || '';
+        const tags = raw.split(',').map(function(t) { return t.trim(); }).filter(Boolean);
+        detail._tags = tags;
+        tags.forEach(function(tag) {
+          if (!uniqueTags.includes(tag)) uniqueTags.push(tag);
+        });
+      });
+
+      uniqueTags.sort(function(a, b) { return a.localeCompare(b, 'de'); });
+
+      uniqueTags.forEach(function(tag) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'filter-btn';
+        button.dataset.tag = tag;
+        button.textContent = tag;
+        tagFiltersContainer.appendChild(button);
+      });
+
+      function updateFilter() {
+        const query = searchInput.value.trim().toLowerCase();
+        clearSearchBtn.classList.toggle('visible', query.length > 0);
+        let visibleCount = 0;
+
+        allDetails.forEach(function(detail) {
+          const matchesTag = (activeTag === 'ALLE' || detail._tags.includes(activeTag));
+          const matchesSearch = (query === '' || detail.textContent.toLowerCase().includes(query));
+
+          if (matchesTag && matchesSearch) {
+            detail.classList.remove('hidden-by-filter');
+            visibleCount++;
+            if (query !== '') detail.open = true;
+          } else {
+            detail.classList.add('hidden-by-filter');
+          }
+        });
+
+        noResultsBox.style.display = visibleCount === 0 ? 'block' : 'none';
+        if (activeTag === 'ALLE' && query === '') {
+          filterStatus.textContent = 'Alle ' + allDetails.length + ' Abschnitte sichtbar';
+        } else {
+          filterStatus.textContent = visibleCount + ' von ' + allDetails.length + ' Abschnitten sichtbar';
+        }
+      }
+
+      tagFiltersContainer.addEventListener('click', function(e) {
+        const target = e.target.closest('.filter-btn');
+        if (!target) return;
+        activeTag = target.dataset.tag;
+        tagFiltersContainer.querySelectorAll('.filter-btn').forEach(function(b) {
+          b.classList.toggle('active', b === target);
+        });
+        updateFilter();
+      });
+
+      searchInput.addEventListener('input', updateFilter);
+      clearSearchBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        searchInput.focus();
+        updateFilter();
+      });
+
+      resetFiltersBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        activeTag = 'ALLE';
+        tagFiltersContainer.querySelectorAll('.filter-btn').forEach(function(b) {
+          b.classList.toggle('active', b.dataset.tag === 'ALLE');
+        });
+        updateFilter();
+      });
+
+      expandAllBtn.addEventListener('click', function() {
+        allDetails.forEach(function(detail) {
+          if (!detail.classList.contains('hidden-by-filter')) detail.open = true;
+        });
+      });
+
+      collapseAllBtn.addEventListener('click', function() {
+        allDetails.forEach(function(detail) { detail.open = false; });
+      });
+
+      // 8. Druck-Aktionen
+      printCurrentBtn.addEventListener('click', function() {
+        allDetails.forEach(function(detail) {
+          if (!detail.classList.contains('hidden-by-filter')) detail.open = true;
+        });
+        window.print();
+      });
+
+      printHandoutBtn.addEventListener('click', function() {
+        const prevTag = activeTag;
+        const prevQuery = searchInput.value;
+        searchInput.value = '';
+        allDetails.forEach(function(detail) {
+          const isHandout = detail._tags.includes('Kommunikation') || detail._tags.includes('Sichtung');
+          detail.classList.toggle('hidden-by-filter', !isHandout);
+          detail.open = isHandout;
+        });
+        window.print();
+        activeTag = prevTag;
+        searchInput.value = prevQuery;
+        updateFilter();
+      });
+
+      updateFilter();
+    })();
+  </script>
+</body>
+</html>
