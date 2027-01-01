@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Talentfördergruppe TFG Wiesbaden (TSP3 – U10-Alter / 4. Klasse) – Masterplan &amp; Trainingsplaner</title>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var theme = 'light';
+      try {
+        var stored = localStorage.getItem('theme');
+        if (stored === 'dark' || stored === 'light') {
+          theme = stored;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+      } catch (e) {}
+      html.setAttribute('data-theme', theme);
+      if (theme === 'dark') html.classList.add('dark-mode');
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --accent: #0f172a;
+      --accent2: #2563eb;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --glass: rgba(255,255,255,0.7);
+      --summary-bg: linear-gradient(180deg, #fff, #fbfdff);
+      --summary-hover: #f8fafc;
+      --box-bg: #f8fafc;
+      --ksu-bg: #ecfdf5;
+      --note-bg: #eff6ff;
+      --warning-bg: #fff7ed;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1020;
+      --card: #071028;
+      --text: #e6eef8;
+      --muted: #9fb4d0;
+      --line: rgba(255,255,255,0.08);
+      --accent: #e6f0ff;
+      --accent2: #7fb3ff;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --shadow: 0 2px 14px rgba(0,0,0,0.6);
+      --glass: rgba(5,10,20,0.6);
+      --summary-bg: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      --summary-hover: rgba(255,255,255,0.04);
+      --box-bg: rgba(255,255,255,0.03);
+      --ksu-bg: rgba(16,50,30,0.25);
+      --note-bg: rgba(30,60,90,0.18);
+      --warning-bg: rgba(90,40,0,0.18);
+    }
+
+    * { box-sizing: border-box; }
+    html { color-scheme: light dark; scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .master-narrow {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      text-align: center;
+      color: var(--accent);
+      font-size: clamp(1.5rem, 3vw, 2.3rem);
+      padding-top: 24px;
+    }
+
+    /* Haupt-Tabs */
+    .top-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all 160ms ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent2);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent2);
+      color: #ffffff;
+      border-color: var(--accent2);
+    }
+
+    html[data-theme="dark"] .tab-btn[aria-selected="true"] {
+      color: #071028;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .intro {
+      max-width: 900px;
+      margin: 0 auto 20px;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      color: var(--muted);
+    }
+
+    .controls-panel {
+      max-width: 1100px;
+      margin: 0 auto 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1 1 280px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--box-bg);
+      color: var(--text);
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 4px 6px;
+      display: none;
+    }
+
+    .clear-search.visible { display: inline-block; }
+
+    .bulk-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: var(--box-bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, transform 100ms ease;
+    }
+
+    .action-btn:hover {
+      background: var(--summary-hover);
+      border-color: var(--accent2);
+    }
+
+    .action-btn:active { transform: scale(0.98); }
+
+    .tag-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .filter-btn {
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--box-bg);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent2);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--accent2);
+      color: #ffffff;
+      border-color: var(--accent2);
+    }
+
+    html[data-theme="dark"] .filter-btn.active { color: #071028; }
+
+    .status-bar {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .no-results {
+      display: none;
+      text-align: center;
+      padding: 28px 18px;
+      background: var(--card);
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    #tab-master details {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    #tab-master details.hidden-by-filter { display: none; }
+
+    #tab-master summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--accent);
+      background: var(--summary-bg);
+    }
+
+    #tab-master summary::-webkit-details-marker { display: none; }
+    #tab-master summary:hover { background: var(--summary-hover); }
+
+    .tag-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .tag {
+      font-size: 0.76rem;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid #cbd5e1;
+      font-weight: 600;
+    }
+
+    html[data-theme="dark"] .tag {
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      border-color: rgba(255,255,255,0.08);
+    }
+
+    .badge-archive {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 0.75rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      font-weight: 600;
+    }
+
+    .content {
+      border-top: 1px solid var(--line);
+      padding: 18px 20px 20px;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .content p { margin: 0 0 12px; color: var(--text); }
+    .content ul, .content ol { margin: 10px 0 0; padding-left: 20px; color: var(--text); }
+    .content li { margin-bottom: 8px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .box {
+      border: 1px solid var(--line);
+      background: var(--box-bg);
+      border-radius: 12px;
+      padding: 14px;
+      color: var(--text);
+    }
+
+    .ksu-box {
+      background: var(--ksu-bg);
+      border-left: 4px solid var(--green);
+      padding: 14px 14px 14px 16px;
+      border-radius: 0 12px 12px 0;
+      margin-top: 14px;
+      color: var(--text);
+    }
+
+    .small { font-size: 0.95rem; color: var(--muted); }
+
+    .note {
+      background: var(--note-bg);
+      border: 1px solid rgba(99, 102, 241, 0.15);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      color: var(--text);
+    }
+
+    .warning {
+      background: var(--warning-bg);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      color: var(--text);
+    }
+
+    .tableWrap { overflow-x: auto; margin-top: 12px; }
+
+    #tab-master table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    #tab-master th, #tab-master td {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+      color: var(--text);
+    }
+
+    #tab-master th { background: var(--box-bg); color: var(--accent); }
+
+    .sectionTitle {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin: 14px 0 6px;
+      color: var(--accent);
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 8px 12px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: background 160ms ease, color 160ms ease, transform 120ms ease;
+      font-size: 0.95rem;
+    }
+
+    .theme-toggle:active { transform: scale(0.98); }
+
+    /* Trainingsplaner-Styles (gekapselt auf #tab-planner) */
+    #tab-planner .tp-header {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: end; justify-content: space-between; margin-bottom: 16px;
+    }
+    #tab-planner h2.tp-title { margin: 0; font-size: clamp(1.3rem, 2vw, 1.7rem); color: var(--accent); }
+    #tab-planner .subtitle { color: var(--muted); margin: 4px 0 0; max-width: 70ch; }
+    #tab-planner .metaLine { color: var(--muted); font-size: .95rem; }
+    #tab-planner .tp-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; align-items: start; }
+    #tab-planner .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      box-shadow: var(--shadow); padding: 16px;
+    }
+    #tab-planner .card h3 { margin: 0 0 10px; font-size: 1.1rem; color: var(--accent); }
+    #tab-planner .sectionGap { margin-top: 16px; }
+    #tab-planner .formGrid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+    #tab-planner .field { grid-column: span 4; }
+    #tab-planner .field.wide { grid-column: span 6; }
+    #tab-planner .field.full { grid-column: 1 / -1; }
+    #tab-planner label { display: block; font-weight: 700; margin: 0 0 6px; }
+    #tab-planner select,
+    #tab-planner input[type="date"],
+    #tab-planner input[type="time"],
+    #tab-planner input[type="number"],
+    #tab-planner input[type="text"],
+    #tab-planner textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 12px;
+      padding: 10px 12px; background: var(--card); color: var(--text); font: inherit;
+    }
+    #tab-planner textarea { min-height: 84px; resize: vertical; }
+    #tab-planner .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    #tab-planner .btn {
+      border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 700;
+      background: var(--accent2); color: #fff; cursor: pointer; font: inherit;
+    }
+    #tab-planner .btn:hover { opacity: 0.92; }
+    #tab-planner .btn:disabled { opacity: .45; cursor: not-allowed; }
+    #tab-planner .btn.secondary { background: #64748b; }
+    #tab-planner .btn.ghost { background: var(--box-bg); color: var(--text); border: 1px solid var(--line); }
+    #tab-planner .btn.danger { background: var(--red); }
+    #tab-planner .btn.small { padding: 8px 10px; font-weight: 600; }
+    #tab-planner .btn.icon-btn { font-size: 1.2rem; padding: 8px 12px; }
+    #tab-planner .hint { color: var(--muted); font-size: .92rem; }
+    #tab-planner .checkLabel {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 600; cursor: pointer; padding: 6px 0; margin: 0;
+    }
+    #tab-planner .checkLabel input[type="checkbox"] { width: 20px; height: 20px; margin: 0; flex: 0 0 auto; }
+    #tab-planner table { width: 100%; border-collapse: collapse; min-width: 1040px; }
+    #tab-planner th, #tab-planner td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+    #tab-planner th { background: var(--box-bg); position: sticky; top: 0; z-index: 1; }
+    #tab-planner .timeCell { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #tab-planner .rowTag {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 999px;
+      font-size: .78rem; font-weight: 700; margin-left: 8px; background: var(--box-bg); color: var(--muted);
+    }
+    #tab-planner .rowTag.fixed { background: rgba(16, 185, 129, 0.16); color: var(--green); }
+    #tab-planner tr.blockA { background: #fdf2b3; color: #102027; }
+    #tab-planner tr.blockB { background: #d9ecff; color: #102027; }
+    #tab-planner tr.blockC { background: #e4f7dd; color: #102027; }
+    #tab-planner tr.blockD { background: #f4e2ff; color: #102027; }
+    #tab-planner tr.blockE { background: #ffe7db; color: #102027; }
+    #tab-planner tr.blockF { background: #edf1f5; color: #102027; }
+    html[data-theme="dark"] #tab-planner tr.blockA { background: #3d3010; color: #f0f6fc; }
+    html[data-theme="dark"] #tab-planner tr.blockB { background: #1a2a3d; color: #f0f6fc; }
+    html[data-theme="dark"] #tab-planner tr.blockC { background: #1a3020; color: #f0f6fc; }
+    html[data-theme="dark"] #tab-planner tr.blockD { background: #2a1a3d; color: #f0f6fc; }
+    html[data-theme="dark"] #tab-planner tr.blockE { background: #3d2a1a; color: #f0f6fc; }
+    html[data-theme="dark"] #tab-planner tr.blockF { background: #2a2f35; color: #f0f6fc; }
+    #tab-planner .rowActions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    #tab-planner .dragHandle {
+      display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+      cursor: grab; color: var(--muted); border-radius: 8px; user-select: none; touch-action: none; font-size: 1.15rem;
+    }
+    #tab-planner tr.dragging { opacity: .4; }
+    #tab-planner tr.drag-over { outline: 2px dashed var(--accent2); outline-offset: -3px; }
+    #tab-planner .rowExtra { margin-top: 6px; }
+    #tab-planner .exportBox { width: 100%; min-height: 280px; }
+    #tab-planner .hidden { display: none !important; }
+    #tab-planner .status {
+      margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+      background: var(--note-bg); color: var(--accent2); border: 1px solid var(--line); font-size: .95rem;
+    }
+    #tab-planner .status.error { background: var(--warning-bg); color: var(--red); }
+    #tab-planner details.opt { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+    #tab-planner details.opt summary { cursor: pointer; font-weight: 700; }
+    #tab-planner details.opt .formGrid { margin-top: 10px; }
+    #tab-planner .timeSummary { margin-top: 12px; }
+    #tab-planner .timeSummary .sumHead { font-weight: 700; }
+    #tab-planner .catList { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+    #tab-planner .catList li { font-size: .92rem; }
+    #tab-planner .catBar { height: 6px; border-radius: 999px; background: var(--accent2); margin-top: 2px; min-width: 2px; }
+    #tab-planner .favList { display: grid; gap: 8px; margin: 10px 0; }
+    #tab-planner .favItem {
+      display: flex; justify-content: space-between; gap: 12px; align-items: center;
+      border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+    }
+    #tab-planner .sources ul { margin: 10px 0 0 18px; padding: 0; }
+    #tab-planner .sources a { color: var(--accent2); word-break: break-word; }
+
+    @media (max-width: 1080px) { #tab-planner .tp-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) {
+      body { padding: 12px; }
+      #tab-master summary { padding: 16px; flex-direction: column; align-items: flex-start; }
+      .tag-group { justify-content: flex-start; }
+      .content { padding: 16px; }
+      .theme-toggle { top: 12px; right: 12px; padding: 8px; }
+      h1 { padding-top: 34px; }
+      #tab-planner .field, #tab-planner .field.wide { grid-column: 1 / -1; }
+      #tab-planner .tableWrap { overflow-x: visible; }
+      #tab-planner table { min-width: 0; }
+      #tab-planner thead { display: none; }
+      #tab-planner table, #tab-planner tbody, #tab-planner tr, #tab-planner td { display: block; width: 100%; }
+      #tab-planner tr { margin-bottom: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 6px 4px; }
+      #tab-planner td { border-bottom: 0; padding: 6px 8px; }
+      #tab-planner td[data-label]::before {
+        content: attr(data-label); display: block; font-size: .78rem; font-weight: 700; color: var(--muted);
+      }
+    }
+
+    @media print {
+      @page { size: A4; margin: 14mm 12mm; }
+      html, body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; font-size: 10.5pt; }
+      .theme-toggle, .top-tabs, .controls-panel, .no-results, .clear-search, #tab-planner .noPrint { display: none !important; }
+      .tab-panel:not(.active) { display: none !important; }
+      h1 { padding-top: 0 !important; font-size: 16pt; color: #000 !important; text-align: left; border-bottom: 2px solid #0f172a; padding-bottom: 6px; }
+      #tab-master details.hidden-by-filter { display: none !important; }
+      #tab-master .content { display: block !important; }
+      #tab-planner table { min-width: 0 !important; width: 100% !important; }
+    }
+  </style>
+</head>
+<body>
+  <button id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Dark mode umschalten" title="Design wechseln">
+    <span id="themeIcon" class="theme-icon">🌙</span>
+    <span id="themeLabel">Dark</span>
+  </button>
+
+  <div class="container">
+    <h1>Talentfördergruppe (TFG) Wiesbaden (TSP3 – U10-Alter / 4. Klasse) – Masterplan</h1>
+
+    <div class="top-tabs" role="tablist" aria-label="Bereich wählen">
+      <button type="button" class="tab-btn" id="tabBtnMaster" role="tab" aria-selected="true" aria-controls="tab-master">
+        Masterplan
+      </button>
+      <button type="button" class="tab-btn" id="tabBtnPlanner" role="tab" aria-selected="false" aria-controls="tab-planner">
+        Trainingsplaner (Minis)
+      </button>
+    </div>
+
+    <!-- TAB 1: MASTERPLAN -->
+    <div id="tab-master" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtnMaster">
+      <div class="master-narrow">
+        <div class="intro">
+          <p>
+            Inhalte für 10 reguläre TFG-Trainingseinheiten sowie 2–3 Sichtungseinheiten, Regelprinzipien und Zusatzübungen.
+          </p>
+          <p>
+            <strong>Zweck der TFG:</strong>
+            Als Aufbaustufe auf die TAG (sportartübergreifende Förderung) ist die TFG eine sportartspezifische Förderung mit Schwerpunkt auf Grundlagentraining als Ergänzung zum Vereinstraining. Wenn ein Vereinstraining gleichzeitig stattfindet, ist das Vereinstraining zu bevorzugen.
+          </p>
+          <p>
+            <strong>Zielgruppe:</strong>
+            Schüler/innen der 4. Klassen (primär älterer U10-Jahrgang), egal ob bereits im Verein oder nicht, aufbauend auf TalentAufbauGruppen (sportartübergreifende Förderung der 2. und 3. Klasse). Auch benachbarte Vereine wie TG Hochheim, TG Naurod, SSV Geisenheim, Bad Schwalbach, TG Rüsselsheim und Taunusstein können Kinder senden.
+          </p>
+          <p>
+            <strong>Trainingsort und -zeit:</strong>
+            Sporthalle am 2. Ring, Konrad-Adenauer-Ring 55, freitags · 90 Minuten (2 × 45 Minuten) · maximal 16–18 Kinder, getrennt voneinander.
+          </p>
+          <p>
+            <strong>Selektion:</strong>
+            Offenes System: Nicht-Nominierung ist kein Ausschluss! Nachsichtungen und Quereinstieg sind jederzeit möglich. Drei Perspektiven werden getrennt betrachtet: 1. aktueller technischer/spielerischer Leistungsstand; 2. körperlicher/biologischer Entwicklungsstand; 3. Entwicklungspotenzial und Lernfähigkeit.
+          </p>
+        </div>
+
+        <div class="controls-panel" role="region" aria-label="Suche, Filter und Ansicht">
+          <div class="controls-top">
+            <div class="search-wrapper">
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Übung, Begriff oder Abschnitt durchsuchen (z. B. Funino, Korbleger, Sichtung, PISTE)…"
+                aria-label="Inhalte durchsuchen"
+              />
+              <button type="button" id="clearSearchBtn" class="clear-search" title="Suche zurücksetzen" aria-label="Suche löschen">✕</button>
+            </div>
+            <div class="bulk-actions">
+              <button type="button" id="expandAllBtn" class="action-btn">Alle öffnen</button>
+              <button type="button" id="collapseAllBtn" class="action-btn">Alle schließen</button>
+              <button type="button" id="printCurrentBtn" class="action-btn">Drucken / PDF</button>
+              <button type="button" id="printHandoutBtn" class="action-btn">Handout (Eltern/Sichtung)</button>
+            </div>
+          </div>
+
+          <div class="tag-filters" id="tagFilters" role="group" aria-label="Nach Kategorie filtern">
+            <button type="button" class="filter-btn active" data-tag="ALLE">Alle</button>
+          </div>
+
+          <div class="status-bar">
+            <span id="filterStatus">Alle Abschnitte sichtbar</span>
+            <span class="small">Version: Master31 (inkl. Tab Trainingsplaner)</span>
+          </div>
+        </div>
+
+        <div id="noResultsBox" class="no-results">
+          <p><strong>Keine passenden Abschnitte gefunden.</strong></p>
+          <p class="small">Versuche einen anderen Suchbegriff oder setze den Tag-Filter auf „Alle“ zurück.</p>
+          <button type="button" id="resetFiltersBtn" class="action-btn">Suche &amp; Filter zurücksetzen</button>
+        </div>
+
+        <div id="accordionContainer">
+          <details data-tags="Sichtung,Organisation">
+            <summary>Try Out 1 <span class="tag-group"><span class="tag">Sichtung</span><span class="tag">Organisation</span></span></summary>
+            <div class="content">
+              <p>Am besten trägt jeder Spieler ein Stück Kreppband als Namensschild auf dem T-Shirt. Stationstraining ist sinnvoll, die Kinder rotieren nach 5 Minuten, und die Trainer notieren auffällige Leistungen.</p>
+              <ul>
+                <li>Laufschule, Dribbling, Passen, Korblegertechnik, Positionswurf, Staffeln, Parteiball, 2-gegen-1, 2-gegen-2/3-gegen-3.</li>
+                <li>Aktuelle Leistung und Entwicklungspotenzial getrennt bewerten.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details data-tags="Sichtung,Organisation">
+            <summary>Try Out 2 <span class="tag-group"><span class="tag">Sichtung</span><span class="tag">Organisation</span></span></summary>
+            <div class="content">
+              <p>Ablauf identisch zu Try Out 1 für die zweite Hälfte der Teilnehmer. Erstellung einer vorläufigen Beobachtungsliste (max. 25 Kinder) und wertschätzende Rückmeldung.</p>
+            </div>
+          </details>
+
+          <details data-tags="Sichtung">
+            <summary>Nachsichtung <span class="tag-group"><span class="tag">Sichtung</span></span></summary>
+            <div class="content">
+              <p>Bei Bedarf Nachsichtung; schrittweise Reduktion auf ca. 15–18 Kinder.</p>
+            </div>
+          </details>
+
+          <details data-tags="Kommunikation,Organisation">
+            <summary>Kommunikation mit Eltern und Kindern <span class="tag-group"><span class="tag">Kommunikation</span><span class="tag">Organisation</span></span></summary>
+            <div class="content">
+              <ul>
+                <li>Informationsschreiben über Schulen (Benjamin C.) und Nachbarvereine (Mini-Koordinator).</li>
+                <li>Transparente Rückmeldung, Feedbackangebot, Datenschutz und Ansprechpartner.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details data-tags="Konzeption,Organisation">
+            <summary>Idee zur Standardstruktur einer Einheit <span class="tag-group"><span class="tag">Konzeption</span><span class="tag">Organisation</span></span></summary>
+            <div class="content">
+              <ul>
+                <li>90 Min.: 10 Min. Warm-up · 15 Min. Technik · 15 Min. Entscheidung · 20 Min. 1-1/2-1/2-2 · 25 Min. 3-3/4-4 · 5 Min. Reflexion.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details data-tags="Technik,Spielform">
+            <summary>1. Einheit: Selbstvorlage, 1- oder 2-Kontaktstopp, Sternschritt <span class="tag-group"><span class="tag">Technik</span><span class="tag">Spielform</span></span></summary>
+            <div class="content">
+              <ul>
+                <li>Ballhandling, Selbstvorlage, Stopps, Sternschritt („Balltausch“), Überzahlspiele, Funino/Brettball, 2-2 bis 4-4.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details data-tags="Technik,Athletik">
+            <summary>2. Einheit: Beinarbeit, Ballhandling (Handwechsel) und Korbleger <span class="tag-group"><span class="tag">Technik</span><span class="tag">Athletik</span></span></summary>
+            <div class="content">
+              <ul>
+                <li>Facing, Sweep, Handwechsel vor dem Körper, Korbleger, Überzahlspiele, 2-2 bis 4-4.</li>
+              </ul>
+              <div class="ksu-box"><strong>Athletik:</strong> Hampelmann, Unterarmstütz, Seitstütz, Rückstütz, Käferliegestütz, Kniehebelauf, Mountain-Climber, Quivern.</div>
+            </div>
+          </details>
+
+          <details data-tags="Technik,Offense">
+            <summary>3. Einheit: Beinarbeit, Wurf, 1-gegen-1 <span class="tag-group"><span class="tag">Technik</span><span class="tag">Offense</span></span></summary>
+            <div class="content">
+              <ul>
+                <li>Korbleger nach Handwechsel, Wurf, 1-gegen-1, Überzahlspiele, 2-2 bis 4-4.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details data-tags="Technik,Offense">
+            <summary>4. Einheit: Passen, Fangen und Wurf <span class="tag-group"><span class="tag">Technik</span><span class="tag">Offense</span></span></summary>
+            <div class="content">
+              <ul>
+                <li>Pass- und Wurftechnik, Freilaufen (L-/V-Cut, Facing), Überzahlspiele, 2-2 bis 4-4.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details data-tags="Taktik,Offense">
+            <summary>5. Einheit: Give and Go (Passen aus dem Lauf) und Überzahlverhalten <span class="tag-group"><span class="tag">Taktik</span><span class="tag">Offense</span></span></summary>
+            <div class="content">
+              <ul>
+                <li>Passen in der Bewegung, 2-0/2-1/2-2, Doppelpass, optional Fastbreak mit Spuren.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details data-tags="Technik,Taktik">
+            <summary>6. Einheit: Freilaufbewegungen und Passen <span class="tag-group"><span class="tag">Technik</span><span class="tag">Taktik</span></span></summary>
+            <div class="content">
+              <ul>
+                <li>L-Cut, V-Cut, Backdoor-Cut, Passen aus dem Dribbling, Überzahlspiele.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details data-tags="Defense,Technik">
+            <summary>7. Einheit: Verteidigung <span class="tag-group"><span class="tag">Defense</span><span class="tag">Technik</span></span></summary>
+            <div class="content">
+              <ul>
+                <li>Grundposition, Ball-Korb-Linie, Push-Step, Help, Kommunikation, Defensivrebound.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details data-tags="Offense,Technik">
+            <summary>8. Einheit: Korbabschlüsse <span class="tag-group"><span class="tag">Offense</span><span class="tag">Technik</span></span></summary>
+            <div class="content">
+              <ul>
+                <li>Korbleger-Varianten, Abschluss im No-Charge-Kreis, Überzahlspiele.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details data-tags="Technik,Offense">
+            <summary>9. Einheit: Täuschungen <span class="tag-group"><span class="tag">Technik</span><span class="tag">Offense</span></span></summary>
+            <div class="content">
+              <ul>
+                <li>Wurf- und Dribbeltäuschungen, Überzahlspiele, 2-2 bis 4-4.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details data-tags="Technik,Taktik,Spielform">
+            <summary>10. Einheit: Wiederholungen <span class="tag-group"><span class="tag">Technik</span><span class="tag">Taktik</span><span class="tag">Spielform</span></span></summary>
+            <div class="content">
+              <ul>
+                <li>Vertiefung aller Techniken und Taktiken, Überzahlspiele, 2-2 bis 4-4.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details data-tags="Spielform,Taktik">
+            <summary>Funino Spezial – Basketball mit Anpassungen <span class="tag-group"><span class="tag">Spielform</span><span class="tag">Taktik</span></span></summary>
+            <div class="content">
+              <p>Mehrkorb-Spielform (z. B. 4 Körbe, 2–3 Bälle gleichzeitig) auf dem Querfeld ohne Auslinien, max. 2 Dribblings pro Ballkontakt.</p>
+            </div>
+          </details>
+
+          <details data-tags="Sichtung,Konzeption">
+            <summary>Talentsichtung und PISTE <span class="tag-group"><span class="tag">Sichtung</span><span class="tag">Konzeption</span></span></summary>
+            <div class="content">
+              <p>Statischer vs. dynamischer Talentbegriff; PISTE (psychische, intellektuelle, soziale, technische, ethische Faktoren + Belastbarkeit).</p>
+            </div>
+          </details>
+
+          <details data-tags="Ressourcen">
+            <summary>Weiterführende Dokumente <span class="tag-group"><span class="tag">Ressourcen</span></span></summary>
+            <div class="content">
+              <ul>
+                <li><a href="https://www.bcwiesbaden.de/hp/wp-content/uploads/2024/09/Technik-Spielerisches-Lernen2024-V02.pdf" target="_blank" rel="noopener">Technik-Spielerisches Lernen (PDF)</a></li>
+                <li><a href="https://www.basketball.nrw/images/Schule/Materialien/DBB_Jugend_Minileitfaden_1.pdf" target="_blank" rel="noopener">DBB-Minileitfaden (PDF)</a></li>
+                <li><a href="https://www.hbv-basketball.de/wp-content/uploads/2026/09/HBV-TSP-Kader-Standortkonzept-Kopie.pdf" target="_blank" rel="noopener">HBV-Standortkonzept TSP (E-Kader)</a></li>
+                <li><a href="https://web.archive.org/web/20210301160156/https://www.basketball-bund.de/wp-content/uploads/Skript-Marius-Huth-Spielf%C3%A4higkeit-Modul-2.pdf" target="_blank" rel="noopener">Spielfähigkeit Modul II (Marius Huth)</a> <span class="badge-archive">Archiv-Link</span></li>
+              </ul>
+            </div>
+          </details>
+
+          <details data-tags="Organisation,Kommunikation">
+            <summary>Aufgabenbeschreibung: TFG-Honorar-Trainer <span class="tag-group"><span class="tag">Organisation</span><span class="tag">Kommunikation</span></span></summary>
+            <div class="content">
+              <ul>
+                <li>Statistikblätter: bis 30.06. · Stundennachweise: 02.04., 02.07., 02.10., 15.12. · Zeugnisvermerke: bis 15.05.</li>
+              </ul>
+              <div class="warning">Steuern &amp; Versicherung liegen in eigener Verantwortung (§ 3 Nr. 26 EStG beachten).</div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: TRAININGSPLANER (MINIS) -->
+    <div id="tab-planner" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnPlanner">
+      <div class="tp-header">
+        <div>
+          <h2 class="tp-title">Trainingsplaner Minis</h2>
+          <p class="subtitle">Trainingsplanung für U8, U10 und U12 mit festen Warm-up- und Abschlussblöcken sowie frei ergänzbaren Übungen.</p>
+          <div class="metaLine" id="tpMetaLine"></div>
+        </div>
+        <div class="toolbar noPrint">
+          <button class="btn ghost icon-btn" id="tpUndoBtn" type="button" title="Rückgängig (Strg+Z)" aria-label="Rückgängig">↶</button>
+          <button class="btn ghost icon-btn" id="tpRedoBtn" type="button" title="Wiederherstellen (Strg+Shift+Z)" aria-label="Wiederherstellen">↷</button>
+          <button class="btn" id="tpQuickCopyBtn" type="button">Plan kopieren</button>
+          <button class="btn ghost" id="tpJumpExportBtn" type="button">Zum Export</button>
+          <button class="btn secondary" id="tpResetBtn" type="button">Gerüst zurücksetzen</button>
+          <button class="btn ghost" id="tpPrintBtn" type="button">Drucken</button>
+        </div>
+      </div>
+
+      <div class="tp-grid">
+        <section class="card noPrint">
+          <h3>Plan-Einstellungen</h3>
+          <div class="formGrid">
+            <div class="field">
+              <label for="tpAgeGroup">Altersgruppe</label>
+              <select id="tpAgeGroup">
+                <option value="U12">U12 / TFG 2</option>
+                <option value="U10" selected>U10 / TFG 1</option>
+                <option value="U8">U8</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tpDuration">Dauer</label>
+              <select id="tpDuration">
+                <option value="60">60 Minuten</option>
+                <option value="90" selected>90 Minuten</option>
+                <option value="120">120 Minuten</option>
+              </select>
+              <label class="checkLabel" style="margin-top:8px;">
+                <input type="checkbox" id="tpAutoFillEnd" checked>
+                <span>Abschluss automatisch füllen</span>
+              </label>
+            </div>
+            <div class="field">
+              <label for="tpTrainingDate">Trainingsdatum</label>
+              <input id="tpTrainingDate" type="date">
+            </div>
+            <div class="field">
+              <label for="tpStartTime">Trainingsbeginn</label>
+              <input id="tpStartTime" type="time" value="16:30">
+            </div>
+            <div class="field full">
+              <details class="opt">
+                <summary>Trainer, Halle &amp; Material (optional)</summary>
+                <div class="formGrid">
+                  <div class="field wide">
+                    <label for="tpTrainerName">Trainer/in</label>
+                    <input id="tpTrainerName" type="text" placeholder="z. B. Alex">
+                  </div>
+                  <div class="field wide">
+                    <label for="tpCoTrainer">Co-Trainer/in</label>
+                    <input id="tpCoTrainer" type="text" placeholder="z. B. Sam">
+                  </div>
+                  <div class="field wide">
+                    <label for="tpHallName">Halle</label>
+                    <input id="tpHallName" type="text" placeholder="z. B. Halle 2">
+                  </div>
+                  <div class="field wide">
+                    <label for="tpFieldSplit">Feld</label>
+                    <select id="tpFieldSplit">
+                      <option value="">Keine Angabe</option>
+                      <option value="Ganzes Feld">Ganzes Feld</option>
+                      <option value="Halbes Feld">Halbes Feld</option>
+                      <option value="Drittel der Halle">Drittel der Halle</option>
+                      <option value="Quer (Querfeld)">Quer (Querfeld)</option>
+                    </select>
+                  </div>
+                  <div class="field full">
+                    <label for="tpMaterialAll">Material insgesamt</label>
+                    <textarea id="tpMaterialAll" placeholder="z. B. 12 Bälle, 20 Hütchen, 12 Leibchen, 2 Minikörbe"></textarea>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <div class="field full">
+              <div class="toolbar">
+                <button class="btn" id="tpAddBlockBtn" type="button">Block hinzufügen</button>
+                <select id="tpAddKind" style="min-width: 240px; max-width: 360px;">
+                  <option value="spiel">Spielerische Übung</option>
+                  <option value="technik">Technik</option>
+                  <option value="athletik">Athletik / Koordination / Bewegung</option>
+                  <option value="taktik">Gruppentaktik</option>
+                  <option value="pause">Pause</option>
+                </select>
+              </div>
+              <div class="toolbar">
+                <select id="tpFavoriteSelect" style="min-width: 220px; max-width: 360px;">
+                  <option value="">Favorit wählen …</option>
+                </select>
+                <button class="btn ghost" id="tpInsertFavoriteBtn" type="button">Favorit einfügen</button>
+              </div>
+              <div class="hint">Warm-up und Abschluss sind fix. Übrige Blöcke frei ergänzen, per Griff ⠿ verschieben oder mit ⭐ als Favorit speichern.</div>
+            </div>
+            <div class="field full">
+              <details class="opt">
+                <summary>Eigene Übungen (Favoriten)</summary>
+                <div id="tpFavoritesList" class="favList"></div>
+                <div class="toolbar">
+                  <button class="btn ghost" id="tpClearFavoritesBtn" type="button">Alle Favoriten löschen</button>
+                </div>
+              </details>
+            </div>
+            <div class="field full">
+              <details class="opt">
+                <summary>Speichern, Laden &amp; Vorlagen</summary>
+                <div class="toolbar">
+                  <button class="btn" id="tpSaveLocalBtn" type="button">Plan speichern</button>
+                  <button class="btn ghost" id="tpLoadLocalBtn" type="button">Gespeicherten Plan laden</button>
+                  <button class="btn ghost" id="tpExportJsonBtn" type="button">Als Datei sichern (JSON)</button>
+                  <button class="btn ghost" id="tpImportJsonBtn" type="button">Datei laden (JSON)</button>
+                  <input id="tpImportJsonFile" type="file" accept=".json,application/json" class="hidden">
+                </div>
+                <div class="toolbar">
+                  <select id="tpTemplateSelect" style="max-width: 280px;">
+                    <option value="">Vorlage wählen …</option>
+                    <option value="U8">Vorlage U8 (60 Min.)</option>
+                    <option value="U10">Vorlage U10 (90 Min.)</option>
+                    <option value="U12">Vorlage U12 (90 Min.)</option>
+                  </select>
+                  <button class="btn ghost" id="tpLoadTemplateBtn" type="button">Vorlage laden</button>
+                </div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="card noPrint sources">
+          <h3>Quellen &amp; Hilfe</h3>
+          <div class="hint">Ausgewählte Links für spielerisches Lernen, Minibasketball und Kindertraining.</div>
+          <ul>
+            <li><a href="https://www.bcwiesbaden.de/hp/wp-content/uploads/2024/09/Technik-Spielerisches-Lernen2024-V02.pdf" target="_blank" rel="noopener noreferrer">BC Wiesbaden – Technik &amp; Spielerisches Lernen</a></li>
+            <li><a href="https://www.basketball.nrw/images/Schule/Materialien/DBB_Jugend_Minileitfaden_1.pdf" target="_blank" rel="noopener noreferrer">DBB – Leitfaden Minibasketball</a></li>
+            <li><a href="https://www.basketball.nrw/images/Bildung/2016/Leitfaden-fuer-das-Training-mit-Kindern-und-Jugendlichen.pdf" target="_blank" rel="noopener noreferrer">DBB – Training mit Kindern und Jugendlichen</a></li>
+            <li><a href="https://www.basketball.nrw/images/Schule/Materialien/Stundenbilder_Be_like_Dirk_Stundenbilder_klein.pdf" target="_blank" rel="noopener noreferrer">Be like Dirk – Stundenbilder</a></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="card noPrint sectionGap">
+        <h3>Trainingsgerüst</h3>
+        <div class="tableWrap">
+          <table aria-describedby="tpPlanHint">
+            <thead>
+              <tr>
+                <th style="width: 14%;">Block</th>
+                <th style="width: 10%;">Uhrzeit</th>
+                <th style="width: 8%;">Dauer</th>
+                <th>Ziel / Coaching-Punkte</th>
+                <th style="width: 18%;">Auswahl</th>
+                <th style="width: 18%;">Reihenfolge</th>
+              </tr>
+            </thead>
+            <tbody id="tpPlanBody"></tbody>
+          </table>
+        </div>
+        <div class="hint" id="tpPlanHint">Tipp: Zeile am Griff ⠿ packen und verschieben. Änderungen werden sofort übernommen.</div>
+        <div id="tpTimeSummary" class="timeSummary"></div>
+        <div id="tpStatusBox" class="status hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="card noPrint sectionGap" id="tpExportCard">
+        <h3>Textexport (Optimiert für WhatsApp &amp; Co.)</h3>
+        <textarea class="exportBox" id="tpExportBox" readonly></textarea>
+        <div class="toolbar">
+          <button class="btn" id="tpClipboardBtn" type="button">In Zwischenablage kopieren</button>
+          <button class="btn ghost" id="tpSelectExportBtn" type="button">Text markieren</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeToggle');
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+
+      function applyTheme(theme, persist) {
+        const isDark = theme === 'dark';
+        html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        html.classList.toggle('dark-mode', isDark);
+        btn.setAttribute('aria-pressed', String(isDark));
+        icon.textContent = isDark ? '☀️' : '🌙';
+        label.textContent = isDark ? 'Light' : 'Dark';
+        if (persist) {
+          try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        }
+      }
+
+      btn.addEventListener('click', function() {
+        applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+      });
+      applyTheme(html.getAttribute('data-theme') || 'light', false);
+
+      // Tab-Steuerung
+      const TAB_KEY = 'tfgActiveTab';
+      const tabBtnMaster = document.getElementById('tabBtnMaster');
+      const tabBtnPlanner = document.getElementById('tabBtnPlanner');
+      const tabMaster = document.getElementById('tab-master');
+      const tabPlanner = document.getElementById('tab-planner');
+
+      function activateTab(tabName) {
+        const isPlanner = tabName === 'planner';
+        tabBtnMaster.setAttribute('aria-selected', String(!isPlanner));
+        tabBtnPlanner.setAttribute('aria-selected', String(isPlanner));
+        tabMaster.classList.toggle('active', !isPlanner);
+        tabPlanner.classList.toggle('active', isPlanner);
+        try { localStorage.setItem(TAB_KEY, isPlanner ? 'planner' : 'master'); } catch (e) {}
+      }
+
+      tabBtnMaster.addEventListener('click', function() { activateTab('master'); });
+      tabBtnPlanner.addEventListener('click', function() { activateTab('planner'); });
+
+      try {
+        const savedTab = localStorage.getItem(TAB_KEY);
+        if (savedTab === 'planner') activateTab('planner');
+      } catch (e) {}
+
+      // Masterplan: Suche, Filter, Druck
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const expandAllBtn = document.getElementById('expandAllBtn');
+      const collapseAllBtn = document.getElementById('collapseAllBtn');
+      const printCurrentBtn = document.getElementById('printCurrentBtn');
+      const printHandoutBtn = document.getElementById('printHandoutBtn');
+      const tagFiltersContainer = document.getElementById('tagFilters');
+      const filterStatus = document.getElementById('filterStatus');
+      const noResultsBox = document.getElementById('noResultsBox');
+      const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+      const allDetails = Array.from(document.querySelectorAll('#accordionContainer > details'));
+
+      let activeTag = 'ALLE';
+      const uniqueTags = [];
+      allDetails.forEach(function(detail) {
+        const tags = (detail.getAttribute('data-tags') || '').split(',').map(function(t) { return t.trim(); }).filter(Boolean);
+        detail._tags = tags;
+        tags.forEach(function(tag) { if (!uniqueTags.includes(tag)) uniqueTags.push(tag); });
+      });
+      uniqueTags.sort(function(a, b) { return a.localeCompare(b, 'de'); });
+      uniqueTags.forEach(function(tag) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'filter-btn';
+        button.dataset.tag = tag;
+        button.textContent = tag;
+        tagFiltersContainer.appendChild(button);
+      });
+
+      function updateFilter() {
+        const query = searchInput.value.trim().toLowerCase();
+        clearSearchBtn.classList.toggle('visible', query.length > 0);
+        let visibleCount = 0;
+        allDetails.forEach(function(detail) {
+          const matchesTag = (activeTag === 'ALLE' || detail._tags.includes(activeTag));
+          const matchesSearch = (query === '' || detail.textContent.toLowerCase().includes(query));
+          if (matchesTag && matchesSearch) {
+            detail.classList.remove('hidden-by-filter');
+            visibleCount++;
+            if (query !== '') detail.open = true;
+          } else {
+            detail.classList.add('hidden-by-filter');
+          }
+        });
+        noResultsBox.style.display = visibleCount === 0 ? 'block' : 'none';
+        filterStatus.textContent = (activeTag === 'ALLE' && query === '')
+          ? 'Alle ' + allDetails.length + ' Abschnitte sichtbar'
+          : visibleCount + ' von ' + allDetails.length + ' Abschnitten sichtbar';
+      }
+
+      tagFiltersContainer.addEventListener('click', function(e) {
+        const target = e.target.closest('.filter-btn');
+        if (!target) return;
+        activeTag = target.dataset.tag;
+        tagFiltersContainer.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.toggle('active', b === target); });
+        updateFilter();
+      });
+      searchInput.addEventListener('input', updateFilter);
+      clearSearchBtn.addEventListener('click', function() { searchInput.value = ''; searchInput.focus(); updateFilter(); });
+      resetFiltersBtn.addEventListener('click', function() {
+        searchInput.value = ''; activeTag = 'ALLE';
+        tagFiltersContainer.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.tag === 'ALLE'); });
+        updateFilter();
+      });
+      expandAllBtn.addEventListener('click', function() { allDetails.forEach(function(d) { if (!d.classList.contains('hidden-by-filter')) d.open = true; }); });
+      collapseAllBtn.addEventListener('click', function() { allDetails.forEach(function(d) { d.open = false; }); });
+      printCurrentBtn.addEventListener('click', function() {
+        allDetails.forEach(function(d) { if (!d.classList.contains('hidden-by-filter')) d.open = true; });
+        window.print();
+      });
+      printHandoutBtn.addEventListener('click', function() {
+        const prevTag = activeTag; const prevQuery = searchInput.value; searchInput.value = '';
+        allDetails.forEach(function(d) {
+          const isHandout = d._tags.includes('Kommunikation') || d._tags.includes('Sichtung');
+          d.classList.toggle('hidden-by-filter', !isHandout);
+          d.open = isHandout;
+        });
+        window.print();
+        activeTag = prevTag; searchInput.value = prevQuery; updateFilter();
+      });
+      updateFilter();
+
+      // Trainingsplaner (Minis) – gekapselt
+      const labels = {
+        technik: 'Technik', spiel: 'Spiel', athletik: 'Athletik / Koordination / Bewegung',
+        taktik: 'Gruppentaktik', pause: 'Pause', abschluss: 'Abschlussspiel und Verabschiedung'
+      };
+      const pool = {
+        technik: ['Ballhandling / Dribbling', 'Ballhandling / Passen/Fangen/ Ballschutz', 'Offensive Beinarbeit / Grundstellung', 'Stoppen und Sternschritt', 'Offensive Beinarbeit / Cuts / Freilaufbewegungen', 'Scoring / Korbleger-Grundlagen', 'Scoring / Wurftechnik', 'Verteidigung / Grundstellung / ready', 'Verteidigung / Ausblocken / Rebound-Arbeit'],
+        spiel: ['1-1', '2-2', '3-3', '4-4', 'Funino', 'Parteiball', 'Tigerball', 'Dribbelkönig', 'Balldieb', 'Balltausch'],
+        athletik: ['Koordination', 'Gleichgewicht', 'Reaktion', 'Mobilität / Aktivierung', 'Schnelligkeit', 'Stoppen / Abbremsen / Landen'],
+        taktik: ['Gruppentaktik', 'Umschalten'],
+        pause: ['Pause'],
+        abschluss: ['Abschlussspiel und Verabschiedung']
+      };
+      const defaults = { technik: 10, spiel: 14, athletik: 8, taktik: 10, pause: 3 };
+      const palette = ['blockA', 'blockB', 'blockC', 'blockD', 'blockE', 'blockF'];
+      const WARMUP_MIN = 12;
+      const STORAGE_KEY = 'trainingsplanerMinis.plan.v1';
+      const FAV_KEY = 'trainingsplanerMinis.favorites.v1';
+
+      const els = {
+        ageGroup: document.getElementById('tpAgeGroup'),
+        duration: document.getElementById('tpDuration'),
+        autoFillEnd: document.getElementById('tpAutoFillEnd'),
+        trainingDate: document.getElementById('tpTrainingDate'),
+        startTime: document.getElementById('tpStartTime'),
+        addKind: document.getElementById('tpAddKind'),
+        addBlockBtn: document.getElementById('tpAddBlockBtn'),
+        resetBtn: document.getElementById('tpResetBtn'),
+        printBtn: document.getElementById('tpPrintBtn'),
+        planBody: document.getElementById('tpPlanBody'),
+        exportCard: document.getElementById('tpExportCard'),
+        exportBox: document.getElementById('tpExportBox'),
+        selectExportBtn: document.getElementById('tpSelectExportBtn'),
+        metaLine: document.getElementById('tpMetaLine'),
+        statusBox: document.getElementById('tpStatusBox'),
+        clipboardBtn: document.getElementById('tpClipboardBtn'),
+        quickCopyBtn: document.getElementById('tpQuickCopyBtn'),
+        trainerName: document.getElementById('tpTrainerName'),
+        coTrainer: document.getElementById('tpCoTrainer'),
+        hallName: document.getElementById('tpHallName'),
+        fieldSplit: document.getElementById('tpFieldSplit'),
+        materialAll: document.getElementById('tpMaterialAll'),
+        timeSummary: document.getElementById('tpTimeSummary'),
+        jumpExportBtn: document.getElementById('tpJumpExportBtn'),
+        saveLocalBtn: document.getElementById('tpSaveLocalBtn'),
+        loadLocalBtn: document.getElementById('tpLoadLocalBtn'),
+        exportJsonBtn: document.getElementById('tpExportJsonBtn'),
+        importJsonBtn: document.getElementById('tpImportJsonBtn'),
+        importJsonFile: document.getElementById('tpImportJsonFile'),
+        templateSelect: document.getElementById('tpTemplateSelect'),
+        loadTemplateBtn: document.getElementById('tpLoadTemplateBtn'),
+        undoBtn: document.getElementById('tpUndoBtn'),
+        redoBtn: document.getElementById('tpRedoBtn'),
+        favoriteSelect: document.getElementById('tpFavoriteSelect'),
+        insertFavoriteBtn: document.getElementById('tpInsertFavoriteBtn'),
+        favoritesList: document.getElementById('tpFavoritesList'),
+        clearFavoritesBtn: document.getElementById('tpClearFavoritesBtn')
+      };
+
+      let rows = [];
+      let uidCounter = 0;
+      let history = [];
+      let historyIndex = -1;
+
+      const esc = s => String(s ?? '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+      const parseNumber = (v, f) => { const n = Number.parseInt(v, 10); return Number.isFinite(n) ? n : f; };
+      const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+      const timeToMinutes = t => { const [h, m] = String(t || '00:00').split(':').map(v => parseInt(v, 10)); return (h || 0) * 60 + (m || 0); };
+      const minutesToTime = mins => `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+      const addMinutes = (t, mins) => minutesToTime(timeToMinutes(t) + mins);
+      const todayISO = () => new Date().toISOString().slice(0, 10);
+      const rowName = r => [r.choice, r.custom].filter(Boolean).join(' + ');
+      const kindForChoice = choice => {
+        for (const [k, list] of Object.entries(pool)) if (list.includes(choice)) return k;
+        return null;
+      };
+
+      function setStatus(msg, isError = false) {
+        els.statusBox.textContent = msg;
+        els.statusBox.classList.toggle('hidden', !msg);
+        els.statusBox.classList.toggle('error', !!isError);
+      }
+
+      function seed() {
+        rows = [
+          { uid: 'warmup', kind: 'athletik', label: 'Warm-up', min: WARMUP_MIN, choice: '', custom: '', material: '', goal: '', fixed: true },
+          { uid: 'abschluss', kind: 'abschluss', label: 'Abschlussspiel und Verabschiedung', min: 20, choice: '', custom: '', material: '', goal: '', fixed: true }
+        ];
+        uidCounter = 0;
+      }
+
+      function rowOptions(kind, selected) {
+        const items = pool[kind] || [];
+        return ['<option value="">Bitte wählen</option>'].concat(items.map(item => `<option value="${esc(item)}"${item === selected ? ' selected' : ''}>${esc(item)}</option>`)).join('');
+      }
+
+      function renderRows() {
+        const warm = rows.find(r => r.uid === 'warmup') || { uid: 'warmup', kind: 'athletik', label: 'Warm-up', min: WARMUP_MIN, fixed: true };
+        const end = rows.find(r => r.uid === 'abschluss') || { uid: 'abschluss', kind: 'abschluss', label: 'Abschlussspiel und Verabschiedung', min: 20, fixed: true };
+        const mids = rows.filter(r => !['warmup', 'abschluss'].includes(r.uid));
+        rows = [warm, ...mids, end];
+        els.planBody.innerHTML = '';
+        rows.forEach((row, index) => {
+          const tr = document.createElement('tr');
+          tr.dataset.uid = row.uid;
+          tr.dataset.fixed = row.fixed ? '1' : '0';
+          tr.className = palette[index % palette.length];
+          const actionsHtml = row.fixed
+            ? '<em class="hint">Fester Block</em>'
+            : `<div class="rowActions">
+                <span class="dragHandle" title="Verschieben">⠿</span>
+                <button type="button" class="btn ghost small up">↑</button>
+                <button type="button" class="btn ghost small down">↓</button>
+                <button type="button" class="btn ghost small duplicate">Duplizieren</button>
+                <button type="button" class="btn ghost small favorite">⭐</button>
+                <button type="button" class="btn danger small remove">Löschen</button>
+              </div>`;
+          tr.innerHTML = `
+            <td data-label="Block"><strong>${esc(row.label)}</strong>${row.fixed ? '<span class="rowTag fixed">Fix</span>' : ''}</td>
+            <td class="timeCell" data-label="Uhrzeit"></td>
+            <td data-label="Dauer (Min.)"><input type="number" min="0" step="1" value="${row.min}" style="width:90px"></td>
+            <td data-label="Ziel / Coaching-Punkte">
+              <textarea placeholder="Ziel / Coaching-Punkte">${esc(row.goal)}</textarea>
+              <input type="text" class="material rowExtra" placeholder="Material / Feld" value="${esc(row.material)}">
+            </td>
+            <td data-label="Auswahl">
+              <select class="choice">${rowOptions(row.kind, row.choice)}</select>
+              <input type="text" class="custom rowExtra" placeholder="Eigene Übung / Variante" value="${esc(row.custom)}">
+            </td>
+            <td data-label="Reihenfolge">${actionsHtml}</td>
+          `;
+          els.planBody.appendChild(tr);
+        });
+        renderTimes();
+      }
+
+      function syncFromDOM() {
+        Array.from(els.planBody.querySelectorAll('tr')).forEach(tr => {
+          const row = rows.find(r => r.uid === tr.dataset.uid);
+          if (!row) return;
+          row.min = clamp(parseNumber(tr.querySelector('input[type="number"]')?.value, row.min), 0, 240);
+          row.goal = tr.querySelector('textarea')?.value || '';
+          row.material = tr.querySelector('input.material')?.value || '';
+          row.choice = tr.querySelector('select.choice')?.value || '';
+          row.custom = tr.querySelector('input.custom')?.value || '';
+        });
+      }
+
+      function renderTimes() {
+        syncFromDOM();
+        const start = els.startTime.value || '16:30';
+        const duration = clamp(parseNumber(els.duration.value, 90), 30, 240);
+        const autoFill = els.autoFillEnd.checked;
+        let cursor = start;
+        const trMap = new Map(Array.from(els.planBody.querySelectorAll('tr')).map(tr => [tr.dataset.uid, tr]));
+        const warm = rows.find(r => r.uid === 'warmup');
+        const end = rows.find(r => r.uid === 'abschluss');
+        const mids = rows.filter(r => !['warmup', 'abschluss'].includes(r.uid));
+
+        if (warm) {
+          const c = trMap.get('warmup')?.querySelector('.timeCell');
+          if (c) c.textContent = start;
+          cursor = addMinutes(start, warm.min);
+        }
+        mids.forEach(r => {
+          const c = trMap.get(r.uid)?.querySelector('.timeCell');
+          if (c) c.textContent = cursor;
+          cursor = addMinutes(cursor, r.min);
+        });
+        const middleTotal = mids.reduce((s, r) => s + r.min, 0);
+        if (autoFill && end) end.min = Math.max(0, duration - (warm ? warm.min : WARMUP_MIN) - middleTotal);
+        if (end) {
+          const endTr = trMap.get('abschluss');
+          const c = endTr?.querySelector('.timeCell');
+          const inp = endTr?.querySelector('input[type="number"]');
+          if (c) c.textContent = cursor;
+          if (inp) inp.value = end.min;
+        }
+
+        const metaParts = [];
+        if (els.trainingDate.value) metaParts.push(new Date(els.trainingDate.value + 'T00:00:00').toLocaleDateString('de-DE'));
+        metaParts.push(els.ageGroup.value, `${start} Uhr`);
+        if (els.hallName.value.trim()) metaParts.push(els.hallName.value.trim());
+        els.metaLine.textContent = metaParts.join(' · ');
+
+        const planned = rows.reduce((s, r) => s + r.min, 0);
+        const overrun = Math.max(0, planned - duration);
+        els.timeSummary.innerHTML = `<div class="sumHead">Zeitübersicht: ${planned} von ${duration} Min. verplant</div>` +
+          (overrun > 0 ? `<div class="status error">Zeitüberhang: ${overrun} Min. über ${duration} Min.</div>` : '');
+        els.exportBox.value = buildTextPlan(true);
+      }
+
+      function buildTextPlan(skipSync) {
+        if (!skipSync) syncFromDOM();
+        const dateText = els.trainingDate.value ? new Date(els.trainingDate.value + 'T00:00:00').toLocaleDateString('de-DE') : 'ohne Datum';
+        const start = els.startTime.value || '16:30';
+        let cursor = start;
+        const lines = rows.map(r => {
+          const t = cursor;
+          cursor = addMinutes(cursor, r.min);
+          const name = rowName(r);
+          return `*${t}* ${r.label}${name ? ' – ' + name : ''} (${r.min} Min.)${r.goal ? ' Coaching: ' + r.goal : ''}`;
+        });
+        return ['TRAININGSPLAN MINIS', `Datum: ${dateText} · ${els.ageGroup.value} · ${start} Uhr`, '----------------------------------------', ...lines].join('\n');
+      }
+
+      function getState() {
+        syncFromDOM();
+        return {
+          ageGroup: els.ageGroup.value, duration: els.duration.value, autoFillEnd: els.autoFillEnd.checked,
+          trainingDate: els.trainingDate.value, startTime: els.startTime.value,
+          trainerName: els.trainerName.value, coTrainer: els.coTrainer.value, hallName: els.hallName.value,
+          fieldSplit: els.fieldSplit.value, materialAll: els.materialAll.value, rows
+        };
+      }
+
+      function snapshot() {
+        const json = JSON.stringify(getState());
+        if (history[historyIndex] === json) return;
+        history = history.slice(0, historyIndex + 1);
+        history.push(json);
+        historyIndex = history.length - 1;
+        els.undoBtn.disabled = historyIndex <= 0;
+        els.redoBtn.disabled = historyIndex >= history.length - 1;
+      }
+
+      function applyState(s) {
+        if (!s || !Array.isArray(s.rows)) return;
+        els.ageGroup.value = s.ageGroup || 'U10';
+        els.duration.value = s.duration || '90';
+        els.autoFillEnd.checked = s.autoFillEnd !== false;
+        if (s.trainingDate) els.trainingDate.value = s.trainingDate;
+        if (s.startTime) els.startTime.value = s.startTime;
+        els.trainerName.value = s.trainerName || '';
+        els.coTrainer.value = s.coTrainer || '';
+        els.hallName.value = s.hallName || '';
+        els.fieldSplit.value = s.fieldSplit || '';
+        els.materialAll.value = s.materialAll || '';
+        rows = s.rows.map((r, i) => ({
+          uid: (r.uid === 'warmup' || r.uid === 'abschluss') ? r.uid : `u${i}`,
+          kind: r.kind || 'technik', label: r.label || labels[r.kind] || 'Block',
+          min: parseNumber(r.min, 10), choice: r.choice || '', custom: r.custom || '',
+          material: r.material || '', goal: r.goal || '', fixed: r.uid === 'warmup' || r.uid === 'abschluss'
+        }));
+        renderRows();
+      }
+
+      function loadFavorites() {
+        try { const raw = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); return Array.isArray(raw) ? raw : []; } catch { return []; }
+      }
+      function saveFavorites(list) { try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (e) {} }
+      function renderFavorites() {
+        const list = loadFavorites();
+        els.favoriteSelect.innerHTML = '<option value="">Favorit wählen …</option>' + list.map(f => `<option value="${esc(f.id)}">⭐ ${esc(f.name)} (${f.min} Min.)</option>`).join('');
+        els.favoritesList.innerHTML = list.length ? list.map(f => `<div class="favItem"><div><strong>⭐ ${esc(f.name)}</strong><div class="hint">${f.min} Min.</div></div><button type="button" class="btn danger small" data-del="${esc(f.id)}">Löschen</button></div>`).join('') : '<div class="hint">Noch keine Favoriten.</div>';
+      }
+
+      els.addBlockBtn.addEventListener('click', function() {
+        const kind = els.addKind.value;
+        const idx = rows.findIndex(r => r.uid === 'abschluss');
+        rows.splice(idx, 0, { uid: `u${uidCounter++}`, kind, label: labels[kind], min: defaults[kind] || 10, choice: '', custom: '', material: '', goal: '', fixed: false });
+        renderRows(); snapshot();
+      });
+
+      els.planBody.addEventListener('input', function() { renderTimes(); snapshot(); });
+      els.planBody.addEventListener('change', function(e) {
+        const sel = e.target.closest('select.choice');
+        if (sel) {
+          const row = rows.find(r => r.uid === sel.closest('tr').dataset.uid);
+          const nk = kindForChoice(sel.value);
+          if (row && nk && !row.fixed) { row.kind = nk; row.label = labels[nk]; renderRows(); }
+        }
+        renderTimes(); snapshot();
+      });
+      els.planBody.addEventListener('click', function(e) {
+        const tr = e.target.closest('tr');
+        if (!tr) return;
+        const uid = tr.dataset.uid;
+        const mids = rows.filter(r => !['warmup', 'abschluss'].includes(r.uid));
+        const i = mids.findIndex(r => r.uid === uid);
+        if (i < 0) return;
+        if (e.target.closest('.up') && i > 0) { [mids[i - 1], mids[i]] = [mids[i], mids[i - 1]]; rows = [rows[0], ...mids, rows[rows.length - 1]]; renderRows(); snapshot(); }
+        if (e.target.closest('.down') && i < mids.length - 1) { [mids[i + 1], mids[i]] = [mids[i], mids[i + 1]]; rows = [rows[0], ...mids, rows[rows.length - 1]]; renderRows(); snapshot(); }
+        if (e.target.closest('.duplicate')) { mids.splice(i + 1, 0, { ...mids[i], uid: `u${uidCounter++}` }); rows = [rows[0], ...mids, rows[rows.length - 1]]; renderRows(); snapshot(); }
+        if (e.target.closest('.remove')) { mids.splice(i, 1); rows = [rows[0], ...mids, rows[rows.length - 1]]; renderRows(); snapshot(); }
+        if (e.target.closest('.favorite')) {
+          syncFromDOM();
+          const r = mids[i];
+          const list = loadFavorites();
+          list.push({ id: 'f' + Date.now(), name: rowName(r) || r.label, kind: r.kind, min: r.min, choice: r.choice, custom: r.custom, material: r.material, goal: r.goal });
+          saveFavorites(list); renderFavorites(); setStatus('Favorit gespeichert.');
+        }
+      });
+
+      els.favoritesList.addEventListener('click', function(e) {
+        const b = e.target.closest('[data-del]');
+        if (!b) return;
+        saveFavorites(loadFavorites().filter(f => f.id !== b.dataset.del));
+        renderFavorites();
+      });
+      els.clearFavoritesBtn.addEventListener('click', function() { saveFavorites([]); renderFavorites(); });
+      els.insertFavoriteBtn.addEventListener('click', function() {
+        const fav = loadFavorites().find(f => f.id === els.favoriteSelect.value);
+        if (!fav) return;
+        const idx = rows.findIndex(r => r.uid === 'abschluss');
+        rows.splice(idx, 0, { uid: `u${uidCounter++}`, kind: fav.kind || 'technik', label: labels[fav.kind] || 'Technik', min: fav.min || 10, choice: fav.choice || '', custom: fav.custom || '', material: fav.material || '', goal: fav.goal || '', fixed: false });
+        renderRows(); snapshot();
+      });
+
+      ['ageGroup', 'duration', 'autoFillEnd', 'trainingDate', 'startTime', 'trainerName', 'coTrainer', 'hallName', 'fieldSplit', 'materialAll'].forEach(k => {
+        els[k].addEventListener('input', () => { renderTimes(); snapshot(); });
+        els[k].addEventListener('change', () => { renderTimes(); snapshot(); });
+      });
+
+      els.resetBtn.addEventListener('click', () => { seed(); renderRows(); snapshot(); setStatus('Gerüst zurückgesetzt.'); });
+      els.printBtn.addEventListener('click', () => window.print());
+      els.jumpExportBtn.addEventListener('click', () => els.exportCard.scrollIntoView({ behavior: 'smooth' }));
+      els.selectExportBtn.addEventListener('click', () => { els.exportBox.focus(); els.exportBox.select(); });
+      const copyFn = () => { navigator.clipboard?.writeText(buildTextPlan()).then(() => setStatus('Plan kopiert.')).catch(() => setStatus('Kopieren fehlgeschlagen.', true)); };
+      els.clipboardBtn.addEventListener('click', copyFn);
+      els.quickCopyBtn.addEventListener('click', copyFn);
+
+      els.undoBtn.addEventListener('click', () => { if (historyIndex > 0) { historyIndex--; applyState(JSON.parse(history[historyIndex])); } });
+      els.redoBtn.addEventListener('click', () => { if (historyIndex < history.length - 1) { historyIndex++; applyState(JSON.parse(history[historyIndex])); } });
+
+      els.saveLocalBtn.addEventListener('click', () => { localStorage.setItem(STORAGE_KEY, JSON.stringify(getState())); setStatus('Plan gespeichert.'); });
+      els.loadLocalBtn.addEventListener('click', () => { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { applyState(JSON.parse(raw)); snapshot(); setStatus('Plan geladen.'); } });
+      els.exportJsonBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(getState(), null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'trainingsplan_minis.json'; a.click();
+      });
+      els.importJsonBtn.addEventListener('click', () => els.importJsonFile.click());
+      els.importJsonFile.addEventListener('change', e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader(); r.onload = () => { applyState(JSON.parse(String(r.result))); snapshot(); }; r.readAsText(f);
+      });
+      els.loadTemplateBtn.addEventListener('click', () => {
+        const v = els.templateSelect.value;
+        if (!v) return;
+        els.ageGroup.value = v;
+        els.duration.value = v === 'U8' ? '60' : '90';
+        seed();
+        const idx = rows.findIndex(r => r.uid === 'abschluss');
+        rows.splice(idx, 0, { uid: `u${uidCounter++}`, kind: 'technik', label: 'Technik', min: 14, choice: 'Ballhandling / Dribbling', custom: '', material: '', goal: 'Beide Hände, Kopf hoch', fixed: false });
+        rows.splice(idx + 1, 0, { uid: `u${uidCounter++}`, kind: 'spiel', label: 'Spiel', min: 16, choice: 'Funino', custom: '', material: '', goal: 'Viel Spielzeit', fixed: false });
+        renderRows(); snapshot(); setStatus(`Vorlage ${v} geladen.`);
+      });
+
+      seed();
+      els.trainingDate.value = todayISO();
+      renderRows();
+      renderFavorites();
+      snapshot();
+    })();
+  </script>
+</body>
+</html>
